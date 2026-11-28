@@ -1,0 +1,257 @@
+class_name Siege
+extends Outdoors
+## Siege test, for what a crowd of grinners under tower fire costs: a grassy hill thrice the knight's height on the
+## outdoors' scanned ground and grass, hazed lightly so it shows whole. She starts on the summit and may walk
+## anywhere on it. Unless `mortal`, she heals after every blow, which still staggers her.
+##
+## `waddlers` grinners waddle up at her from all sides, scattered over the slopes at first. Each that falls lies a
+## while, sinks away, and one more comes in at the foot.
+##
+## Tower sites stand about halfway up, each on a small terrace and facing down the slope along its +Z: Marker3Ds in
+## the group SITES, also listed by sites(kind), their metadata `kind` arrow or lobber. Each holds a Tower, an
+## instance of arrow_tower or lobber_tower, or while that is unset a stand-in.
+##
+## dev/drive.tscn: call:spawn:<count>[,<from>,<to>] clears the waddlers and scatters <count> afresh from <from> to
+## <to> metres round her (by default over the slopes), keeping that many from then on; call:census prints how many
+## stand, how many near her and how many lie dead. Timed with perf:start and perf:stop:
+##
+##   python -I dev/quiet.py --timing --path . res://dev/drive.tscn --fixed-fps 60 --disable-vsync --max-fps 0
+##       --resolution 1920x1080 -- scene=res://dev/siege.tscn do="3:perf:start;13:perf:stop;13.1:quit"
+
+const KNIGHT := 1.8  ## her height
+const HILL := KNIGHT * 3.0
+## The foot's mean radius, how far it wanders in and out round the hill, and the hummocks on its flanks.
+const FOOT := 20.0
+const FOOT_WOBBLE := 0.2
+const HUMMOCKS := 0.35
+## The share of the outdoors' rolling relief kept under and around the hill.
+const RELIEF := 0.5
+const HAZE := 0.01
+
+const SITES := &"tower_sites"
+const ARROW := &"arrow"
+const LOBBER := &"lobber"
+## Each site: degrees round the hill from +Z towards +X, the share of the hill's height it stands at, its kind.
+const TOWERS := [[14.0, 0.52, ARROW], [77.0, 0.43, LOBBER], [128.0, 0.57, ARROW], [189.0, 0.46, ARROW],
+	[236.0, 0.55, LOBBER], [297.0, 0.4, ARROW], [333.0, 0.6, LOBBER]]
+## A terrace's level radius, and how far beyond it the ground blends back into the slope.
+const TERRACE := 2.0
+const TERRACE_BLEND := 2.5
+
+const WADDLERS := 60
+## The waddlers see her this far off, from anywhere on the hill.
+const SIGHT := 80.0
+## The nearest she is scattered round at first, and how far beyond the foot newcomers enter.
+const SCATTER_FROM := 5.0
+const ENTER := Vector2(1.0, 4.0)
+## Seconds a fallen waddler lies, then seconds it takes to sink SINK metres out of sight.
+const LIES := 5.0
+const SINKS := 3.0
+const SINK := 1.4
+const NEAR := 12.0  ## metres from her that census() counts as near
+const GOLDEN := PI * (3.0 - sqrt(5.0))
+
+@export var waddlers := WADDLERS
+@export var mortal := false
+@export var arrow_tower: PackedScene
+@export var lobber_tower: PackedScene
+
+var _rim := FastNoiseLite.new()
+var _hummocks := FastNoiseLite.new()
+var _terraces: Array[Vector3] = []
+var _pack := Node3D.new()
+var _up := 0
+var _down := 0
+var _rng := RandomNumberGenerator.new()
+
+
+func _ready() -> void:
+	grinners = false
+	_rim.seed = 23
+	_rim.frequency = 0.4
+	_rim.fractal_type = FastNoiseLite.FRACTAL_NONE
+	_hummocks.seed = 29
+	_hummocks.frequency = 1.0 / 6.0
+	_hummocks.fractal_octaves = 2
+	_rng.seed = 41
+	var sites := _place_sites()
+	super()
+	(get_node("WorldEnvironment") as WorldEnvironment).environment.fog_density = HAZE
+	add_child(sites)
+	_raise_towers()
+	_pack.name = "Waddlers"
+	add_child(_pack)
+	var knight := _knight()
+	knight.health.hurt.connect(func(_hit: Hit) -> void:
+		if not mortal:
+			knight.health.left = knight.health.most)
+	spawn(str(waddlers))
+
+
+func height(x: float, z: float) -> float:
+	var t := minf(Vector2(x, z).length() / _foot(x, z), 1.0)
+	var h := super.height(x, z) * RELIEF + HILL * (0.5 + 0.5 * cos(PI * t)) \
+		+ _hummocks.get_noise_2d(x, z) * HUMMOCKS * sin(PI * t)
+	for at in _terraces:
+		h = lerpf(h, at.y, 1.0 - smoothstep(TERRACE, TERRACE + TERRACE_BLEND, Vector2(x - at.x, z - at.z).length()))
+	return h
+
+
+## The tower sites, all or of one kind.
+func sites(kind := &"") -> Array[Marker3D]:
+	var found: Array[Marker3D] = []
+	for site: Marker3D in get_tree().get_nodes_in_group(SITES):
+		if is_ancestor_of(site) and (kind == &"" or site.get_meta(&"kind") == kind):
+			found.append(site)
+	return found
+
+
+func spawn(spec: String) -> void:
+	var p := spec.split(",")
+	waddlers = int(p[0])
+	var from := float(p[1]) if p.size() > 1 else SCATTER_FROM
+	var to := float(p[2]) if p.size() > 2 else FOOT
+	for n in _pack.get_children():
+		_pack.remove_child(n)
+		n.queue_free()
+	_up = 0
+	_down = 0
+	var centre := _knight().position
+	for k in waddlers:
+		# even over the ring's area, in golden-angle turns
+		var r := sqrt(lerpf(from * from, to * to, (k + 0.5) / waddlers))
+		var a := k * GOLDEN + _rng.randf_range(-0.3, 0.3)
+		_add_waddler(centre + Vector3(sin(a), 0.0, cos(a)) * r)
+	print("siege: %d waddlers from %.1f to %.1f m" % [waddlers, from, to])
+
+
+func census() -> void:
+	var near := 0
+	var at := _knight().position
+	for g in _pack.get_children():
+		if g is Grinner and g.health.alive() and g.position.distance_to(at) < NEAR:
+			near += 1
+	print("siege: %d standing, %d within %.0f m of her, %d fallen" % [_up, near, NEAR, _down])
+
+
+func _knight() -> Player:
+	return get_node("Player")
+
+
+## The foot's radius in the direction of x, z.
+func _foot(x: float, z: float) -> float:
+	var way := Vector2(x, z).normalized() * 3.0
+	return FOOT * (1.0 + FOOT_WOBBLE * _rim.get_noise_2d(way.x, way.y))
+
+
+## Finds each site's spot on the bare hill, then levels a terrace there.
+func _place_sites() -> Node3D:
+	var holder := Node3D.new()
+	holder.name = "Sites"
+	var counts := {}
+	for spec in TOWERS:
+		var way := Vector3(sin(deg_to_rad(spec[0])), 0.0, cos(deg_to_rad(spec[0])))
+		# where the hill's cosine profile stands at that share of its height
+		var r := acos(2.0 * spec[1] - 1.0) / PI * _foot(way.x, way.z)
+		var at := way * r
+		at.y = height(at.x, at.z)
+		_terraces.append(at)
+		counts[spec[2]] = counts.get(spec[2], 0) + 1
+		var site := Marker3D.new()
+		site.name = "%sSite%d" % [String(spec[2]).capitalize(), counts[spec[2]]]
+		site.set_meta(&"kind", spec[2])
+		site.position = at
+		site.rotation.y = atan2(way.x, way.z)
+		site.add_to_group(SITES)
+		holder.add_child(site)
+	return holder
+
+
+func _raise_towers() -> void:
+	for site in sites():
+		var kind: StringName = site.get_meta(&"kind")
+		var scene := arrow_tower if kind == ARROW else lobber_tower
+		var tower: Node3D = scene.instantiate() if scene else _stand_in(kind)
+		tower.name = "Tower"
+		site.add_child(tower)
+
+
+## A plain stand-in: a round stone tower with a conical roof for arrows, a squat block under a slanting beam for
+## bombs. It blocks the knight, and the waddlers ease round it.
+func _stand_in(kind: StringName) -> Node3D:
+	var stone := StandardMaterial3D.new()
+	stone.albedo_color = Color(0.52, 0.5, 0.46)
+	stone.roughness = 0.9
+	var wood := StandardMaterial3D.new()
+	wood.albedo_color = Color(0.3, 0.2, 0.13)
+	wood.roughness = 0.8
+	var tower := StaticBody3D.new()
+	tower.collision_layer = Layers.SCENERY | Layers.CHARACTERS
+	var parts := []
+	var shape: Shape3D
+	if kind == ARROW:
+		var body := CylinderMesh.new()
+		body.top_radius = 0.8
+		body.bottom_radius = 0.95
+		body.height = 5.0
+		var roof := CylinderMesh.new()
+		roof.top_radius = 0.0
+		roof.bottom_radius = 1.2
+		roof.height = 1.4
+		parts = [[body, stone, Vector3(0, 2.0, 0), 0.0], [roof, wood, Vector3(0, 5.2, 0), 0.0]]
+		var column := CylinderShape3D.new()
+		column.radius = 0.95
+		column.height = 5.0
+		shape = column
+	else:
+		var block := BoxMesh.new()
+		block.size = Vector3(2.2, 1.8, 2.2)
+		var beam := BoxMesh.new()
+		beam.size = Vector3(0.22, 0.22, 3.4)
+		parts = [[block, stone, Vector3(0, 0.4, 0), 0.0], [beam, wood, Vector3(0, 2.0, -0.3), -0.6]]
+		var box := BoxShape3D.new()
+		box.size = block.size
+		shape = box
+	for part in parts:
+		var mi := MeshInstance3D.new()
+		mi.mesh = part[0]
+		mi.material_override = part[1]
+		mi.position = part[2]
+		mi.rotation.x = part[3]
+		tower.add_child(mi)
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	cs.position = parts[0][2]
+	tower.add_child(cs)
+	return tower
+
+
+func _add_waddler(at: Vector3) -> void:
+	var g := Grinner.new()
+	g.position = Vector3(at.x, height(at.x, at.z), at.z)
+	var to := _knight().position - g.position
+	g.rotation.y = atan2(to.x, to.z)
+	g.sight = SIGHT
+	g.health.died.connect(_on_waddler_died.bind(g).unbind(1))
+	_up += 1
+	_pack.add_child(g)
+
+
+func _on_waddler_died(g: Grinner) -> void:
+	_up -= 1
+	_down += 1
+	var rest := g.create_tween()
+	rest.tween_interval(LIES)
+	rest.tween_callback(g.set_process.bind(false))
+	rest.tween_property(g, "position:y", -SINK, SINKS).as_relative()
+	rest.tween_callback(func() -> void:
+		_down -= 1
+		g.queue_free())
+	while _up < waddlers:
+		_enter()
+
+
+func _enter() -> void:
+	var a := _rng.randf() * TAU
+	var way := Vector3(sin(a), 0.0, cos(a))
+	_add_waddler(way * (_foot(way.x, way.z) + _rng.randf_range(ENTER.x, ENTER.y)))

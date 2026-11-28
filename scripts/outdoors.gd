@@ -37,7 +37,8 @@ var _noise_tex: ImageTexture
 var _standing := 0  ## of the grinners it placed
 
 
-func _ready() -> void:
+## The relief is ready before _ready, so that a scene shaping its own ground (dev/siege.gd) can read it first.
+func _init() -> void:
 	_relief.seed = 11
 	_relief.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	_relief.frequency = 1.0 / 90.0
@@ -46,6 +47,9 @@ func _ready() -> void:
 	_swell.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 	_swell.frequency = 1.0 / 11.0
 	_swell.fractal_type = FastNoiseLite.FRACTAL_NONE
+
+
+func _ready() -> void:
 	_build_maps()
 	_build_light()
 	_build_ground()
