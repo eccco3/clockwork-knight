@@ -20,6 +20,7 @@ extends Outdoors
 ## <to> metres round her (by default SCATTER), keeping that many from then on; call:census prints how many
 ## stand, how many near her and how many lie dead, and how many figures have animated a frame since the last; call:blast:<count>[,<metres>] bursts that many harmless blasts
 ## at once, evenly round her and <metres> from her (by default BLAST), the first straight along +Z;
+## call:cadence:<near>,<far> sets the distances of Cadence's rates for comparing them, and call:rings marks them;
 ## call:style[:<title>] does as T, or takes up the style of that title; call:tally prints what the view holds of
 ## each kind of figure; call:meter prints the frame times on screen. Timed with perf:start and perf:stop, the
 ## siege as it comes and then the worst of it, all sixty mobbing her under every tower's fire:
@@ -28,6 +29,11 @@ extends Outdoors
 ##       --resolution 1920x1080 -- scene=res://dev/siege.tscn do="3:perf:start;13:perf:stop;13.1:quit"
 ##   ... do="0.1:call:spawn:60,1.5,9;0.1:dist:6;0.1:pitch:-0.4;3.5:perf:start;4.5:call:blast:3,5;
 ##       6:call:blast:3,5;7.5:call:blast:3,5;7.6:call:tally;9.5:perf:stop;9.6:quit"
+##
+## Clips comparing Cadence's distances, the mob astride the near ring and the far ring behind her:
+##
+##   python -I tools/clip.py dev/shots/rate.mp4 --resolution 1920x1080 -- scene=res://dev/siege.tscn
+##       do="0.05:call:cadence:6,14;0.1:call:spawn:60,1.5,9;0.1:cam:player:+0,2,6.5:0;0.2:call:rings;9:quit"
 
 const KNIGHT := 1.8  ## her height
 const HILL := KNIGHT * 3.0
@@ -75,6 +81,11 @@ const BUDGET := {
 	&"knight": {"each": [334_000, 194_000, 9, 5_000], "all": [334_000, 194_000, 9, 5_000]},
 }
 const GOLDEN := PI * (3.0 - sqrt(5.0))
+## rings(): how finely and how wide each is drawn, and in what colours.
+const RING_STEPS := 256
+const RING_WIDTH := 0.15
+const RING_NEAR := Color(1.0, 0.85, 0.1)
+const RING_FAR := Color(0.2, 0.7, 1.0)
 
 @export var waddlers := WADDLERS
 @export var mortal := false
@@ -165,6 +176,53 @@ func census() -> void:
 	print("siege: %d standing, %d within %.0f m of her, %d fallen; %.1f figures animated a frame" % [_up, near, NEAR, _down,
 			float(now.y - _counted.y) / maxi(now.x - _counted.x, 1)])
 	_counted = now
+
+
+func cadence(spec: String) -> void:
+	var p := spec.split(",")
+	Cadence.near = float(p[0])
+	Cadence.far = float(p[1])
+	print("siege: figures animate every frame within %.1f m, every second to %.1f m" % [Cadence.near, Cadence.far])
+
+
+## Marks on the ground where figures cross Cadence's near and far distances from the camera as it stands, and
+## names them at the bottom in place of the frame times, which a recording makes meaningless.
+func rings() -> void:
+	var eye := get_viewport().get_camera_3d().global_position
+	var mesh := ImmediateMesh.new()
+	for d: float in [Cadence.near, Cadence.far]:
+		var paint := StandardMaterial3D.new()
+		paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		paint.cull_mode = BaseMaterial3D.CULL_DISABLED
+		paint.albedo_color = RING_NEAR if d == Cadence.near else RING_FAR
+		mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP, paint)
+		for i in RING_STEPS + 1:
+			var way := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / RING_STEPS)
+			var r := d
+			for k in 4:  # the radius at which a figure's centre, HEIGHT above the ground, lies d from the eye
+				var at := eye + way * r
+				r = sqrt(maxf(d * d - pow(eye.y - height(at.x, at.z) - Cadence.HEIGHT, 2.0), 0.0))
+			for side in [-0.5, 0.5]:
+				var p: Vector3 = eye + way * (r + side * RING_WIDTH)
+				mesh.surface_add_vertex(Vector3(p.x, height(p.x, p.z) + 0.04, p.z))
+		mesh.surface_end()
+	var shown := MeshInstance3D.new()
+	shown.mesh = mesh
+	shown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(shown)
+	_meter.visible = false
+	var label := Label.new()
+	label.text = "every frame within %.0f m (yellow), every second to %.0f m (blue)" % [Cadence.near, Cadence.far]
+	label.add_theme_font_size_override("font_size", 28)
+	label.add_theme_color_override("font_shadow_color", Color(0, 0, 0, 0.9))
+	label.add_theme_constant_override("shadow_offset_x", 2)
+	label.add_theme_constant_override("shadow_offset_y", 2)
+	label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 24)
+	label.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	var layer := CanvasLayer.new()
+	layer.add_child(label)
+	add_child(layer)
 
 
 func style(title := "") -> void:
