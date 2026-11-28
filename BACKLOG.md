@@ -59,25 +59,11 @@ After baking, measure real play at render scales 100%, 85%, 75%, 67% and 50% wit
 
 Not started. Real play at the 60 fps cap now takes 6.9 ms of GPU time and 71 W with baked lighting; the live lighting took 8.9 ms and 76 W in the same test. The driver lowers the GPU clock below about 6.5 ms, and earlier tests reached 43 W only near 3.5 ms. Before baking, with plain stretching: 67% gave 72 W and 78 Ãƒâ€šÃ‚Â°C; 50% gave 43 W and 70 Ãƒâ€šÃ‚Â°C.
 
-## Siege: judge the animation rate in motion
-
-### Task description
-
-Record clips of the siege's mob at the applied animation rate (every frame within 8 m, every second to 16 m) and at 6 m / 14 m, which saves about 0.5 ms more on the main thread. Show the dev both side by side so he can judge whether the slower motion past the near ring shows, and apply his choice in `scripts/cadence.gd`.
-
-### Open questions
-
-- None.
-
-### Status
-
-Clips are recorded; the dev picks. `dev/shots/rate/rate_side_by_side.mp4` sets 8 m / 16 m (left) beside 6 m / 14 m, rings on the ground; recipe in `dev/siege.gd`, `call:cadence` and `call:rings`. Worst mob: 9.41 against 8.99 ms main thread, GPU 6.8 ms. The stepping past 14 m is likeliest to show.
-
 ## Siege: cheaper grinner animation steps
 
 ### Task description
 
-Halve the main thread's 0.07 ms per animated grinner step, 0.04 ms of it the AnimationTree: strip constant tracks from the grinner's clips, cut bones from its 50 where the eye won't miss them, or both. Measure the siege's mob before and after with `call:census` and the perf events.
+Halve the main thread's 0.07 ms per animated grinner step, 0.04 ms of it the AnimationTree: strip constant tracks from the grinner's clips, cut bones from its 50 where the eye won't miss them, or both. Measure the siege's mob before and after with `call:census` and the perf events. Also try Cadence at 4 m / 10 m, recording `call:rings` clips beside 6 m / 14 m; the dev saw no difference from 8 / 16.
 
 ### Open questions
 

@@ -4,8 +4,8 @@ extends RefCounted
 ## frame farther out, and every fourth far away or out of view. Each figure takes the next of four phases, so
 ## a crowd's updates spread evenly over the frames. `steps` counts every advance made, for measuring a crowd.
 
-const NEAR := 8.0
-const FAR := 16.0
+const NEAR := 6.0
+const FAR := 14.0
 ## The distances in force, NEAR and FAR unless dev/siege.gd's call:cadence changes them to compare.
 static var near := NEAR
 static var far := FAR
