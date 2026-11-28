@@ -61,6 +61,11 @@ const JOLT_DAMPING := 13.0
 const JOLTED := {&"spine": 0.3, &"chest": 0.45, &"neck": 0.15, &"head": 0.3}
 ## Seconds a blow's shove lasts.
 const SHOVE_TIME := 0.2
+## Its flesh, for the missiles that lodge in it (Hurtbox.flesh): how far it runs along each bone, and its radius.
+const FLESH := {&"hips": Vector2(0.13, 0.15), &"spine": Vector2(0.13, 0.16), &"chest": Vector2(0.12, 0.15),
+	&"neck": Vector2(0.11, 0.05), &"head": Vector2(0.13, 0.10), &"thigh_l": Vector2(0.28, 0.065), &"thigh_r": Vector2(0.28, 0.065),
+	&"shin_l": Vector2(0.27, 0.045), &"shin_r": Vector2(0.27, 0.045), &"upperarm_l": Vector2(0.30, 0.045),
+	&"upperarm_r": Vector2(0.30, 0.045), &"forearm_l": Vector2(0.30, 0.04), &"forearm_r": Vector2(0.30, 0.04)}
 ## Radians a second it turns, as it falls, to face the blow that felled it.
 const FALL_TURN := 12.0
 
@@ -126,7 +131,9 @@ func _ready() -> void:
 	add_child(health)
 	health.hurt.connect(_on_hurt)
 	health.died.connect(_on_died)
-	add_child(Hurtbox.new(health, GIRTH + 0.05, HEIGHT))
+	var box := Hurtbox.new(health, GIRTH + 0.05, HEIGHT)
+	box.flesh(_skel, FLESH)
+	add_child(box)
 	_body.name = "Body"
 	_body.sync_to_physics = false
 	_body.collision_layer = Layers.CHARACTERS

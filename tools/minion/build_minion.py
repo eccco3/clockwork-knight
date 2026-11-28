@@ -17,8 +17,7 @@ Rest pose in Blender space: +X is his left, -Y is forward, +Z up. Unrigged.
 His materials carry the game's solid grain space instead of textures, and the game dresses them by name
 (scripts/minion.gd). tools/minion/import_minion.gd makes the levels and the stand-in work in Godot.
 """
-import bpy, sys, os, time
-import numpy as np
+import sys, os, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -47,18 +46,6 @@ ZOOMS = {"figure": ((0, 0, 0.61), 1.36, (640, 900)), "upper": ((0, 0, 0.93), 0.6
 def turnaround(path, views, zoom):
     (x, y, z), scale, res = ZOOMS[zoom]
     bl.turnaround(path, views, (x, y, z), scale, res, bl.studio((z + 1.6, z + 0.3, z + 1.5), (250, 60, 200)), 40)
-
-
-def level(name, pieces, ceiling, smallest):
-    """The pieces at least `smallest` across as one mesh of at most `ceiling` triangles."""
-    whole = carve.carve(name, [pc for pc in pieces if np.ptp(pc["v"], axis=0).max() >= smallest], PREVIEWS)
-    if len(whole.data.polygons) <= ceiling:
-        return whole
-    whole.name = whole.data.name = name + "_whole"
-    cut = build.reduce(whole, name, ceiling, creased=True)
-    bpy.data.meshes.remove(whole.data)
-    cut.data.validate()                         # collapsing a small closed piece can leave two faces on the same corners
-    return cut
 
 
 def figure_and_spear(works):
@@ -98,7 +85,7 @@ def main():
     figure, held = figure_and_spear(opt("--works"))
     pieces = [pc for pc in figure + held if pc["name"].startswith(tuple(opt("--only", "").split(",")))]
     print("PIECES " + ", ".join("%s %d" % (pc["name"], P.triangles([pc])) for pc in pieces))
-    levels = [level("%s_lod%d" % (NAME, n), pieces, *limits) for n, limits in enumerate(LEVELS)]
+    levels = [carve.level("%s_lod%d" % (NAME, n), pieces, *limits, PREVIEWS) for n, limits in enumerate(LEVELS)]
     for ob, (ceiling, smallest) in zip(levels, LEVELS):
         print("LOD %s: %d triangles (ceiling %d)" % (ob.name, len(ob.data.polygons), ceiling))
         assert not ob.data.validate(), "a piece collapsed flat"

@@ -1,11 +1,13 @@
 class_name Hurtbox
 extends Area3D
 ## Where blows can land on a figure: an upright capsule from its feet, on the Hurtboxes physics layer, the child
-## of the figure whose Health takes them.
+## of the figure whose Health takes them. A figure may say with flesh() what a missile lodges in.
 
 var health: Health
 var radius := 0.0
 var height := 0.0
+var skeleton: Skeleton3D
+var _flesh := {}
 
 
 func _init(of: Health, girth: float, tall: float) -> void:
@@ -23,6 +25,37 @@ func _init(of: Health, girth: float, tall: float) -> void:
 	shape.shape = capsule
 	shape.position.y = height * 0.5
 	add_child(shape)
+
+
+## The figure's flesh, for missiles: on `bones` each named bone -> Vector2(how far the flesh runs along the bone's
+## y, its radius), in metres.
+func flesh(bones: Skeleton3D, girths: Dictionary) -> void:
+	skeleton = bones
+	for bone: StringName in girths:
+		if bones.find_bone(bone) >= 0:
+			_flesh[bones.find_bone(bone)] = girths[bone]
+
+
+## Where a missile that comes into the capsule at `entry`, flying along `way`, lodges `bite` metres deep in the
+## figure's flesh: {at, bone}, or nothing if no flesh lies in its way. With no flesh() given, it lodges in the
+## capsule, on no bone (-1).
+func lodge(entry: Vector3, way: Vector3, bite: float) -> Dictionary:
+	if _flesh.is_empty():
+		return {"at": entry + way * (bite + radius * 0.5), "bone": -1}
+	var through := entry + way * (2.0 * radius + 0.2)
+	var found := {}
+	var first := INF
+	for bone: int in _flesh:
+		var pose := skeleton.global_transform * skeleton.get_bone_global_pose(bone)
+		var girth: Vector2 = _flesh[bone]
+		var near := Geometry3D.get_closest_points_between_segments(entry, through, pose.origin, pose.origin + pose.basis.y * girth.x)
+		var off := near[0].distance_to(near[1])
+		if off < girth.y:
+			var along := (near[0] - entry).dot(way) - sqrt(girth.y * girth.y - off * off)
+			if along < first:
+				first = along
+				found = {"at": entry + way * (along + bite), "bone": bone}
+	return found
 
 
 ## The point of the capsule's axis nearest the segment from `a` to `b`, moved out to its skin toward that segment.
