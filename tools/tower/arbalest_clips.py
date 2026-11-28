@@ -10,20 +10,20 @@ import numpy as np
 from sculpt import rig as R
 from sculpt.keys import Curve
 from sculpt.turns import turn, X, Y, Z, SAME
-from . import arbalest as A
-from .rig import NAMES
+from . import arbalest as A, turret
+from .arbalest_rig import NAMES
 
 FPS = 60
 CYCLE = 0.40                                   # seconds a shot takes
 WAIT = 2.0                                     # seconds the Idle loops in
 MARKS = {"Loose": {"loose": 0.0}}              # clip -> mark -> its second
 LOOPS = ["Idle"]
+SNAPS = []                                     # bones that jump from a frame to the next: none
 
 SPIN = Curve((0.0, 0.0), (0.10, 0.07), (0.90, 0.955), (1.0, 1.0), loop=False)     # the wheels' turn, of one whole
 DROP = Curve((0.0, 0.0), (0.03, 1.0), (0.64, 1.0), (0.80, 0.0), (1.0, 0.0), loop=False)   # how far up in the magazine the next bolt waits
 RISE = 0.0245                                  # metres, a bolt's place above the one below
 RING, DIES, PITCH = 0.16, 0.05, 1.0 / 15.0     # the bow's ringing once loosed: its swing as flex, the seconds it dies in, a swing's seconds
-BEAT = 115.0, 12.0                             # degrees the balance swings each way, and the escape wheel steps at a tick
 
 
 def _flex(nock):
@@ -42,20 +42,13 @@ def _flex(nock):
 DRAWN = _flex(A.NOTCH)
 
 
-def _tick(beats):
-    """The balance's swing and the escape wheel's turn, `beats` swings of the balance after the clip began."""
-    ticks = 2.0 * beats
-    done = np.floor(ticks)
-    return BEAT[0] * np.sin(2 * np.pi * beats), BEAT[1] * (done + min(1.0, 4.0 * (ticks - done)))
-
-
 def _strike(skeleton, wheels, spun, flex, nock, lift, beats):
     """Put the engine in a pose: its wheels turned `wheels` degrees and its drive `spun` of a shot's turning, its
     bow bent `flex` with the string's middle at `nock`, and the ready bolt `lift` metres up in the magazine."""
     pin, pulled = A.lug(wheels)
     pin0, pulled0 = A.lug(0.0)
     slope = lambda a, b: np.degrees(np.arctan2(b[1] - a[1], b[0] - a[0]))
-    swing, step = _tick(beats)
+    swing, step = turret.tick(beats)
     turned = dict.fromkeys(NAMES, SAME)
     turned.update(wheel=turn(X, wheels), rod=turn(X, slope(pin, pulled) - slope(pin0, pulled0)), fly=turn(X, -4.0 * wheels),
                   key=turn(Y, 180.0 * spun), shaft=turn(Z, -720.0 * spun), balance=turn(Z, swing), escape=turn(Z, -step))

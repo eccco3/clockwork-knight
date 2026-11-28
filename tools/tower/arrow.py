@@ -4,7 +4,6 @@
 and stuck (scripts/arrows.gd): seventeen triangles, coloured at its points, its tip at its origin and its shaft
 running back along +Y, so that in the game it points along +Z.
 """
-import bpy
 import numpy as np
 from sculpt import bl, gen
 from sculpt.sdf import V
@@ -59,10 +58,5 @@ def flight(name):
         faces.append((at, at + 1, at + 2, at + 3))
         colour += [CRIMSON] * 4
     ob = bl.to_object(name, np.array(v), faces, colors=np.array(colour))
-    paint = bpy.data.materials.new(name)        # its colours straight into the base colour, which the exporter then keeps
-    paint.use_nodes = True
-    points = paint.node_tree.nodes.new("ShaderNodeVertexColor")
-    points.layer_name = "Col"
-    paint.node_tree.links.new(points.outputs["Color"], paint.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
-    ob.data.materials.append(paint)
+    ob.data.materials.append(bl.painted(name))
     return ob

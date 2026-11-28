@@ -8,8 +8,8 @@ and the lowest bolt goes. A toothed sector under the tiller elevates it, a fly o
 speed, and a small escapement ticks on the butt.
 
 Places below are the cradle's: measured from the trunnion `PIVOT`, x to the tower's left, y back and z up. The
-pieces are made as the engine stands braced, its string straight and its magazine drawn back; rig.py names the
-bones they ride on and clips.py moves them.
+pieces are made as the engine stands braced, its string straight and its magazine drawn back; arbalest_rig.py
+names the bones they ride on and arbalest_clips.py moves them.
 """
 import numpy as np
 from sculpt import gen, works as W
@@ -17,8 +17,8 @@ from sculpt.sdf import V
 from sculpt.gen import Frame
 from sculpt.carve import part
 from sculpt.num import smoothstep
-from . import arrow
-from .trestle import DECK, RING
+from . import arrow, turret
+from .trestle import DECK
 from .joinery import UP, FWD, BACK, LEFT, hung, turned, rod, stud, band, block, side_on, plate, arc_plate, leaf, made
 
 PIVOT = V(0, 0, DECK + 0.78)
@@ -96,11 +96,7 @@ def _strung(p):
 # ---------------------------------------------------------------- turret
 
 def _turret(n):
-    flat = Frame(V(0, 0, 0))
-    table = RING[0] - 0.015
-    out = [part("turntable", "wood_dark", gen.lathe([(DECK + 0.004, 0.0), (DECK + 0.004, table - 0.030), (DECK + 0.034, table),
-                                                     (DECK + 0.090, table), (DECK + 0.105, table - 0.030), (DECK + 0.105, 0.0)], n(40)), flat, sharp=20.0),
-           band("turntable_hoop", "brass", flat, DECK + 0.046, DECK + 0.080, table, 0.006, n(40))]
+    out = []
     cheek = W.bar((0, DECK + 0.24), (0, PIVOT[2]), 0.14, 0.078, n(6))
     out.append(plate("cheek", "wood", cheek, 0.135, 0.185, side_on(0), True))
     out.append(part("cheek_cap", "brass", gen.lathe([(0.0, 0.054), (0.010, 0.054), (0.017, 0.040), (0.019, 0.0)], n(14)),
@@ -113,37 +109,12 @@ def _turret(n):
                                (length, 0.020)]
         out.append(turned("stretcher_" + name, "wood_dark", V(-0.14, y, DECK + 0.20), V(0.14, y, DECK + 0.20), bead, n(8)))
 
-    for k in range(10):
-        a = 2 * np.pi * (k + 0.5) / 10
-        out.append(stud("turntable_stud_%d" % k, "brass", V((table - 0.055) * np.cos(a), (table - 0.055) * np.sin(a), DECK + 0.104), UP, 0.014, n(6)))
-
-    bore, ring_tip, ring_teeth = RING              # the pinion that walks the deck's ring, out on its arm
-    teeth = 6
-    pinion_tip = teeth * ring_tip / ring_teeth
-    reach = W.pitch_radius(ring_teeth, ring_tip) + W.pitch_radius(teeth, pinion_tip)
-    way = V(np.cos(np.radians(150)), np.sin(np.radians(150)), 0)
-    out.append(made("walker", "brass", W.wheel(teeth, pinion_tip, 0.032, back=True), Frame(way * reach + UP * (DECK + 0.002), UP, LEFT)))
-    arm = W.bar((way * (table - 0.08))[:2], (way * reach)[:2], 0.060, 0.034, n(5))
-    out.append(plate("walker_arm", "steel", arm, DECK + 0.040, DECK + 0.052, flat))
-    out.append(stud("walker_cap", "brass", way * reach + UP * (DECK + 0.052), UP, 0.022, n(8)))
-
     height = PIVOT[2] - SECTOR - 0.020             # the pinion that elevates the sector, and its hand wheel
     out.append(rod("elevator_arbor", "steel", V(-0.20, 0, height), V(0.245, 0, height), 0.011, n(8)))
     out.append(made("elevator", "brass", W.wheel(10, 0.032, 0.030, back=True), Frame(V(-0.015, 0, height), LEFT, BACK)))
     out.append(made("elevator_wheel", "brass", W.wheel(20, 0.085, 0.010, kind="plain", spokes=4, back=True),
                     Frame(V(0.215, 0, height), LEFT, BACK)))
     out.append(stud("elevator_knob", "brass", V(0.225, 0.065, height), LEFT, 0.014, n(6)))
-
-    foot = V(0.25, 0.26, DECK + 0.10)              # the pennant on its staff, at the turntable's back
-    staff = lambda length: [(0.0, 0.019), (0.05, 0.019), (0.07, 0.014), (length - 0.16, 0.012), (length - 0.15, 0.020),
-                            (length - 0.13, 0.020), (length - 0.12, 0.010), (length - 0.09, 0.022), (length, 0.0)]
-    out.append(turned("staff", "wood_dark", foot, foot + UP * 1.78, staff, n(8)))
-    out.append(band("staff_socket", "brass", Frame(foot, UP, LEFT), -0.004, 0.035, 0.019, 0.007, n(8)))
-    long, high, top = 0.62, 0.17, 1.58
-    t, s = np.meshgrid(np.linspace(0, 1, n(12)), np.linspace(-1, 1, 5), indexing="ij")
-    cloth = foot + BACK * 0.012 + np.stack([0.045 * np.sin(2.9 * np.pi * t) * t, long * t * (0.76 + 0.24 * np.abs(s)),
-                                           top - high + high * s * (1 - 0.30 * t) - 0.13 * t * t], axis=-1)
-    out.append(part("pennant", "pennant", gen.patch(cloth + LEFT * 0.003, cloth - LEFT * 0.003), flat))
 
     tub = Frame(V(-0.21, 0.25, DECK + 0.10), UP, LEFT)     # a tub of bolts at hand, their tails up
     out.append(part("tub", "lacquer", gen.lathe([(0.0, 0.0), (0.0, 0.074), (0.02, 0.080), (0.27, 0.094), (0.29, 0.090), (0.29, 0.078),
@@ -154,7 +125,7 @@ def _turret(n):
         a = 2 * np.pi * (k + 0.3 * (k % 2)) / 6
         lean = V(0.26 * np.cos(a), 0.26 * np.sin(a), 1.0)
         out += arrow.bolt("tub_bolt_%d" % k, tub.w((0.036 * np.cos(a) * (k > 0), 0.036 * np.sin(a) * (k > 0), 0.075)), low, lean)
-    return hung("turret", out)
+    return turret.table(n) + hung("turret", out) + turret.pennant(n, V(0.25, 0.26, turret.TOP - 0.005))
 
 
 # ---------------------------------------------------------------- tiller and bow
@@ -274,27 +245,7 @@ def _magazine(n):
     return hung("slide", out) + hung("bolt", arrow.bolt("bolt", PIVOT + MUZZLE, n))
 
 
-def _escapement(n):
-    """A small clock on the tiller's butt: an escape wheel, and the balance that lets it tick round."""
-    table = Frame(at(0, 0, TRACK - 0.004), UP, LEFT)
-    plan = lambda p: V(p[0], p[1])
-    out = hung("cradle", [plate("clock_plate", "brass", W.bar(plan(ESCAPE) - V(0, 0.022), plan(BALANCE) + V(0, 0.025), 0.044, 0.046, n(5)),
-                                0.0, 0.004, table),
-                          plate("clock_bridge", "steel", W.bar(V(-0.043, BALANCE[1]), V(0.043, BALANCE[1]), 0.007, 0.007, 3), 0.031, 0.034, table)])
-    for sx in (1, -1):
-        out += hung("cradle", [rod("clock_pillar_%d" % sx, "brass", at(sx * 0.043, BALANCE[1], TRACK), at(sx * 0.043, BALANCE[1], TRACK + 0.028),
-                                   0.0045, n(6))])
-    out += hung("escape", [made("escape", "steel", W.wheel(15, 0.028, 0.004, kind="clock", lean=0.3, spokes=4, back=True),
-                                Frame(PIVOT + ESCAPE, UP, LEFT)),
-                           made("escape_cap", "brass", W.stud(0.006, 0.004), Frame(PIVOT + ESCAPE + UP * 0.004, UP, LEFT))])
-    rim = Frame(PIVOT + BALANCE, UP, LEFT)
-    out += hung("balance", [part("balance", "brass", gen.lathe_ring([(-0.003, 0.030), (0.0, 0.034), (0.003, 0.030), (0.0, 0.026)], n(16)), rim),
-                            plate("balance_arm", "brass", W.bar(V(-0.028, 0), V(0.028, 0), 0.004, 0.004, 3), -0.0015, 0.0015, rim),
-                            made("balance_spring", "steel", W.spiral(0.005, 0.019, 4, 0.0016, -0.007, n(10), back=True), rim),
-                            rod("balance_staff", "steel", PIVOT + BALANCE - UP * 0.012, PIVOT + BALANCE + UP * 0.010, 0.003, n(5))])
-    return out
-
-
 def parts(n):
     """Every piece of the turret and the arbalest; n scales its turned pieces' sides (sculpt.carve.counts)."""
-    return _turret(n) + _tiller(n) + _bow(n) + _wheels(n) + _magazine(n) + _escapement(n)
+    clock = turret.clock(n, Frame(at(0, 0, TRACK - 0.004), UP, LEFT), ESCAPE[1], BALANCE[1], "cradle")
+    return _turret(n) + _tiller(n) + _bow(n) + _wheels(n) + _magazine(n) + clock

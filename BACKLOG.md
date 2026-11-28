@@ -59,20 +59,6 @@ After baking, measure real play at render scales 100%, 85%, 75%, 67% and 50% wit
 
 Not started. Real play at the 60 fps cap now takes 6.9 ms of GPU time and 71 W with baked lighting; the live lighting took 8.9 ms and 76 W in the same test. The driver lowers the GPU clock below about 6.5 ms, and earlier tests reached 43 W only near 3.5 ms. Before baking, with plain stretching: 67% gave 72 W and 78 Ãƒâ€šÃ‚Â°C; 50% gave 43 W and 70 Ãƒâ€šÃ‚Â°C.
 
-## Siege test: lobber towers and green blasts
-
-### Task description
-
-The dev: "a few lobber towers that sling bombs that explode in green alchemical explosions". Model an original lobber tower to the arrow tower's standard: detail levels, shadow stand-in, detail scale, its sling hand-keyed. It lobs bombs in arcs leading moving waddlers; each bursts in a green alchemical explosion (flash, fire, smoke, light and a lingering haze) that hurts and knocks back the waddlers around it. Keep several explosions at once cheap. Place them at the siege hill's sites. Deliver turnarounds and a clip.
-
-### Open questions
-
-- None.
-
-### Status
-
-Not started. Extend `Tower` (`scripts/tower.gd`): set `lofted`, `speed`, `reach`, override `_wants` and `_loose`; `tools/tower/joinery.py`, `trestle.py` and `import_tower.gd` are generic, but `build_tower.py` builds only the arrow tower. Fill the siege's `lobber_tower` export. The lobber stand-ins block the arrow towers' line-of-fire check.
-
 ## Siege test: the compromises and the budget
 
 ### Task description
@@ -85,7 +71,7 @@ Measure the siege at the cap at 1920×1080: GPU and CPU time, draw calls, triang
 
 ### Status
 
-Not started. Needs the lobbers and blasts. Four firing arrow towers (30,672 triangles at level 0, the grinner 37,956) add about 0.5 ms, 1.5 ms at p99. Keep their damage: in the dev's play waddlers still reach the summit, so measure the melee as it comes. Their shadow stand-in has 1,940 triangles against a 700 aim. With stand-in towers, 60 waddlers within 12 m took 10.4 ms a frame, 19 ms at p99: 6.5 ms GPU, 5.9 ms scripts and skeletons; the empty hill 5.5 ms. Its grass is sparse, not yet lush.
+Not started. Keep the towers' damage: waddlers still reach the summit. Level 0 triangles: arrow tower 30,672, lobber 34,970, grinner 37,956; shadow stand-ins 1,943 and 1,092 against a 700 aim. All seven firing among 60 waddlers: 6.4–6.9 ms average, p99 8.4–9.4 ms, worst 13–15 ms (unexplained), 5.4–5.9 ms GPU; the lobbers add about 0.3 ms. `Blasts` exports `most`, `lights` and `richness` to cut. Blast puffs are not depth-sorted. Earlier, with stand-ins, the empty hill took 5.5 ms. Its grass is sparse, not yet lush.
 
 ## Styles: painterly, hand-painted, hill and grinner
 

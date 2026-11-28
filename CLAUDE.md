@@ -20,7 +20,7 @@ A roguelite of escort runs outdoors; the workshop and hall are the safe hub.
 - Materials, then scene: `godot --headless --path . --script res://builders/hall_materials.gd`, then `hall_scene.gd`.
 - Knight: `blender --background --python tools/knight/build_knight.py -- --out assets/models/knight.glb` (80 s), then `godot --path . --headless --import`. `--seat culet|armour` replaces her tabard.
 - Grinner: `blender --background --python tools/grinner/build_grinner.py -- --out assets/models/grinner.glb` (seven minutes), then import; `--kind scuttler` for `scuttler.glb`. `--shots dir` adds turnarounds; `--clay a.png` alone previews the bare mesh.
-- Rosalyn, minion, arrow tower (`tools/tower/build_tower.py`): likewise (seven minutes; ten, fifteen seconds), dressed by `scripts/rosalyn.gd` (subtitled `say()`), `minion.gd`, `arrow_tower.gd`; `--detail 0.7` halves Rosalyn's triangles, `0.5` the tower's.
+- Rosalyn, minion, towers (`tools/tower/build_tower.py`, `--kind lobber`): likewise (seven minutes; ten, fifteen seconds), dressed by `scripts/rosalyn.gd` (subtitled `say()`), `minion.gd`, `*_tower.gd`; `--detail 0.7` halves Rosalyn's triangles, `0.5` a tower's.
 - Never combine `--only` with `--out`: it overwrites the full model.
 - Run: `godot --path .`. Playtest picker to pin: `tools\playtest\install.ps1` in the main checkout; `playtest.ps1 -DryRun` tests it.
 - Scripted play: `dev/drive.tscn` with `--fixed-fps 60`; `dev/shot.tscn` photographs a scene. Their headers list arguments.
@@ -42,9 +42,9 @@ A roguelite of escort runs outdoors; the workshop and hall are the safe hub.
 - `tools/knight/` builds the knight, `assets/textures/knight/face_paint.png` and its placement `face_paint.json`; `tools/build_hall.py` and `builders/hall_*.gd` build the hall; `tools/workshop_shell.py`'s constants size the workshop beyond its east doors.
 - Only stand-ins such as `KnightShadow` (`tools/knight/shadow.py`) cast figures' shadows.
 - `tools/faces/`: ICT-FaceKit/MakeHuman model, sexing (`dev/labels.tscn`), taste (`dev/taste_*.tscn`), candidates (`dev/features_women.tscn`), picks (`dev/picks_women.tscn`), bust (`build_bust.py`).
-- `tools/grinner/` builds the grinner and four-legged scuttler, rigged and hand-keyed; `import_grinner.gd` adds its AnimationTree; `scripts/grinner.gd` moves both. `dev/stage.tscn` stands models (see its header), and `dev/waddler.tscn` or `scuttler.tscn` moving.
+- `tools/grinner/` builds the grinner and four-legged scuttler, rigged and hand-keyed; `import_grinner.gd` adds its AnimationTree; `scripts/grinner.gd` moves both. `dev/stage.tscn` stands models (see header), and `dev/waddler.tscn` or `scuttler.tscn` moving.
 - `tools/minion/` builds the unrigged minion; `tools/sculpt/levels.gd` chains detail levels, proven by `dev/detail_check.gd -- <model>`.
-- `scripts/tower.gd` aims and shoots towers (`scenes/arrow_tower.tscn`); `arrows.gd` draws all arrows.
+- Towers: `scripts/tower.gd`, `scenes/*_tower.tscn`; `arrows.gd`, `bombs.gd`, `blasts.gd` draw missiles and blasts.
 
 ## Repository
 

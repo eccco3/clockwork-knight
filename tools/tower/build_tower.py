@@ -1,17 +1,21 @@
-"""Builds the arrow tower: makes every piece, carves them into one mesh with detail levels and a shadow stand-in,
-rigs it, keys its clips, and exports GLB with the arrow it shoots as the mesh `missile`.
+"""Builds a tower: makes every piece, carves them into one mesh with detail levels and a shadow stand-in, rigs it,
+keys its clips, and exports GLB with the missile it throws as the mesh `missile`.
 
-  blender --background --python build_tower.py -- [--out arrow_tower.glb] [--detail 1.0] [--shots dir]
-          [--views 0,-40,-90,180] [--zoom full,engine,works,base] [--looks clay,painted,levels,clips] [--only leg,rail]
+  blender --background --python build_tower.py -- [--kind arrow|lobber] [--out arrow_tower.glb] [--detail 1.0]
+          [--shots dir] [--views 0,-40,-90,180] [--zoom full,engine,...] [--looks clay,painted,levels,clips]
+          [--only leg,rail]
 
---detail scales the sides of every turned piece and the triangle ceiling of every level with them: 0.5 halves the
-tower's cost. --shots renders turnarounds in clay and in Blender's stand-ins for its materials, drawn and ready:
-the full mesh at each zoom, every detail level and the shadow stand-in, and a sheet of each clip; --looks picks
-which. A view is a yaw in degrees, or yaw/pitch to look down on it. --only keeps the pieces whose names start so.
+--kind picks the engine on the trestle: the arrow tower's repeating arbalest, by default, or the lobber's sling;
+KINDS says what each is made of. --detail scales the sides of every turned piece and the triangle ceiling of every
+level with them: 0.5 halves the tower's cost. --shots renders turnarounds in clay and in Blender's stand-ins for
+its materials, as it stands at rest: the full mesh at each of the kind's zooms, every detail level and the shadow
+stand-in, and a sheet of each clip; --looks picks which. A view is a yaw in degrees, or yaw/pitch to look down on
+it. --only keeps the pieces whose names start so.
 Rest pose in Blender space: +X is the tower's left, -Y the way it faces, +Z up, the ground at z = 0.
 
 Its materials carry the game's solid grain space instead of textures, and the game dresses them by name
-(scripts/arrow_tower.gd). tools/tower/import_tower.gd makes the levels, the stand-in and the clips work in Godot.
+(scripts/tower.gd and its kinds). tools/tower/import_tower.gd makes the levels, the stand-in and the clips work
+in Godot.
 """
 import bpy, sys, os, time
 import numpy as np
@@ -21,25 +25,44 @@ sys.path.insert(0, os.path.dirname(HERE))
 from sculpt import bl, build, carve, rig as R, pieces as P
 from sculpt.bl import opt
 from knight import shadow
-from tower import trestle, arbalest, arrow, rig, clips
+from tower import trestle, arbalest, arbalest_rig, arbalest_clips, arrow, sling, sling_rig, sling_clips, bomb
 
-NAME = "arrow_tower"
 LEVELS = ((36000, 0.0), (18000, 0.012), (9000, 0.035), (4500, 0.07))    # each detail level's triangle ceiling at --detail 1, and the smallest piece it keeps, in metres across
-CORDS = ("string",)                             # too thin to collapse: kept as made in the two finest levels, left out of the rest
-SHADOW = 700                                    # the triangles its shadow stand-in aims for; each part keeps a few
 PREVIEWS = {                                    # how Blender shows what the game dresses by name
     "wood": dict(base=(0.52, 0.34, 0.17), rough=0.45, vertex_color=False),
     "wood_dark": dict(base=(0.085, 0.055, 0.035), rough=0.35, vertex_color=False),
     "lacquer": dict(base=(0.42, 0.050, 0.040), rough=0.20, vertex_color=False),
     "brass": dict(base=(0.86, 0.62, 0.26), rough=0.28, metallic=1.0, vertex_color=False),
+    "copper": dict(base=(0.82, 0.40, 0.24), rough=0.34, metallic=1.0, vertex_color=False),
     "steel": dict(base=(0.62, 0.64, 0.68), rough=0.30, metallic=1.0, vertex_color=False),
     "cord": dict(base=(0.62, 0.55, 0.42), rough=0.85, vertex_color=False),
+    "leather": dict(base=(0.16, 0.085, 0.045), rough=0.6, vertex_color=False),
     "fletch": dict(base=(0.45, 0.04, 0.035), rough=0.7, vertex_color=False),
     "pennant": dict(base=(0.45, 0.045, 0.04), rough=0.8, vertex_color=False),
+    "glow": dict(base=(0.16, 0.85, 0.30), rough=0.12, vertex_color=False),
 }
-ZOOMS = {"full": ((0, 0, 2.10), 5.0, (760, 1000)), "engine": ((0, -0.12, 3.30), 2.2, (900, 760)),
-         "works": ((0, -0.22, 3.36), 1.05, (900, 760)), "base": ((0, 0, 1.25), 2.9, (900, 760))}
-SHEETS = {"Loose": ((0, 1, 2, 3, 5, 8, 12, 16, 20, 23), (-90, -35), "engine"), "Idle": ((0, 6, 12, 18, 24, 30), (-35,), "works")}
+BASE = ((0, 0, 1.25), 2.9, (900, 760))
+# A kind of tower: its model's name; the modules that make its engine's pieces, bones and clips; its missile; the
+# pieces too thin to collapse, kept as made in the two finest levels and left out of the rest; the triangles its
+# shadow stand-in aims for, with the fewest any part of it keeps and the smallest part it keeps, in metres; what
+# its turnarounds look at, as (middle, metres across, pixels); and its clips' sheets, as (frames, views, zoom, frames to a row).
+KINDS = {
+    "arrow": dict(
+        name="arrow_tower", engine=arbalest, rig=arbalest_rig, clips=arbalest_clips, missile=arrow.flight, cords=("string",),
+        shadow=(700, 8, 0.015),
+        zooms={"full": ((0, 0, 2.10), 5.0, (760, 1000)), "engine": ((0, -0.12, 3.30), 2.2, (900, 760)),
+               "works": ((0, -0.22, 3.36), 1.05, (900, 760)), "base": BASE},
+        sheets={"Loose": ((0, 1, 2, 3, 5, 8, 12, 16, 20, 23), (-90, -35), "engine", 10), "Idle": ((0, 6, 12, 18, 24, 30), (-35,), "works", 6)}),
+    "lobber": dict(
+        name="lobber_tower", engine=sling, rig=sling_rig, clips=sling_clips, missile=bomb.flight, cords=("thong",),
+        shadow=(700, 4, 0.30),
+        zooms={"full": ((0, 0.25, 2.25), 5.6, (860, 1000)), "engine": ((0, 0.25, 3.50), 3.1, (1000, 860)), "throw": ((0, 0.25, 3.95), 4.2, (860, 860)),
+               "works": ((0, 0, 3.42), 1.15, (900, 760)), "rail": ((0.25, -0.08, 4.28), 1.25, (900, 760)), "base": BASE},
+        sheets={"Loose": ((0, 3, 6, 9, 11, 13, 16, 20, 26, 34, 40, 48, 54, 58, 72, 100, 126), (-90,), "throw", 6),
+                "Idle": ((0, 20, 40, 60, 80, 100), (-90,), "engine", 6)}),
+}
+KIND = KINDS[opt("--kind", "arrow")]
+ZOOMS, SHEETS = KIND["zooms"], KIND["sheets"]
 
 
 def turnaround(path, views, zoom, samples=40):
@@ -50,8 +73,8 @@ def turnaround(path, views, zoom, samples=40):
 
 
 def contact_sheet(path, skeleton, action):
-    """A clip's chosen frames left to right, a row to a view."""
-    frames, views, zoom = SHEETS[action.name]
+    """A clip's chosen frames left to right in rows, view after view."""
+    frames, views, zoom, across = SHEETS[action.name]
     R.use(skeleton, action)
     width, strips = ZOOMS[zoom][2][0], []
     for frame in frames:
@@ -59,7 +82,9 @@ def contact_sheet(path, skeleton, action):
         turnaround(path + ".step.png", views, zoom, 24)
         strips.append(bl.read_image(path + ".step.png"))
     os.remove(path + ".step.png")
-    rows = [np.concatenate([s[:, v * width:(v + 1) * width] for s in strips], axis=1) for v in range(len(views))]
+    strips += [np.zeros_like(strips[0])] * (-len(strips) % across)
+    rows = [np.concatenate([s[:, v * width:(v + 1) * width] for s in strips[k:k + across]], axis=1)
+            for v in range(len(views)) for k in range(0, len(strips), across)]
     bpy.data.images.remove(bl.save_image(path, np.concatenate(rows[::-1], axis=0)))
     R.use(skeleton, None)
     print("SHEET", path)
@@ -67,23 +92,25 @@ def contact_sheet(path, skeleton, action):
 
 def main():
     t0 = time.time()
+    name, engine, rig, clips, cords = (KIND[key] for key in ("name", "engine", "rig", "clips", "cords"))
     bl.reset_scene()
     bpy.context.scene.render.fps = clips.FPS
     detail = float(opt("--detail", "1.0"))
     n = carve.counts(detail)
-    pieces = [pc for pc in trestle.parts(n) + arbalest.parts(n) if pc["name"].startswith(tuple(opt("--only", "").split(",")))]
+    pieces = [pc for pc in trestle.parts(n) + engine.parts(n) if pc["name"].startswith(tuple(opt("--only", "").split(",")))]
     print("PIECES %d: %d triangles before the levels' ceilings" % (len(pieces), P.triangles(pieces)))
-    levels = [carve.level("%s_lod%d" % (NAME, k), [pc for pc in pieces if k < 2 or pc["name"] not in CORDS], int(ceiling * detail),
-                          smallest, PREVIEWS, CORDS) for k, (ceiling, smallest) in enumerate(LEVELS)]
+    levels = [carve.level("%s_lod%d" % (name, k), [pc for pc in pieces if k < 2 or pc["name"] not in cords], int(ceiling * detail),
+                          smallest, PREVIEWS, cords) for k, (ceiling, smallest) in enumerate(LEVELS)]
     for ob, (ceiling, smallest) in zip(levels, LEVELS):
         print("LOD %s: %d triangles (ceiling %d)" % (ob.name, len(ob.data.polygons), int(ceiling * detail)))
         assert not ob.data.validate(), "a piece collapsed flat"
         assert all(len(v.groups) for v in ob.data.vertices), "a piece rides on no bone"
-    caster = shadow.shadow_mesh(levels[-1], SHADOW, min_tris=8, name=NAME + "_shadow")
+    aim, fewest, smallest = KIND["shadow"]
+    caster = shadow.shadow_mesh(levels[-1], aim, smallest, fewest, name + "_shadow")
     caster.data.validate()
     print("SHADOW %s: %d triangles" % (caster.name, len(caster.data.polygons)))
 
-    skeleton = rig.armature(NAME)
+    skeleton = rig.armature(name)
     models = levels + [caster]
     for ob in models:
         R.attach(ob, skeleton)
@@ -100,7 +127,7 @@ def main():
         clay = [bl.clay("clay", base=(0.62, 0.60, 0.58), rough=0.55, vertex_color=False)] * len(painted)
         caster.data.materials.append(clay[0])
         looks = opt("--looks", "clay,painted,levels,clips").split(",")
-        for zoom in opt("--zoom", "full,engine,works,base").split(","):
+        for zoom in opt("--zoom", ",".join(ZOOMS)).split(","):
             for look, mats in (("clay", clay), ("painted", painted)):
                 if look in looks:
                     build.show(models, levels[0], mats)
@@ -120,9 +147,9 @@ def main():
         for ob in models:
             ob.hide_render = False
     if opt("--out"):
-        skeleton["marks"], skeleton["loops"] = clips.MARKS, clips.LOOPS
+        skeleton["marks"], skeleton["loops"], skeleton["snaps"] = clips.MARKS, clips.LOOPS, clips.SNAPS
         R.shelve(skeleton, actions.values())
-        bl.export_glb(opt("--out"), [skeleton] + models + [arrow.flight("missile")], active=skeleton, export_animations=True,
+        bl.export_glb(opt("--out"), [skeleton] + models + [KIND["missile"]("missile")], active=skeleton, export_animations=True,
                       export_extras=True, export_animation_mode="NLA_TRACKS", export_force_sampling=True,
                       export_optimize_animation_size=False, export_reset_pose_bones=True, export_skins=True,
                       export_tangents=False, export_vertex_color="MATERIAL")

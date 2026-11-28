@@ -6,6 +6,7 @@ class_name Looks
 const WOOD := preload("res://shaders/knight_wood.gdshader")
 const SURFACE := preload("res://shaders/knight_surface.gdshader")
 const EYE := preload("res://shaders/knight_eye.gdshader")
+const ELIXIR := preload("res://shaders/elixir.gdshader")
 ## The glossy coat that lacquered wood wears.
 const LACQUER := {"coat": 0.9, "coat_roughness": 0.15, "roughness_min": 0.24, "roughness_max": 0.42}
 
@@ -74,6 +75,11 @@ static func wool(colour: Color, worn: Color) -> ShaderMaterial:
 static func glass_eye(outer: Color, inner: Color, iris_size: float, lid_height: float) -> ShaderMaterial:
 	return _material(EYE, {"iris_outer": outer, "iris_inner": inner, "iris_size": iris_size,
 		"lid_height": lid_height})
+
+
+## Glass full of an elixir that glows and swirls, `deep` in its depths and `bright` in its veins.
+static func elixir(deep: Color, bright: Color) -> ShaderMaterial:
+	return _material(ELIXIR, {"deep": deep, "bright": bright})
 
 
 static func _wood(early: Color, late: Color, finish: Dictionary) -> ShaderMaterial:

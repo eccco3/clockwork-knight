@@ -63,21 +63,14 @@ class Lodged:
 
 ## The scene's arrows, made of `mesh` beside the topmost Node3D above `near` if there are none yet.
 static func over(near: Node3D, mesh: Mesh) -> Arrows:
-	var arrows: Arrows = near.get_tree().get_first_node_in_group(GROUP)
-	if arrows:
-		return arrows
-	arrows = Arrows.new()
-	arrows.name = "Arrows"
-	arrows._build(mesh)
-	var top := near
-	while top.get_parent() is Node3D:
-		top = top.get_parent()
-	top.add_child(arrows)
-	return arrows
+	return Shared.of(near, GROUP, func() -> Node:
+		var arrows := Arrows.new()
+		arrows.name = "Arrows"
+		arrows._build(mesh)
+		return arrows)
 
 
 func _build(mesh: Mesh) -> void:
-	add_to_group(GROUP)
 	top_level = true
 	process_priority = 100  # after the figures have moved their bones
 	layers = Layers.CHARACTERS

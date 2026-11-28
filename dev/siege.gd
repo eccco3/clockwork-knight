@@ -13,7 +13,9 @@ extends Outdoors
 ##
 ## dev/drive.tscn: call:spawn:<count>[,<from>,<to>] clears the waddlers and scatters <count> afresh from <from> to
 ## <to> metres round her (by default SCATTER), keeping that many from then on; call:census prints how many
-## stand, how many near her and how many lie dead. Timed with perf:start and perf:stop:
+## stand, how many near her and how many lie dead; call:blast:<count>[,<metres>] bursts that many harmless blasts
+## at once, evenly round her and <metres> from her (by default BLAST), the first straight along +Z. Timed with
+## perf:start and perf:stop:
 ##
 ##   python -I dev/quiet.py --timing --path . res://dev/drive.tscn --fixed-fps 60 --disable-vsync --max-fps 0
 ##       --resolution 1920x1080 -- scene=res://dev/siege.tscn do="3:perf:start;13:perf:stop;13.1:quit"
@@ -50,6 +52,7 @@ const LIES := 5.0
 const SINKS := 3.0
 const SINK := 1.4
 const NEAR := 12.0  ## metres from her that census() counts as near
+const BLAST := 6.0  ## metres from her that blast() bursts its blasts, each as wide as a lobber's
 const GOLDEN := PI * (3.0 - sqrt(5.0))
 
 @export var waddlers := WADDLERS
@@ -133,6 +136,16 @@ func census() -> void:
 		if g is Grinner and g.health.alive() and g.position.distance_to(at) < NEAR:
 			near += 1
 	print("siege: %d standing, %d within %.0f m of her, %d fallen" % [_up, near, NEAR, _down])
+
+
+func blast(spec: String) -> void:
+	var p := spec.split(",")
+	var far := float(p[1]) if p.size() > 1 else BLAST
+	var centre := _knight().position
+	for k in int(p[0]):
+		var a := TAU * k / int(p[0])
+		var at := centre + Vector3(sin(a), 0.0, cos(a)) * far
+		Blasts.over(self).burst(Vector3(at.x, height(at.x, at.z), at.z), Grinner.SIDE, 0.0, 3.0, 0.0)
 
 
 func _knight() -> Player:

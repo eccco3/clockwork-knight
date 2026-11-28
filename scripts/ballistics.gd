@@ -23,6 +23,12 @@ static func flight(from: Vector3, to: Vector3, velocity: Vector3) -> float:
 	return ((to - from) * Vector3(1, 0, 1)).length() / maxf((velocity * Vector3(1, 0, 1)).length(), 0.001)
 
 
+## Where a missile thrown at `velocity` from `from` comes down to `height`.
+static func falls(from: Vector3, velocity: Vector3, height: float) -> Vector3:
+	var t := (velocity.y + sqrt(maxf(velocity.y * velocity.y + 2.0 * GRAVITY * (from.y - height), 0.0))) / GRAVITY
+	return Vector3(from.x + velocity.x * t, height, from.z + velocity.z * t)
+
+
 ## launch() at where a target now at `to`, moving steadily at `drift`, will be when the missile arrives.
 static func intercept(from: Vector3, to: Vector3, drift: Vector3, speed: float, lofted := false) -> Vector3:
 	var velocity := launch(from, to, speed, lofted)
