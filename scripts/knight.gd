@@ -93,7 +93,7 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	add_to_group(Layers.CHARACTER_GROUP)
-	model = MODEL.instantiate()
+	model = Style.now().model(MODEL).instantiate()
 	add_child(model)
 	skel = _find(model, "Skeleton3D")
 	mesh = model.find_child("Knight", true, false)
@@ -127,6 +127,7 @@ func _ready() -> void:
 		"cloth": Looks.wool(Color(0.060, 0.185, 0.160), Color(0.030, 0.085, 0.075)),
 		"eye": Looks.glass_eye(Color(0.10, 0.22, 0.19), Color(0.56, 0.44, 0.19), 0.385, 0.335),
 	})
+	Style.now().dress(model, Style.kind(MODEL))
 	_setup_extras()
 	mesh.extra_cull_margin = 0.15
 	for v: VisualInstance3D in find_children("*", "VisualInstance3D", true, false):

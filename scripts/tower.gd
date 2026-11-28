@@ -81,7 +81,7 @@ static var _livery: Dictionary[String, Material] = {}
 
 func _ready() -> void:
 	add_to_group(Layers.CHARACTER_GROUP)
-	_figure = model.instantiate()
+	_figure = Style.now().model(model).instantiate()
 	add_child(_figure)
 	for v: VisualInstance3D in _figure.find_children("*", "VisualInstance3D", true, false):
 		v.layers = Layers.CHARACTERS
@@ -122,7 +122,8 @@ func missile() -> Mesh:
 	return (_figure.find_child(MISSILE, true, false) as MeshInstance3D).mesh
 
 
-## Dresses the model in the towers' livery and in the kind's `own` materials, by name.
+## Dresses the model in the towers' livery and in the kind's `own` materials, by name, and then as the Style in
+## use has it.
 func _dress(own: Dictionary[String, Material]) -> void:
 	if _livery.is_empty():
 		_livery = {
@@ -136,6 +137,7 @@ func _dress(own: Dictionary[String, Material]) -> void:
 	var looks := _livery.merged(own)
 	for mesh: MeshInstance3D in _figure.find_children("*", "MeshInstance3D", true, false):
 		Looks.dress(mesh, looks)
+	Style.now().dress(_figure, Style.kind(model))
 
 
 ## Whether `foe` is worth a missile. A kind of tower may pass over foes already done for.

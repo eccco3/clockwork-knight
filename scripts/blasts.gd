@@ -95,6 +95,7 @@ func _ready() -> void:
 		_lit.append(0.0)
 	_ground.collision_mask = Layers.SCENERY
 	_rng.seed = 13
+	Style.now().dress(self, GROUP)
 
 
 ## Bursts at `at` for a tower of `side`: does up to `damage` within `radius` metres of it, and knocks foes up

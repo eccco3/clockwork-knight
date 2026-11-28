@@ -65,6 +65,7 @@ func _build(mesh: Mesh) -> void:
 	_ray.collide_with_areas = true
 	_ray.collision_mask = Layers.SCENERY | Layers.HURTBOXES
 	_rng.seed = 11
+	Style.now().dress(self, GROUP)
 
 
 func _ready() -> void:

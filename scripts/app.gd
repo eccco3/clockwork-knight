@@ -3,13 +3,15 @@ extends Node
 ## cursor and a click captures it again, F11 toggles fullscreen, H hides the hint and R restarts a
 ## playable scene. The cursor
 ## is captured for mouse look while an orbit camera is in play. The hint shows while a playable
-## scene is running: one whose root has metadata/playable, its title in the playtest picker.
+## scene is running: one whose root has metadata/playable, its title in the playtest picker. A
+## scene that takes the T key from talk for a use of its own names it in metadata/t_does.
 ## restart() fades to black, starts the scene again and fades back in.
 
 const PLAYABLE := &"playable"
+const T_DOES := &"t_does"
 const FADE_OUT := 1.6
 const FADE_IN := 0.9
-const HINT := "WASD  move      Ctrl  walk  (C toggles)      Space  jump      Shift / RMB  dodge-roll      LMB  attack ×3      T  talk\n" \
+const HINT := "WASD  move      Ctrl  walk  (C toggles)      Space  jump      Shift / RMB  dodge-roll      LMB  attack ×3      T  %s\n" \
 	+ "Mouse  look      Wheel  zoom      R  restart      Esc  free cursor      F11  fullscreen      H  hide this\n" \
 	+ "Gamepad:  stick move · right stick look · A jump · B roll · X attack · Y talk"
 
@@ -58,6 +60,7 @@ func _on_node_added(node: Node) -> void:
 	if node is CameraRig:
 		_add_camera.call_deferred(node)
 	if node.has_meta(PLAYABLE) and node == get_tree().current_scene and not _restarting:	# not under a harness's scene
+		_hint.text = HINT % node.get_meta(T_DOES, "talk")
 		_hint.visible = true
 		_hint.modulate.a = 1.0
 		_hint_t = 0.0
@@ -89,7 +92,6 @@ func _build_hint() -> void:
 	add_child(layer)
 	_hint = Label.new()
 	_hint.name = "Hint"
-	_hint.text = HINT
 	_hint.visible = false
 	_hint.add_theme_font_size_override("font_size", 15)
 	_hint.add_theme_color_override("font_color", Color(1.0, 0.93, 0.82))

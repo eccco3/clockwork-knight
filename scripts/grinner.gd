@@ -112,7 +112,7 @@ var _ground := PhysicsRayQueryParameters3D.new()
 
 func _ready() -> void:
 	add_to_group(Layers.CHARACTER_GROUP)
-	var figure := model.instantiate()
+	var figure: Node3D = Style.now().model(model).instantiate()
 	add_child(figure)
 	for v: VisualInstance3D in figure.find_children("*", "VisualInstance3D", true, false):
 		v.layers = Layers.CHARACTERS
@@ -154,6 +154,7 @@ func _ready() -> void:
 	_ground.collision_mask = Layers.SCENERY
 	_rng.seed = hash(global_position)
 	_look = _rng.randf() * LOOK_EVERY
+	Style.now().dress(figure, Style.kind(model))
 
 
 ## Thinks, animates and travels at its Cadence. Far away or out of view it steps every few frames, and a move

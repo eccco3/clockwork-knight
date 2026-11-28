@@ -18,13 +18,14 @@ extends Harness
 ##   cam:orbit                       back to the orbit camera
 ##   track:<frames>                  prints the knight's body, ankles, balls and pelvis each frame
 ##   fps                             prints frames per second and process time
-##   perf:start, perf:stop           frame times; run with --disable-vsync --max-fps 0
+##   perf:start, perf:stop           frame times and the worst frames; run with --disable-vsync --max-fps 0
 ##   hide:<node name>, free:<node name>   hides it, or takes it out of the scene
 ##   call:<method>[:<argument>]      on the scene root, as dev/shot.tscn's call=
 ##   tell:<node>:<method>[:<argument>]   on a node named as cam: names them, e.g. tell:Grinner:pounce,
 ##                                   tell:Rosalyn:say:<line>, tell:Rosalyn:speak:<speech clip or any>
 ##   set:<node path or name pattern>:<property>:<value>, env:<property>:<value>,
 ##   vp:<property>:<value>, rs:<RenderingServer method>:<args...>   what-if switches
+##   keep:<name pattern>:<property>:<value>   as set:, and on every such node that joins the scene later
 ##   quit                            writes the contact sheet and quits
 ## side=dx,dy,dz puts a camera at that offset from the player, looking at her from lookh metres up
 ## (default 1.0) with fov degrees (default 40), instead of the orbit camera. tile=WxH and cols=N
@@ -225,6 +226,12 @@ func _physics_process(dt: float) -> void:
 					print("set: no node ", ev[1])
 				for n in found:
 					n.set(ev[2], str_to_var(ev[3]))
+			"keep":
+				for n in scene.find_children(ev[1], "", true, false):
+					n.set(ev[2], str_to_var(ev[3]))
+				get_tree().node_added.connect(func(n: Node) -> void:
+					if n.name.match(ev[1]):
+						n.set(ev[2], str_to_var(ev[3])))
 			"env":
 				get_viewport().world_3d.environment.set(ev[1], str_to_var(ev[2]))
 			"vp":
@@ -266,9 +273,16 @@ class Tracker extends Node:
 ## Averages per frame: wall time, GPU and render-thread CPU time, the scene tree's process time (scripts,
 ## animation and skeletons, from the process_frame signal until drawing starts) and physics time (from the frame's
 ## first physics step until processing starts), and draw calls and primitives of the view and of the shadow maps.
+## Then the WORST longest frames, each split the same way: `draw` is the whole of drawing on the main thread, which
+## holds `render`, the render-thread time, the skinning and any wait for the GPU; then the scripted nodes that
+## joined (+) and left (-) the scene in it, by class.
 class Perf extends Node:
 	const PASSES := [RenderingServer.VIEWPORT_RENDER_INFO_TYPE_VISIBLE, RenderingServer.VIEWPORT_RENDER_INFO_TYPE_SHADOW]
+	const WORST := 6
 	var frames := PackedFloat32Array()
+	var parts: Array[PackedFloat32Array] = []
+	var came: Array[Dictionary] = []
+	var drawing := 0.0
 	var gpu := 0.0
 	var cpu := 0.0
 	var process := 0.0
@@ -278,6 +292,9 @@ class Perf extends Node:
 	var _last := 0
 	var _physics_from := 0
 	var _process_from := 0
+	var _draw_from := 0
+	var _part := PackedFloat32Array([0.0, 0.0, 0.0, 0.0, 0.0])
+	var _came := {}
 
 	func _ready() -> void:
 		RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
@@ -288,22 +305,44 @@ class Perf extends Node:
 		get_tree().process_frame.connect(func() -> void:
 			_process_from = Time.get_ticks_usec()
 			if _physics_from > 0:
-				physics += (_process_from - _physics_from) / 1000.0
+				_part[0] = (_process_from - _physics_from) / 1000.0
+				physics += _part[0]
 				_physics_from = 0)
+		get_tree().node_added.connect(_count.bind("+"))
+		get_tree().node_removed.connect(_count.bind("-"))
 		RenderingServer.frame_pre_draw.connect(_drawing)
+		RenderingServer.frame_post_draw.connect(_drawn)
 
 	func _exit_tree() -> void:
 		RenderingServer.frame_pre_draw.disconnect(_drawing)
+		RenderingServer.frame_post_draw.disconnect(_drawn)
+
+	func _count(node: Node, way: String) -> void:
+		var script := node.get_script() as Script
+		if script and script.get_global_name() != &"":
+			var kind := way + script.get_global_name()
+			_came[kind] = _came.get(kind, 0) + 1
 
 	func _drawing() -> void:
+		_draw_from = Time.get_ticks_usec()
 		if _process_from > 0:
-			process += (Time.get_ticks_usec() - _process_from) / 1000.0
+			_part[1] = (_draw_from - _process_from) / 1000.0
+			process += _part[1]
+
+	func _drawn() -> void:
+		_part[2] = (Time.get_ticks_usec() - _draw_from) / 1000.0
+		drawing += _part[2]
 
 	func _process(_dt: float) -> void:
 		var now := Time.get_ticks_usec()
 		frames.append((now - _last) / 1000.0)
 		_last = now
 		var vp := get_viewport().get_viewport_rid()
+		_part[3] = RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu()
+		_part[4] = RenderingServer.viewport_get_measured_render_time_gpu(vp)
+		parts.append(_part.duplicate())
+		came.append(_came)
+		_came = {}
 		gpu += RenderingServer.viewport_get_measured_render_time_gpu(vp)
 		cpu += RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu()
 		for i in PASSES.size():
@@ -317,9 +356,9 @@ class Perf extends Node:
 		var total := 0.0
 		for f in frames:
 			total += f
-		print("perf: %d frames at %s  avg %.2f ms (%.0f fps)  p1 %.2f  p99 %.2f  worst %.2f  gpu %.2f  cpu-render %.2f  process %.2f  physics %.2f" % [
+		print("perf: %d frames at %s  avg %.2f ms (%.0f fps)  p1 %.2f  p99 %.2f  worst %.2f  gpu %.2f  cpu-render %.2f  process %.2f  physics %.2f  draw %.2f" % [
 			n, get_viewport().size, total / n, 1000.0 * n / total, sorted[int(n * 0.01)], sorted[int(n * 0.99)], sorted[n - 1],
-			gpu / n, cpu / n, process / n, physics / n])
+			gpu / n, cpu / n, process / n, physics / n, drawing / n])
 		print("perf: view %.0f draws %.0fk primitives  shadows %.0f draws %.0fk primitives" % [
 			draws[0] / n, primitives[0] / n / 1000.0, draws[1] / n, primitives[1] / n / 1000.0])
 		print("perf: draw calls %d  primitives %d  vram %.0f MB  texture %.0f MB  buffer %.0f MB" % [
@@ -328,6 +367,12 @@ class Perf extends Node:
 			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0,
 			Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0,
 			Performance.get_monitor(Performance.RENDER_BUFFER_MEM_USED) / 1048576.0])
+		var order := range(n)
+		order.sort_custom(func(a: int, b: int) -> bool: return frames[a] > frames[b])
+		for i: int in order.slice(0, WORST):
+			var part := parts[i]
+			print("perf: frame %d took %.2f ms: physics %.2f  process %.2f  draw %.2f (render %.2f)  gpu %.2f  %s" % [
+				i, frames[i], part[0], part[1], part[2], part[3], part[4], came[i]])
 
 
 func _shot(name: String) -> void:
