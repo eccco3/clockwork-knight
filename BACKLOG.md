@@ -63,7 +63,7 @@ Not started. Real play at the 60 fps cap now takes 6.9 ms of GPU time and 71 W w
 
 ### Task description
 
-Halve the main thread's 0.07 ms per animated grinner step, 0.04 ms of it the AnimationTree: strip constant tracks from the grinner's clips, cut bones from its 50 where the eye won't miss them, or both. Measure the siege's mob before and after with `call:census` and the perf events. Also try Cadence at 4 m / 10 m, recording `call:rings` clips beside 6 m / 14 m; the dev saw no difference from 8 / 16.
+Halve the main thread's 0.07 ms per animated grinner step, 0.04 ms of it the AnimationTree: strip constant tracks from the grinner's clips, cut bones from its 50 where the eye won't miss them, or both. Measure the siege's mob before and after with `call:census` and the perf events.
 
 ### Open questions
 
