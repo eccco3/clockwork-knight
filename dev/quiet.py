@@ -3,11 +3,14 @@
     toolchain\\blender\\4.5\\python\\bin\\python.exe -I dev\\quiet.py [--timing] <godot arguments>
 
 Output and the exit code pass through. Works from a worktree: Godot is found in a parent folder.
+Godot sees CLOCKWORK_QUIET set, so the game never captures the cursor: Windows would confine the
+dev's cursor on the visible desktop to the hidden window's rectangle.
 
 --timing makes the run exclusive across every worktree: it waits until no other Godot or Blender is
 running, and other quiet.py launches wait until it ends.
 """
 import ctypes
+import os
 import subprocess
 import sys
 import time
@@ -107,6 +110,7 @@ def launch(args: list[str]) -> wintypes.HANDLE:
         if h:
             kernel32.SetHandleInformation(h, 1, 1)
     si.hStdInput, si.hStdOutput, si.hStdError = handles
+    os.environ['CLOCKWORK_QUIET'] = '1'
     pi = ProcessInformation()
     line = ctypes.create_unicode_buffer(subprocess.list2cmdline([str(find_godot())] + args))
     if not kernel32.CreateProcessW(None, line, None, None, True, 0, None, None, ctypes.byref(si), ctypes.byref(pi)):

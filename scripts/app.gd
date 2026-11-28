@@ -75,13 +75,13 @@ func _add_camera(camera: CameraRig) -> void:
 ## Only real play may capture the cursor: Windows confines a captured cursor with ClipCursor, which
 ## reaches the dev's screen even from quiet.py's hidden desktop. Harnesses such as dev/drive.tscn
 ## and dev/shot.tscn load the game under a scene of their own, so a camera is in play only when the
-## running scene itself built it, in a windowed run without user arguments.
+## running scene itself built it, in a windowed run without user arguments, not under dev/quiet.py.
 func _in_play(camera: CameraRig) -> bool:
 	var scene := camera.get_parent()
 	while scene and scene.scene_file_path.is_empty():
 		scene = scene.get_parent()
 	return scene == get_tree().current_scene and OS.get_cmdline_user_args().is_empty() \
-		and DisplayServer.get_name() != "headless"
+		and DisplayServer.get_name() != "headless" and not OS.has_environment("CLOCKWORK_QUIET")
 
 
 func _build_hint() -> void:

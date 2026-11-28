@@ -91,7 +91,7 @@ Not started. Better after the arrow towers, sharing their targeting and firing c
 
 ### Task description
 
-Measure the siege at the cap at 1920×1080: GPU and CPU time, draw calls, triangles and skinned vertices across waddlers, towers, arrows, explosions, grass and shadows, the knight mobbed. Try compromises singly (detail distances, animation rate, shadow casters, instanced arrows, particles, lights, grass, render scale), reporting what each saves and costs the eye in matching screenshots. Set and apply a budget per grinner and tower. In the siege, live with frame time on screen: G rotates three graphics levels (full detail, the budget, a reduced one) and T the styles.
+Measure the siege at the cap at 1920×1080: GPU and CPU time, draw calls, triangles and skinned vertices across waddlers, towers, arrows, explosions, grass and shadows, the knight mobbed. Try compromises singly (detail distances, animation rate, shadow casters, instanced arrows, particles, lights, grass, render scale), reporting what each saves and costs the eye in matching screenshots. Set and apply a budget per grinner and tower. In the siege, with frame time on screen, T switches the styles.
 
 ### Open questions
 
