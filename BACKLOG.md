@@ -101,11 +101,11 @@ Measure the siege at the cap at 1920×1080: GPU and CPU time, draw calls, triang
 
 Not started. Needs both towers and the blasts. With stand-in towers, all 60 waddlers within 12 m averaged 10.4 ms a frame but reached 19 ms at p99 and 30 ms at worst: 6.5 ms GPU, 5.9 ms scripts, animation and skeletons; the empty hill takes 5.5 ms. The hill is the outdoors' mud with sparse moss-driven grass, not yet lush.
 
-## Styles: painterly, hand-painted
+## Styles: first looks at painterly
 
 ### Task description
 
-The dev wants stylized versions "that utilize the same total budget, or perhaps can even reduce it", in "the same scene", the hill matching. Two versions per style differ in look. Q's three qualities are development effort: a shader pass on the existing models, restyled textures and ground, forms remodelled for the style. This version: hand-painted textures with the light painted in, chunky forms, brushwork grass and a painted sky. Restyle the grinner, both towers and the knight, keeping rigs, as a style on the siege's T, with all three qualities and G's graphics levels. Deliver screenshots and a clip.
+The dev wants stylized versions of the grinner, both towers and the knight "that utilize the same total budget, or perhaps can even reduce it", in "the same scene", the hill matching. Make two versions differing in look at Q's lowest effort: a style shader on existing materials, re-tinted textures, ground and sky, existing meshes and animation. One: hand-painted, light painted in, brushwork grass, a painted sky. Two: thick oil impasto in strokes following the forms, bold colour, grass and sky alike. Add both to the siege's T at G's three levels, with screenshots and clips.
 
 ### Open questions
 
@@ -115,25 +115,11 @@ The dev wants stylized versions "that utilize the same total budget, or perhaps 
 
 Not started. Needs the siege budget and its G, Q and T switches.
 
-## Styles: painterly, impasto
+## Styles: first looks at faceted low-poly
 
 ### Task description
 
-The dev wants stylized versions "that utilize the same total budget, or perhaps can even reduce it", in "the same scene", the hill matching. Two versions per style differ in look. Q's three qualities are development effort: a shader pass on the existing models, restyled textures and ground, forms remodelled for the style. This version: thick oil paint in strokes following the forms, bold colour, grass and sky alike. Restyle the grinner, both towers and the knight, keeping rigs, as a style on the siege's T, with all three qualities and G's graphics levels. Deliver screenshots and a clip.
-
-### Open questions
-
-- None.
-
-### Status
-
-Not started. Needs the siege budget and its G, Q and T switches. Shares the style switch with the other painterly version.
-
-## Styles: faceted low-poly, flat colour
-
-### Task description
-
-The dev wants stylized versions "that utilize the same total budget, or perhaps can even reduce it", in "the same scene", the hill matching. Two versions per style differ in look. Q's three qualities are development effort: a shader pass on the existing models, restyled textures and ground, forms remodelled for the style. This version: flat-shaded facets in vertex colour, no textures, a faceted hill and a gradient sky. Restyle the grinner, both towers and the knight, keeping rigs, as a style on the siege's T, with all three qualities and G's graphics levels. Deliver screenshots and a clip.
+The dev wants stylized versions of the grinner, both towers and the knight "that utilize the same total budget, or perhaps can even reduce it", in "the same scene", the hill matching. Make two versions differing in look at Q's lowest effort: a style shader on existing materials, re-tinted textures, ground and sky, existing meshes and animation. One: flat-shaded facets in vertex colour, no textures, a faceted hill and gradient sky. Two: papercraft, folded paper and card with creases and grain, crisp shadows. Add both to the siege's T at G's three levels, with screenshots and clips.
 
 ### Open questions
 
@@ -143,25 +129,11 @@ The dev wants stylized versions "that utilize the same total budget, or perhaps 
 
 Not started. Needs the siege budget and its G, Q and T switches.
 
-## Styles: faceted low-poly, papercraft
+## Styles: first looks at ink and wash
 
 ### Task description
 
-The dev wants stylized versions "that utilize the same total budget, or perhaps can even reduce it", in "the same scene", the hill matching. Two versions per style differ in look. Q's three qualities are development effort: a shader pass on the existing models, restyled textures and ground, forms remodelled for the style. This version: folded paper and card with creases and grain, crisp shadows, a paper hill and sky. Restyle the grinner, both towers and the knight, keeping rigs, as a style on the siege's T, with all three qualities and G's graphics levels. Deliver screenshots and a clip.
-
-### Open questions
-
-- None.
-
-### Status
-
-Not started. Needs the siege budget and its G, Q and T switches. Shares the style switch with the other faceted version.
-
-## Styles: ink and wash, engraving
-
-### Task description
-
-The dev wants stylized versions "that utilize the same total budget, or perhaps can even reduce it", in "the same scene", the hill matching. Two versions per style differ in look. Q's three qualities are development effort: a shader pass on the existing models, restyled textures and ground, forms remodelled for the style. This version: cross-hatched ink shading on toned paper, muted washes, the hill and sky hatched alike. Restyle the grinner, both towers and the knight, keeping rigs, as a style on the siege's T, with all three qualities and G's graphics levels. Deliver screenshots and a clip.
+The dev wants stylized versions of the grinner, both towers and the knight "that utilize the same total budget, or perhaps can even reduce it", in "the same scene", the hill matching. Make two versions differing in look at Q's lowest effort: a style shader on existing materials, re-tinted textures, ground and sky, existing meshes and animation. One: engraving, cross-hatched ink on toned paper with muted washes. Two: loose brush ink, tapering outlines, bleeding washes, hill and sky in few strokes. Add both to the siege's T at G's three levels, with screenshots and clips.
 
 ### Open questions
 
@@ -171,19 +143,19 @@ The dev wants stylized versions "that utilize the same total budget, or perhaps 
 
 Not started. Needs the siege budget and its G, Q and T switches.
 
-## Styles: ink and wash, brush
+## Styles: more effort on the dev's favourites
 
 ### Task description
 
-The dev wants stylized versions "that utilize the same total budget, or perhaps can even reduce it", in "the same scene", the hill matching. Two versions per style differ in look. Q's three qualities are development effort: a shader pass on the existing models, restyled textures and ground, forms remodelled for the style. This version: loose brush ink: tapering outlines, bleeding washes, hill and sky in few strokes. Restyle the grinner, both towers and the knight, keeping rigs, as a style on the siege's T, with all three qualities and G's graphics levels. Deliver screenshots and a clip.
+For the two or three versions the dev picks from the first looks, add Q's two higher levels of development effort, each applied to shaders, textures, ground, models and animation alike. Q2, a day's effort: tuned shaders, repainted textures, restyled ground and sky, proportions adjusted by script, animation retimed, such as held poses. Q3, several days': bespoke shaders, hand-made detail, ground with props, forms remodelled on the same skeletons, key poses re-keyed. About a session per version and level; split into items once he picks.
 
 ### Open questions
 
-- None.
+- Which versions does the dev pick?
 
 ### Status
 
-Not started. Needs the siege budget and its G, Q and T switches. Shares the style switch with the other ink version.
+Not started. Needs the first looks.
 
 ## Plan the run with the dev
 
