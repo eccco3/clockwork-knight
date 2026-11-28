@@ -77,7 +77,7 @@ Not started. Keep the towers' damage: waddlers still reach the summit. Level 0 t
 
 ### Task description
 
-The dev wants stylized grinners, towers and knights "that utilize the same total budget, or perhaps can even reduce it", in "the same scene", each given large development effort and the best graphics the siege holds at the cap, detail falling off with distance where that helps. This version: hand-painted textures with the light painted in, chunky forms, brushwork grass and a painted sky. First its shaders, ground and sky, and the grinner remodelled on its skeleton, key poses re-keyed as needed. Add it to the siege's T; deliver screenshots, close turnarounds and a clip.
+The dev wants stylized grinners, towers and knights "that utilize the same total budget, or perhaps can even reduce it" in "the same scene", with large effort and the best graphics the siege holds at the cap. This version: hand-painted textures with the light painted in, chunky forms, brushwork grass and a painted sky. Fixed: layout, gameplay sizes, counts, budget. Proportions, silhouette, rig, animation timing, lighting and post-processing are its own. Sketch three distinct takes as stills, not from realistic meshes or shaders; build the strongest: ground, sky, grinner. Add it to T; deliver sketches, screenshots, turnarounds and a clip.
 
 ### Open questions
 
@@ -85,13 +85,13 @@ The dev wants stylized grinners, towers and knights "that utilize the same total
 
 ### Status
 
-Not started. Needs the siege budget and its T switch.
+Not started. Needs the siege budget and its T switch, which swaps whole figures, ground, sky, lighting and post-processing.
 
 ## Styles: painterly, hand-painted, knight and towers
 
 ### Task description
 
-Finish the painterly, hand-painted style begun in its hill and grinner item: the knight and both towers remodelled for it with large development effort, on their own skeletons, key poses re-keyed where the style needs, within the siege budget at the best graphics it holds at the cap, detail falling off with distance where that helps. Deliver screenshots, close turnarounds and a clip beside the realistic ones.
+Finish the painterly, hand-painted style in the take its hill and grinner item chose: the knight and both towers built anew with large development effort, their proportions, silhouettes, rigs and animation timing the style's own, keeping only gameplay sizes and the siege budget. Reuse realistic meshes, rigs or clips only where the style truly wants them. The best graphics the siege holds at the cap; distant detail may drop. Deliver screenshots, turnarounds and a clip.
 
 ### Open questions
 
@@ -105,7 +105,7 @@ Not started. Needs its hill and grinner.
 
 ### Task description
 
-The dev wants stylized grinners, towers and knights "that utilize the same total budget, or perhaps can even reduce it", in "the same scene", each given large development effort and the best graphics the siege holds at the cap, detail falling off with distance where that helps. This version: thick oil paint in strokes following the forms, bold colour, grass and sky alike. First its shaders, ground and sky, and the grinner remodelled on its skeleton, key poses re-keyed as needed. Add it to the siege's T; deliver screenshots, close turnarounds and a clip.
+The dev wants stylized grinners, towers and knights "that utilize the same total budget, or perhaps can even reduce it" in "the same scene", with large effort and the best graphics the siege holds at the cap. This version: thick oil paint in strokes following the forms, bold colour, grass and sky alike. Fixed: layout, gameplay sizes, counts, budget. Proportions, silhouette, rig, animation timing, lighting and post-processing are its own. Sketch three distinct takes as stills, not from realistic meshes or shaders; build the strongest: ground, sky, grinner. Add it to T; deliver sketches, screenshots, turnarounds and a clip.
 
 ### Open questions
 
@@ -113,13 +113,13 @@ The dev wants stylized grinners, towers and knights "that utilize the same total
 
 ### Status
 
-Not started. Needs the siege budget and its T switch.
+Not started. Needs the siege budget and its T switch, which swaps whole figures, ground, sky, lighting and post-processing.
 
 ## Styles: painterly, impasto, knight and towers
 
 ### Task description
 
-Finish the painterly, impasto style begun in its hill and grinner item: the knight and both towers remodelled for it with large development effort, on their own skeletons, key poses re-keyed where the style needs, within the siege budget at the best graphics it holds at the cap, detail falling off with distance where that helps. Deliver screenshots, close turnarounds and a clip beside the realistic ones.
+Finish the painterly, impasto style in the take its hill and grinner item chose: the knight and both towers built anew with large development effort, their proportions, silhouettes, rigs and animation timing the style's own, keeping only gameplay sizes and the siege budget. Reuse realistic meshes, rigs or clips only where the style truly wants them. The best graphics the siege holds at the cap; distant detail may drop. Deliver screenshots, turnarounds and a clip.
 
 ### Open questions
 
@@ -133,7 +133,7 @@ Not started. Needs its hill and grinner.
 
 ### Task description
 
-The dev wants stylized grinners, towers and knights "that utilize the same total budget, or perhaps can even reduce it", in "the same scene", each given large development effort and the best graphics the siege holds at the cap, detail falling off with distance where that helps. This version: flat-shaded facets in vertex colour, no textures, a faceted hill and a gradient sky. First its shaders, ground and sky, and the grinner remodelled on its skeleton, key poses re-keyed as needed. Add it to the siege's T; deliver screenshots, close turnarounds and a clip.
+The dev wants stylized grinners, towers and knights "that utilize the same total budget, or perhaps can even reduce it" in "the same scene", with large effort and the best graphics the siege holds at the cap. This version: flat-shaded facets in vertex colour, no textures, a faceted hill and a gradient sky. Fixed: layout, gameplay sizes, counts, budget. Proportions, silhouette, rig, animation timing, lighting and post-processing are its own. Sketch three distinct takes as stills, not from realistic meshes or shaders; build the strongest: ground, sky, grinner. Add it to T; deliver sketches, screenshots, turnarounds and a clip.
 
 ### Open questions
 
@@ -141,13 +141,13 @@ The dev wants stylized grinners, towers and knights "that utilize the same total
 
 ### Status
 
-Not started. Needs the siege budget and its T switch.
+Not started. Needs the siege budget and its T switch, which swaps whole figures, ground, sky, lighting and post-processing.
 
 ## Styles: faceted low-poly, flat colour, knight and towers
 
 ### Task description
 
-Finish the faceted low-poly, flat colour style begun in its hill and grinner item: the knight and both towers remodelled for it with large development effort, on their own skeletons, key poses re-keyed where the style needs, within the siege budget at the best graphics it holds at the cap, detail falling off with distance where that helps. Deliver screenshots, close turnarounds and a clip beside the realistic ones.
+Finish the faceted low-poly, flat colour style in the take its hill and grinner item chose: the knight and both towers built anew with large development effort, their proportions, silhouettes, rigs and animation timing the style's own, keeping only gameplay sizes and the siege budget. Reuse realistic meshes, rigs or clips only where the style truly wants them. The best graphics the siege holds at the cap; distant detail may drop. Deliver screenshots, turnarounds and a clip.
 
 ### Open questions
 
@@ -161,7 +161,7 @@ Not started. Needs its hill and grinner.
 
 ### Task description
 
-The dev wants stylized grinners, towers and knights "that utilize the same total budget, or perhaps can even reduce it", in "the same scene", each given large development effort and the best graphics the siege holds at the cap, detail falling off with distance where that helps. This version: folded paper and card with creases and grain, crisp shadows, a paper hill and sky. First its shaders, ground and sky, and the grinner remodelled on its skeleton, key poses re-keyed as needed. Add it to the siege's T; deliver screenshots, close turnarounds and a clip.
+The dev wants stylized grinners, towers and knights "that utilize the same total budget, or perhaps can even reduce it" in "the same scene", with large effort and the best graphics the siege holds at the cap. This version: folded paper and card with creases and grain, crisp shadows, a paper hill and sky. Fixed: layout, gameplay sizes, counts, budget. Proportions, silhouette, rig, animation timing, lighting and post-processing are its own. Sketch three distinct takes as stills, not from realistic meshes or shaders; build the strongest: ground, sky, grinner. Add it to T; deliver sketches, screenshots, turnarounds and a clip.
 
 ### Open questions
 
@@ -169,13 +169,13 @@ The dev wants stylized grinners, towers and knights "that utilize the same total
 
 ### Status
 
-Not started. Needs the siege budget and its T switch.
+Not started. Needs the siege budget and its T switch, which swaps whole figures, ground, sky, lighting and post-processing.
 
 ## Styles: faceted low-poly, papercraft, knight and towers
 
 ### Task description
 
-Finish the faceted low-poly, papercraft style begun in its hill and grinner item: the knight and both towers remodelled for it with large development effort, on their own skeletons, key poses re-keyed where the style needs, within the siege budget at the best graphics it holds at the cap, detail falling off with distance where that helps. Deliver screenshots, close turnarounds and a clip beside the realistic ones.
+Finish the faceted low-poly, papercraft style in the take its hill and grinner item chose: the knight and both towers built anew with large development effort, their proportions, silhouettes, rigs and animation timing the style's own, keeping only gameplay sizes and the siege budget. Reuse realistic meshes, rigs or clips only where the style truly wants them. The best graphics the siege holds at the cap; distant detail may drop. Deliver screenshots, turnarounds and a clip.
 
 ### Open questions
 
@@ -189,7 +189,7 @@ Not started. Needs its hill and grinner.
 
 ### Task description
 
-The dev wants stylized grinners, towers and knights "that utilize the same total budget, or perhaps can even reduce it", in "the same scene", each given large development effort and the best graphics the siege holds at the cap, detail falling off with distance where that helps. This version: cross-hatched ink shading on toned paper, muted washes, the hill and sky hatched alike. First its shaders, ground and sky, and the grinner remodelled on its skeleton, key poses re-keyed as needed. Add it to the siege's T; deliver screenshots, close turnarounds and a clip.
+The dev wants stylized grinners, towers and knights "that utilize the same total budget, or perhaps can even reduce it" in "the same scene", with large effort and the best graphics the siege holds at the cap. This version: cross-hatched ink shading on toned paper, muted washes, the hill and sky hatched alike. Fixed: layout, gameplay sizes, counts, budget. Proportions, silhouette, rig, animation timing, lighting and post-processing are its own. Sketch three distinct takes as stills, not from realistic meshes or shaders; build the strongest: ground, sky, grinner. Add it to T; deliver sketches, screenshots, turnarounds and a clip.
 
 ### Open questions
 
@@ -197,13 +197,13 @@ The dev wants stylized grinners, towers and knights "that utilize the same total
 
 ### Status
 
-Not started. Needs the siege budget and its T switch.
+Not started. Needs the siege budget and its T switch, which swaps whole figures, ground, sky, lighting and post-processing.
 
 ## Styles: ink and wash, engraving, knight and towers
 
 ### Task description
 
-Finish the ink and wash, engraving style begun in its hill and grinner item: the knight and both towers remodelled for it with large development effort, on their own skeletons, key poses re-keyed where the style needs, within the siege budget at the best graphics it holds at the cap, detail falling off with distance where that helps. Deliver screenshots, close turnarounds and a clip beside the realistic ones.
+Finish the ink and wash, engraving style in the take its hill and grinner item chose: the knight and both towers built anew with large development effort, their proportions, silhouettes, rigs and animation timing the style's own, keeping only gameplay sizes and the siege budget. Reuse realistic meshes, rigs or clips only where the style truly wants them. The best graphics the siege holds at the cap; distant detail may drop. Deliver screenshots, turnarounds and a clip.
 
 ### Open questions
 
@@ -217,7 +217,7 @@ Not started. Needs its hill and grinner.
 
 ### Task description
 
-The dev wants stylized grinners, towers and knights "that utilize the same total budget, or perhaps can even reduce it", in "the same scene", each given large development effort and the best graphics the siege holds at the cap, detail falling off with distance where that helps. This version: loose brush ink: tapering outlines, bleeding washes, hill and sky in few strokes. First its shaders, ground and sky, and the grinner remodelled on its skeleton, key poses re-keyed as needed. Add it to the siege's T; deliver screenshots, close turnarounds and a clip.
+The dev wants stylized grinners, towers and knights "that utilize the same total budget, or perhaps can even reduce it" in "the same scene", with large effort and the best graphics the siege holds at the cap. This version: loose brush ink: tapering outlines, bleeding washes, hill and sky in few strokes. Fixed: layout, gameplay sizes, counts, budget. Proportions, silhouette, rig, animation timing, lighting and post-processing are its own. Sketch three distinct takes as stills, not from realistic meshes or shaders; build the strongest: ground, sky, grinner. Add it to T; deliver sketches, screenshots, turnarounds and a clip.
 
 ### Open questions
 
@@ -225,13 +225,13 @@ The dev wants stylized grinners, towers and knights "that utilize the same total
 
 ### Status
 
-Not started. Needs the siege budget and its T switch.
+Not started. Needs the siege budget and its T switch, which swaps whole figures, ground, sky, lighting and post-processing.
 
 ## Styles: ink and wash, brush, knight and towers
 
 ### Task description
 
-Finish the ink and wash, brush style begun in its hill and grinner item: the knight and both towers remodelled for it with large development effort, on their own skeletons, key poses re-keyed where the style needs, within the siege budget at the best graphics it holds at the cap, detail falling off with distance where that helps. Deliver screenshots, close turnarounds and a clip beside the realistic ones.
+Finish the ink and wash, brush style in the take its hill and grinner item chose: the knight and both towers built anew with large development effort, their proportions, silhouettes, rigs and animation timing the style's own, keeping only gameplay sizes and the siege budget. Reuse realistic meshes, rigs or clips only where the style truly wants them. The best graphics the siege holds at the cap; distant detail may drop. Deliver screenshots, turnarounds and a clip.
 
 ### Open questions
 
