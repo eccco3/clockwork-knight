@@ -101,11 +101,11 @@ Measure the siege at the 60 fps cap at 1920×1080: GPU and CPU time, draw calls,
 
 Not started. Needs both towers and the blasts. With stand-in towers, all 60 waddlers within 12 m averaged 10.4 ms a frame but reached 19 ms at p99 and 30 ms at worst: 6.5 ms GPU, 5.9 ms scripts, animation and skeletons; the empty hill takes 5.5 ms. The hill is the outdoors' mud with sparse moss-driven grass, not yet lush.
 
-## Styles: toon
+## Styles: painterly, hand-painted
 
 ### Task description
 
-The dev wants "more stylized versions of them and the knight that utilize the same total budget, or perhaps can even reduce it", each seen in "the same scene", the grassy hill changed to match where needed. Restyle the grinner, both towers and the knight as toons: cel shading in two or three bands with inked outlines, bold flat colour, a painted sky and tufted grass. Keep their rigs and animations where possible and fill the siege scene's `style` switch. Measure against the budget; deliver screenshots and a clip matching the realistic ones.
+The dev wants "more stylized versions of them and the knight that utilize the same total budget, or perhaps can even reduce it", each seen in "the same scene", the hill changed to match where needed. Two versions per style differ in look; quality is a separate dimension. This version: hand-painted textures with the light painted in, chunky forms, brushwork grass and a painted sky. Restyle the grinner, both towers and the knight, keeping their rigs, in the siege's `style` switch. Show it at the full budget and a reduced one, in screenshots and a clip matching the realistic ones.
 
 ### Open questions
 
@@ -115,11 +115,25 @@ The dev wants "more stylized versions of them and the knight that utilize the sa
 
 Not started. Needs the siege budget and its `style` switch.
 
-## Styles: painterly
+## Styles: painterly, impasto
 
 ### Task description
 
-The dev wants "more stylized versions of them and the knight that utilize the same total budget, or perhaps can even reduce it", each seen in "the same scene", the grassy hill changed to match where needed. Restyle the grinner, both towers and the knight as painted: hand-painted textures with the light painted in, chunky simplified forms, brushwork grass and a painted sky. Keep their rigs and animations where possible and fill the siege scene's `style` switch. Measure against the budget; deliver screenshots and a clip matching the realistic ones.
+The dev wants "more stylized versions of them and the knight that utilize the same total budget, or perhaps can even reduce it", each seen in "the same scene", the hill changed to match where needed. Two versions per style differ in look; quality is a separate dimension. This version: thick oil paint in strokes following the forms, bold colour, grass and sky alike. Restyle the grinner, both towers and the knight, keeping their rigs, in the siege's `style` switch. Show it at the full budget and a reduced one, in screenshots and a clip matching the realistic ones.
+
+### Open questions
+
+- None.
+
+### Status
+
+Not started. Needs the siege budget and its `style` switch. Shares the style switch with the other painterly version.
+
+## Styles: faceted low-poly, flat colour
+
+### Task description
+
+The dev wants "more stylized versions of them and the knight that utilize the same total budget, or perhaps can even reduce it", each seen in "the same scene", the hill changed to match where needed. Two versions per style differ in look; quality is a separate dimension. This version: flat-shaded facets in vertex colour, no textures, a faceted hill and a gradient sky. Restyle the grinner, both towers and the knight, keeping their rigs, in the siege's `style` switch. Show it at the full budget and a reduced one, in screenshots and a clip matching the realistic ones.
 
 ### Open questions
 
@@ -129,11 +143,25 @@ The dev wants "more stylized versions of them and the knight that utilize the sa
 
 Not started. Needs the siege budget and its `style` switch.
 
-## Styles: faceted low-poly
+## Styles: faceted low-poly, papercraft
 
 ### Task description
 
-The dev wants "more stylized versions of them and the knight that utilize the same total budget, or perhaps can even reduce it", each seen in "the same scene", the grassy hill changed to match where needed. Restyle the grinner, both towers and the knight as faceted low-poly: flat-shaded facets in vertex colour without textures, a faceted hill and a gradient sky. Keep their rigs and animations where possible and fill the siege scene's `style` switch. Measure against the budget; deliver screenshots and a clip matching the realistic ones.
+The dev wants "more stylized versions of them and the knight that utilize the same total budget, or perhaps can even reduce it", each seen in "the same scene", the hill changed to match where needed. Two versions per style differ in look; quality is a separate dimension. This version: folded paper and card with creases and grain, crisp shadows, a paper hill and sky. Restyle the grinner, both towers and the knight, keeping their rigs, in the siege's `style` switch. Show it at the full budget and a reduced one, in screenshots and a clip matching the realistic ones.
+
+### Open questions
+
+- None.
+
+### Status
+
+Not started. Needs the siege budget and its `style` switch. Shares the style switch with the other faceted version.
+
+## Styles: ink and wash, engraving
+
+### Task description
+
+The dev wants "more stylized versions of them and the knight that utilize the same total budget, or perhaps can even reduce it", each seen in "the same scene", the hill changed to match where needed. Two versions per style differ in look; quality is a separate dimension. This version: cross-hatched ink shading on toned paper, muted washes, the hill and sky hatched alike. Restyle the grinner, both towers and the knight, keeping their rigs, in the siege's `style` switch. Show it at the full budget and a reduced one, in screenshots and a clip matching the realistic ones.
 
 ### Open questions
 
@@ -143,11 +171,11 @@ The dev wants "more stylized versions of them and the knight that utilize the sa
 
 Not started. Needs the siege budget and its `style` switch.
 
-## Styles: painted miniatures
+## Styles: ink and wash, brush
 
 ### Task description
 
-The dev wants "more stylized versions of them and the knight that utilize the same total budget, or perhaps can even reduce it", each seen in "the same scene", the grassy hill changed to match where needed. Restyle the grinner, both towers and the knight as toys: enamelled tin and turned wood with chipped paint, on a tabletop diorama hill of flocked grass under a warm lamp. Keep their rigs and animations where possible and fill the siege scene's `style` switch. Measure against the budget; deliver screenshots and a clip matching the realistic ones.
+The dev wants "more stylized versions of them and the knight that utilize the same total budget, or perhaps can even reduce it", each seen in "the same scene", the hill changed to match where needed. Two versions per style differ in look; quality is a separate dimension. This version: loose brush ink: tapering outlines, bleeding washes, hill and sky in few strokes. Restyle the grinner, both towers and the knight, keeping their rigs, in the siege's `style` switch. Show it at the full budget and a reduced one, in screenshots and a clip matching the realistic ones.
 
 ### Open questions
 
@@ -155,21 +183,7 @@ The dev wants "more stylized versions of them and the knight that utilize the sa
 
 ### Status
 
-Not started. Needs the siege budget and its `style` switch.
-
-## Styles: ink and wash
-
-### Task description
-
-The dev wants "more stylized versions of them and the knight that utilize the same total budget, or perhaps can even reduce it", each seen in "the same scene", the grassy hill changed to match where needed. Restyle the grinner, both towers and the knight in ink and wash: hatched ink shading on toned paper with washes of muted colour, the hill and sky drawn the same way. Keep their rigs and animations where possible and fill the siege scene's `style` switch. Measure against the budget; deliver screenshots and a clip matching the realistic ones.
-
-### Open questions
-
-- None.
-
-### Status
-
-Not started. Needs the siege budget and its `style` switch.
+Not started. Needs the siege budget and its `style` switch. Shares the style switch with the other ink version.
 
 ## Plan the run with the dev
 
