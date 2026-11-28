@@ -13,7 +13,7 @@ triangles sheds the highest first.
 import itertools
 import numpy as np
 from sculpt.gen import Frame
-from . import works as W
+from sculpt import works as W
 
 PINION = 5                                     # a pinion's teeth
 # The anchor's outline about its escape wheel, in the wheel's radius: the angles of its points from the way to

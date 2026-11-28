@@ -59,20 +59,6 @@ After baking, measure real play at render scales 100%, 85%, 75%, 67% and 50% wit
 
 Not started. Real play at the 60 fps cap now takes 6.9 ms of GPU time and 71 W with baked lighting; the live lighting took 8.9 ms and 76 W in the same test. The driver lowers the GPU clock below about 6.5 ms, and earlier tests reached 43 W only near 3.5 ms. Before baking, with plain stretching: 67% gave 72 W and 78 Ãƒâ€šÃ‚Â°C; 50% gave 43 W and 70 Ãƒâ€šÃ‚Â°C.
 
-## Siege test: arrow towers
-
-### Task description
-
-The dev: a few arrow towers "rapidly firing arrows" at the waddlers, which "should be as detailed as possible for what they can be allocated" and "look nearly as detailed as the grinners". Model an original tower with its firing mechanism hand-keyed, in Blender on `tools/sculpt/`, with detail levels, a shadow stand-in and a detail scale so the budget item can choose its cost. It turns to a target and looses arrows that fly, strike, kill waddlers and stick or fall. Place them at the siege hill's sites. Deliver turnarounds and a clip.
-
-### Open questions
-
-- None.
-
-### Status
-
-In progress. `dev/siege.tscn` has seven sites, four arrow and three lobber (`Siege.sites(kind)`), each filled from the export `arrow_tower` or `lobber_tower`, else a stand-in.
-
 ## Siege test: lobber towers and green blasts
 
 ### Task description
@@ -85,7 +71,7 @@ The dev: "a few lobber towers that sling bombs that explode in green alchemical 
 
 ### Status
 
-Not started. Better after the arrow towers, sharing their targeting and firing code.
+Not started. Extend `Tower` (`scripts/tower.gd`): set `lofted`, `speed`, `reach`, override `_wants` and `_loose`; `tools/tower/joinery.py`, `trestle.py` and `import_tower.gd` are generic, but `build_tower.py` builds only the arrow tower. Fill the siege's `lobber_tower` export. The lobber stand-ins block the arrow towers' line-of-fire check.
 
 ## Siege test: the compromises and the budget
 
@@ -99,7 +85,7 @@ Measure the siege at the cap at 1920×1080: GPU and CPU time, draw calls, triang
 
 ### Status
 
-Not started. Needs both towers and the blasts. With stand-in towers, all 60 waddlers within 12 m averaged 10.4 ms a frame but reached 19 ms at p99 and 30 ms at worst: 6.5 ms GPU, 5.9 ms scripts, animation and skeletons; the empty hill takes 5.5 ms. The hill is the outdoors' mud with sparse moss-driven grass, not yet lush.
+Not started. Needs the lobbers and blasts. Four firing arrow towers (30,672 triangles at level 0, the grinner 37,956) add about 0.5 ms, 1.5 ms at p99, but kill waddlers about as fast as they respawn, so few reach her: lower their `damage` to measure a melee. Their shadow stand-in has 1,940 triangles against a 700 aim. With stand-in towers, 60 waddlers within 12 m took 10.4 ms a frame, 19 ms at p99: 6.5 ms GPU, 5.9 ms scripts and skeletons; the empty hill 5.5 ms. Its grass is sparse, not yet lush.
 
 ## Styles: painterly, hand-painted, hill and grinner
 

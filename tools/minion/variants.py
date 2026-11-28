@@ -14,7 +14,8 @@ import numpy as np
 from sculpt import sdf as S, gen, pieces as P
 from sculpt.sdf import V
 from sculpt.gen import Frame
-from . import body, openings as O, works as W
+from sculpt import works as W
+from . import body, openings as O
 from .movement import movement, mainspring, motor, column, ribbed
 from .body import UP, FWD, BACK, LEFT, UPRIGHT, part
 

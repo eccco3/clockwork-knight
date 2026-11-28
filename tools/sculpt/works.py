@@ -3,7 +3,7 @@ parts. Every corner carries its own normal, so a wheel's flats stay flat and a w
 face that only ever shows one side is made once.
 """
 import numpy as np
-from sculpt import pieces as P
+from . import pieces as P
 
 # A tooth's outline within its share of the rim: where each point falls, and whether it is on the tip or the root.
 TEETH = {"cog": ((0.0, 0), (0.27, 1), (0.73, 1)), "clock": ((0.0, 0), (0.5, 1)), "plain": ((0.0, 0),)}

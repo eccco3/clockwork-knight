@@ -18,6 +18,7 @@ import numpy as np
 from sculpt import sdf as S, mesher, gen, lattice, pieces as P
 from sculpt.sdf import V
 from sculpt.gen import Frame
+from sculpt.carve import part, counts
 
 UP, DOWN, FWD, BACK, LEFT = V(0, 0, 1), V(0, 0, -1), V(0, -1, 0), V(0, 1, 0), V(1, 0, 0)
 UPRIGHT = Frame(V(0, 0, 0), UP, LEFT)
@@ -74,11 +75,6 @@ def cap_frame(sx):
 
 # ---------------------------------------------------------------- making pieces
 
-def part(name, mat, made, frame, mirror=False, **finish):
-    """A piece made by formula in `frame`, which its grain runs along."""
-    return dict(name=name, mat=mat, v=frame.w(made[0]), q=made[1], n=None, grain=frame, mirror=mirror, **finish)
-
-
 def sculpted(name, mat, field, axis, extent, dims, frame=UPRIGHT, grain=None, mirror=False, flip=1, density=None,
              hidden=None):
     """A piece sculpted in `frame` as `field` has it, or mirrored across the frame's x and z if `flip` is -1.
@@ -94,12 +90,6 @@ def sculpted(name, mat, field, axis, extent, dims, frame=UPRIGHT, grain=None, mi
 def on(field, origin, toward):
     """The point where the ray from `origin`, inside a sculpt, leaves it toward `toward`."""
     return S.hug(field, origin, S.normalize(toward), UP, 1, 0.0, 0.0, off=0.0)[0]
-
-
-def counts(detail):
-    """How many sides or lattice cells `detail` leaves of a count, or of each of several: n in the builders below."""
-    one = lambda count: max(3, int(round(count * detail)))
-    return lambda *given: one(*given) if len(given) == 1 else tuple(map(one, given))
 
 
 def ball(name, mat, frame, r, segs, mirror=False):
