@@ -71,7 +71,7 @@ Record clips of the siege's mob at the applied animation rate (every frame withi
 
 ### Status
 
-Not started. The applied mob averages 8.8 ms on the main thread against the budget's 8 ms line; GPU is 6.6 ms.
+Clips are recorded; the dev picks. `dev/shots/rate/rate_side_by_side.mp4` sets 8 m / 16 m (left) beside 6 m / 14 m, rings on the ground; recipe in `dev/siege.gd`, `call:cadence` and `call:rings`. Worst mob: 9.41 against 8.99 ms main thread, GPU 6.8 ms. The stepping past 14 m is likeliest to show.
 
 ## Siege: cheaper grinner animation steps
 

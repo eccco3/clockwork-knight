@@ -6,6 +6,9 @@ extends RefCounted
 
 const NEAR := 8.0
 const FAR := 16.0
+## The distances in force, NEAR and FAR unless dev/siege.gd's call:cadence changes them to compare.
+static var near := NEAR
+static var far := FAR
 ## The sphere about a figure's origin, raised by HEIGHT, that must leave the view before it counts as unseen.
 const HEIGHT := 0.8
 const RADIUS := 1.2
@@ -50,9 +53,9 @@ static func every(figure: Node3D) -> int:
 		return 1
 	var centre := figure.global_position + Vector3.UP * HEIGHT
 	var distance := _eye.distance_to(centre)
-	if distance > FAR:
+	if distance > far:
 		return 4
 	for side in _view:
 		if side.distance_to(centre) > RADIUS:
 			return 4
-	return 1 if distance < NEAR else 2
+	return 1 if distance < near else 2
