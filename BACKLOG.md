@@ -59,19 +59,47 @@ After baking, measure real play at render scales 100%, 85%, 75%, 67% and 50% wit
 
 Not started. Real play at the 60 fps cap now takes 6.9 ms of GPU time and 71 W with baked lighting; the live lighting took 8.9 ms and 76 W in the same test. The driver lowers the GPU clock below about 6.5 ms, and earlier tests reached 43 W only near 3.5 ms. Before baking, with plain stretching: 67% gave 72 W and 78 Ãƒâ€šÃ‚Â°C; 50% gave 43 W and 70 Ãƒâ€šÃ‚Â°C.
 
-## Siege test: the compromises and the budget
+## Siege: judge the animation rate in motion
 
 ### Task description
 
-Measure the siege at the cap at 1920×1080: GPU and CPU time, draw calls, triangles and skinned vertices across waddlers, towers, arrows, explosions, grass and shadows, the knight mobbed. Try compromises singly (detail distances, animation rate, shadow casters, instanced arrows, particles, lights, grass, render scale), reporting what each saves and costs the eye in matching screenshots. Set and apply a budget per grinner and tower. In the siege, with frame time on screen, T switches the styles.
+Record clips of the siege's mob at the applied animation rate (every frame within 8 m, every second to 16 m) and at 6 m / 14 m, which saves about 0.5 ms more on the main thread. Show the dev both side by side so he can judge whether the slower motion past the near ring shows, and apply his choice in `scripts/cadence.gd`.
 
 ### Open questions
 
-- None. Target: the cap held with headroom at the worst moment; the hall takes 6.9 ms of GPU.
+- None.
 
 ### Status
 
-Not started. Keep the towers' damage: waddlers still reach the summit. Level 0 triangles: arrow tower 30,672, lobber 34,970, grinner 37,956; shadow stand-ins 1,943 and 1,092 against a 700 aim. All seven firing among 60 waddlers: 6.4–6.9 ms average, p99 8.4–9.4 ms, worst 13–15 ms (unexplained), 5.4–5.9 ms GPU; the lobbers add about 0.3 ms. `Blasts` exports `most`, `lights` and `richness` to cut. Blast puffs are not depth-sorted. Earlier, with stand-ins, the empty hill took 5.5 ms. Its grass is sparse, not yet lush.
+Not started. The applied mob averages 8.8 ms on the main thread against the budget's 8 ms line; GPU is 6.6 ms.
+
+## Siege: cheaper grinner animation steps
+
+### Task description
+
+Halve the main thread's 0.07 ms per animated grinner step, 0.04 ms of it the AnimationTree: strip constant tracks from the grinner's clips, cut bones from its 50 where the eye won't miss them, or both. Measure the siege's mob before and after with `call:census` and the perf events.
+
+### Open questions
+
+- None.
+
+### Status
+
+Not started.
+
+## Siege: pool grinners
+
+### Task description
+
+Let `dev/siege.gd` reuse fallen grinners for newcomers instead of building each anew, about 0.7 ms each; it now lets in one a frame. Find whether a newcomer's first draw causes the 1–3 ms drawing spikes left in the worst frames, and remove them if so.
+
+### Open questions
+
+- None.
+
+### Status
+
+Not started.
 
 ## Styles: painterly, hand-painted, hill and grinner
 
@@ -85,7 +113,7 @@ The dev wants stylized grinners, towers and knights "that utilize the same total
 
 ### Status
 
-Not started. Needs the siege budget and its T switch, which swaps whole figures, ground, sky, lighting and post-processing.
+Not started; its sketches are under way. `scripts/style.gd`'s header says what a style may replace; `BUDGET` and `call:tally` in `dev/siege.gd` check it. Realistic leaves about 1.5 ms of GPU under the 8 ms line.
 
 ## Styles: painterly, hand-painted, knight and towers
 
@@ -113,7 +141,7 @@ The dev wants stylized grinners, towers and knights "that utilize the same total
 
 ### Status
 
-Not started. Needs the siege budget and its T switch, which swaps whole figures, ground, sky, lighting and post-processing.
+Not started; its sketches are under way. `scripts/style.gd`'s header says what a style may replace; `BUDGET` and `call:tally` in `dev/siege.gd` check it. Realistic leaves about 1.5 ms of GPU under the 8 ms line.
 
 ## Styles: painterly, impasto, knight and towers
 
@@ -141,7 +169,7 @@ The dev wants stylized grinners, towers and knights "that utilize the same total
 
 ### Status
 
-Not started. Needs the siege budget and its T switch, which swaps whole figures, ground, sky, lighting and post-processing.
+Not started; its sketches are under way. `scripts/style.gd`'s header says what a style may replace; `BUDGET` and `call:tally` in `dev/siege.gd` check it. Realistic leaves about 1.5 ms of GPU under the 8 ms line.
 
 ## Styles: faceted low-poly, flat colour, knight and towers
 
@@ -169,7 +197,7 @@ The dev wants stylized grinners, towers and knights "that utilize the same total
 
 ### Status
 
-Not started. Needs the siege budget and its T switch, which swaps whole figures, ground, sky, lighting and post-processing.
+Not started; its sketches are under way. `scripts/style.gd`'s header says what a style may replace; `BUDGET` and `call:tally` in `dev/siege.gd` check it. Realistic leaves about 1.5 ms of GPU under the 8 ms line.
 
 ## Styles: faceted low-poly, papercraft, knight and towers
 
@@ -197,7 +225,7 @@ The dev wants stylized grinners, towers and knights "that utilize the same total
 
 ### Status
 
-Not started. Needs the siege budget and its T switch, which swaps whole figures, ground, sky, lighting and post-processing.
+Not started; its sketches are under way. `scripts/style.gd`'s header says what a style may replace; `BUDGET` and `call:tally` in `dev/siege.gd` check it. Realistic leaves about 1.5 ms of GPU under the 8 ms line.
 
 ## Styles: ink and wash, engraving, knight and towers
 
@@ -225,7 +253,7 @@ The dev wants stylized grinners, towers and knights "that utilize the same total
 
 ### Status
 
-Not started. Needs the siege budget and its T switch, which swaps whole figures, ground, sky, lighting and post-processing.
+Not started; its sketches are under way. `scripts/style.gd`'s header says what a style may replace; `BUDGET` and `call:tally` in `dev/siege.gd` check it. Realistic leaves about 1.5 ms of GPU under the 8 ms line.
 
 ## Styles: ink and wash, brush, knight and towers
 

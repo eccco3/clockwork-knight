@@ -4,6 +4,10 @@ extends Node3D
 ## (turning chest gears, the winding key, glancing eyes). The controller drives it through
 ## `speed`, `play()` / `then()` / `stop()` and `tick()`, asks `blow()` and `blade()` where her sword
 ## can land, and winds her down when she falls. Her collapse is keyed by KnightCollapse.
+##
+## The Style in use may bring its own scene of her. This script and KnightCollapse ask of it one Skeleton3D, an
+## AnimationPlayer whose clips keep the names the realistic one's have, and the bones weapon_r and pelvis and
+## those of her legs, by LEG_BONES; her gears, key, eyes and the mesh KnightShadow are used if they are there.
 
 const MODEL := preload("res://assets/models/knight.glb")
 const FACE_PAINT := preload("res://assets/textures/knight/face_paint.png")
@@ -93,15 +97,14 @@ var _rng := RandomNumberGenerator.new()
 
 func _ready() -> void:
 	add_to_group(Layers.CHARACTER_GROUP)
-	model = MODEL.instantiate()
+	model = Style.now().figure(MODEL).instantiate()
 	add_child(model)
 	skel = _find(model, "Skeleton3D")
 	mesh = model.find_child("Knight", true, false)
 	# the full mesh is too dense for the shadow maps; a low-polygon copy on the same bones casts instead
 	var caster := model.find_child("KnightShadow", true, false) as MeshInstance3D
-	if caster:
+	if caster and mesh:
 		caster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
-		caster.extra_cull_margin = 0.15
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var player: AnimationPlayer = _find(model, "AnimationPlayer")
 	player.active = false
@@ -115,7 +118,7 @@ func _ready() -> void:
 	var jog_len := anim.length("Jog_Fwd")
 	_jog_takeoff = (anim.sample("Jog_Fwd", JOG_LANDS * jog_len, _tmp).z
 		+ anim.sample("Jog_Fwd", JOG_PUSHES_OFF * jog_len, _tmp).z) * 0.5
-	Looks.dress(mesh, {
+	var looks: Dictionary[String, Material] = {
 		"wood_light": Looks.oiled_wood(Color(0.70, 0.47, 0.24), Color(0.44, 0.25, 0.11)),
 		"wood_face": Looks.face_wood(Color(0.76, 0.55, 0.34), Color(0.58, 0.38, 0.20),
 			FACE_PAINT, FACE_PAINT_PLACEMENT),
@@ -126,9 +129,12 @@ func _ready() -> void:
 		"leather": Looks.leather(Color(0.13, 0.060, 0.032), Color(0.07, 0.03, 0.018)),
 		"cloth": Looks.wool(Color(0.060, 0.185, 0.160), Color(0.030, 0.085, 0.075)),
 		"eye": Looks.glass_eye(Color(0.10, 0.22, 0.19), Color(0.56, 0.44, 0.19), 0.385, 0.335),
-	})
+	}
+	for part: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		Looks.dress(part, looks)
+		part.extra_cull_margin = 0.15
+	Style.now().dress(model, Style.kind(MODEL))
 	_setup_extras()
-	mesh.extra_cull_margin = 0.15
 	for v: VisualInstance3D in find_children("*", "VisualInstance3D", true, false):
 		v.layers = Layers.CHARACTERS
 	_apply_pose(0.0)

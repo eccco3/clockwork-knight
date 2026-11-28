@@ -90,6 +90,7 @@ func _build(mesh: Mesh) -> void:
 		_hide(slot)
 	_ray.collide_with_areas = true
 	_rng.seed = 7
+	Style.now().dress(self, GROUP)
 
 
 ## Looses an arrow from `from` at `velocity`, for a tower of `side`, meant for `foe`.

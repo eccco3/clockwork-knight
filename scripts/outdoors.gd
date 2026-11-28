@@ -2,8 +2,9 @@ class_name Outdoors
 extends Node3D
 ## Open rolling ground in heavy daytime fog, where the grinners live: scanned earth with mossy
 ## patches, sparse grass that thins out with distance, and the flat white daylight the hall's
-## windows show. Everything is built on load. The knight spawns in the middle and invisible
-## walls keep her where there is ground to see. Once her grinners are all dead, it starts over.
+## windows show. Everything is built on load, as the Style in use has it. The knight spawns in the
+## middle and invisible walls keep her where there is ground to see. Once her grinners are all dead,
+## it starts over.
 
 const HALF := 160.0
 const CHUNK := 32
@@ -28,6 +29,9 @@ const CLEARED := 3.0  ## seconds from the last grinner's death to starting over
 
 ## Whether it places its own grinners; dev/crowd.gd places a crowd instead.
 @export var grinners := true
+## Where the knight starts, along the ground, and the way she faces.
+var start := Vector2.ZERO
+var start_facing := 0.0
 
 var _relief := FastNoiseLite.new()
 var _swell := FastNoiseLite.new()
@@ -59,8 +63,10 @@ func _ready() -> void:
 		_place_grinners()
 	var p := Player.new()
 	p.name = "Player"
-	p.position = Vector3(0, height(0, 0) + 0.02, 0)
+	p.position = Vector3(start.x, height(start.x, start.y) + 0.02, start.y)
+	p.rotation.y = start_facing
 	add_child(p)
+	Style.now().stage(self, &"outdoors")
 
 
 func _place_grinners() -> void:
@@ -145,6 +151,7 @@ func _build_light() -> void:
 	var we := WorldEnvironment.new()
 	we.name = "WorldEnvironment"
 	we.environment = env
+	we.compositor = Style.now().compositor()
 	add_child(we)
 
 	# fog hides the sun: it lights and shades from high up, and its highlight is the sky's glow around
@@ -163,6 +170,7 @@ func _build_light() -> void:
 	sun.shadow_blur = 1.2
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.directional_shadow_max_distance = 40.0
+	Style.now().air(env, sun)
 	add_child(sun)
 
 
@@ -176,6 +184,7 @@ func _build_ground() -> void:
 	mat.set_shader_parameter("noise", _noise_tex)
 	mat.set_shader_parameter("map_size", HALF * 2.0)
 	mat.set_shader_parameter("moss_edge", MOSS_EDGE)
+	var look := Style.now().ground(mat)
 	var body := StaticBody3D.new()
 	body.name = "Ground"
 	add_child(body)
@@ -189,7 +198,7 @@ func _build_ground() -> void:
 			hs[j * w + i] = height(i - 1 - HALF, j - 1 - HALF)
 	for cz in range(0, n, CHUNK):
 		for cx in range(0, n, CHUNK):
-			var mesh := _ground_chunk(hs, w, cx, cz, mat)
+			var mesh := _ground_chunk(hs, w, cx, cz, look)
 			var mi := MeshInstance3D.new()
 			mi.mesh = mesh
 			mi.visibility_range_end = 150.0
@@ -232,11 +241,14 @@ func _ground_chunk(hs: PackedFloat32Array, w: int, cx: int, cz: int, mat: Materi
 
 
 func _build_grass() -> void:
-	var mesh := _tuft()
+	var blades := _tuft()
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://shaders/outdoors_grass.gdshader")
 	mat.set_shader_parameter("range", GRASS_RANGE)
-	mesh.surface_set_material(0, mat)
+	blades.surface_set_material(0, mat)
+	var mesh := Style.now().tuft(blades)
+	if mesh == null:
+		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 21
 	var clumps := FastNoiseLite.new()

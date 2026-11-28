@@ -5,7 +5,12 @@ extends Outdoors
 ## anywhere on it. Unless `mortal`, she heals after every blow, which still staggers her.
 ##
 ## `waddlers` grinners waddle up at her from all sides, scattered at first from below the towers to past the foot.
-## Each that falls lies a while, sinks away, and one more comes in at the foot. R starts the siege over.
+## Each that falls lies a while, sinks away, and one more comes in at the foot, no more than one a frame. R starts
+## the siege over.
+##
+## Frame time shows at the top right (dev/meter.gd). T takes up the next Style and rebuilds the hill in it under
+## the fight as it stands: she, her view and every living waddler keep their places and their health, while
+## missiles, blasts and the fallen go.
 ##
 ## Tower sites stand about halfway up, each on a small terrace and facing down the slope along its +Z: Marker3Ds in
 ## the group SITES, also listed by sites(kind), their metadata `kind` arrow or lobber. Each holds a Tower, an
@@ -13,12 +18,16 @@ extends Outdoors
 ##
 ## dev/drive.tscn: call:spawn:<count>[,<from>,<to>] clears the waddlers and scatters <count> afresh from <from> to
 ## <to> metres round her (by default SCATTER), keeping that many from then on; call:census prints how many
-## stand, how many near her and how many lie dead; call:blast:<count>[,<metres>] bursts that many harmless blasts
-## at once, evenly round her and <metres> from her (by default BLAST), the first straight along +Z. Timed with
-## perf:start and perf:stop:
+## stand, how many near her and how many lie dead, and how many figures have animated a frame since the last; call:blast:<count>[,<metres>] bursts that many harmless blasts
+## at once, evenly round her and <metres> from her (by default BLAST), the first straight along +Z;
+## call:style[:<title>] does as T, or takes up the style of that title; call:tally prints what the view holds of
+## each kind of figure; call:meter prints the frame times on screen. Timed with perf:start and perf:stop, the
+## siege as it comes and then the worst of it, all sixty mobbing her under every tower's fire:
 ##
 ##   python -I dev/quiet.py --timing --path . res://dev/drive.tscn --fixed-fps 60 --disable-vsync --max-fps 0
 ##       --resolution 1920x1080 -- scene=res://dev/siege.tscn do="3:perf:start;13:perf:stop;13.1:quit"
+##   ... do="0.1:call:spawn:60,1.5,9;0.1:dist:6;0.1:pitch:-0.4;3.5:perf:start;4.5:call:blast:3,5;
+##       6:call:blast:3,5;7.5:call:blast:3,5;7.6:call:tally;9.5:perf:stop;9.6:quit"
 
 const KNIGHT := 1.8  ## her height
 const HILL := KNIGHT * 3.0
@@ -53,6 +62,18 @@ const SINKS := 3.0
 const SINK := 1.4
 const NEAR := 12.0  ## metres from her that census() counts as near
 const BLAST := 6.0  ## metres from her that blast() bursts its blasts, each as wide as a lobber's
+## The budget of each kind of figure in any Style, whatever its skeleton or shapes: for `each` figure at its
+## finest and for `all` of the kind at the siege's worst, the triangles, skinned vertices and draw calls (a
+## surface each) of the detail levels in view, and the triangles of all that casts shadows, in view or not. At
+## 1920x1080 the realistic look spends these and takes the GPU 0.55 ms for all the waddlers and under 0.1 ms for
+## the towers and for the knight, of 6.5 ms; a frame at the worst should take the GPU and the main thread no more
+## than 8 ms each. tally() prints each kind's cost against it.
+enum { TRIANGLES, VERTICES, DRAWS, SHADOWS }
+const BUDGET := {
+	&"waddlers": {"each": [38_000, 21_000, 2, 5_000], "all": [1_300_000, 750_000, 130, 550_000]},
+	&"towers": {"each": [35_000, 39_000, 9, 2_000], "all": [250_000, 275_000, 63, 14_000]},
+	&"knight": {"each": [334_000, 194_000, 9, 5_000], "all": [334_000, 194_000, 9, 5_000]},
+}
 const GOLDEN := PI * (3.0 - sqrt(5.0))
 
 @export var waddlers := WADDLERS
@@ -63,9 +84,11 @@ const GOLDEN := PI * (3.0 - sqrt(5.0))
 var _rim := FastNoiseLite.new()
 var _hummocks := FastNoiseLite.new()
 var _terraces: Array[Vector3] = []
-var _pack := Node3D.new()
+var _pack: Node3D
+var _meter := Meter.new()
 var _up := 0
 var _down := 0
+var _counted := Vector2i.ZERO  ## the frame of the last census, and Cadence's steps by then
 var _rng := RandomNumberGenerator.new()
 
 
@@ -78,18 +101,21 @@ func _ready() -> void:
 	_hummocks.frequency = 1.0 / 6.0
 	_hummocks.fractal_octaves = 2
 	_rng.seed = 41
-	var sites := _place_sites()
-	super()
-	(get_node("WorldEnvironment") as WorldEnvironment).environment.fog_density = HAZE
-	add_child(sites)
-	_raise_towers()
-	_pack.name = "Waddlers"
-	add_child(_pack)
-	var knight := _knight()
-	knight.health.hurt.connect(func(_hit: Hit) -> void:
-		if not mortal:
-			knight.health.left = knight.health.most)
+	seed(41)  # every run of a drive script plays out alike
+	add_child(_meter)
+	_raise()
 	spawn(str(waddlers))
+
+
+func _process(_dt: float) -> void:
+	if _up < waddlers:
+		_enter()
+
+
+func _unhandled_input(e: InputEvent) -> void:
+	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_T:
+		style()
+		get_viewport().set_input_as_handled()
 
 
 func height(x: float, z: float) -> float:
@@ -135,7 +161,101 @@ func census() -> void:
 	for g in _pack.get_children():
 		if g is Grinner and g.health.alive() and g.position.distance_to(at) < NEAR:
 			near += 1
-	print("siege: %d standing, %d within %.0f m of her, %d fallen" % [_up, near, NEAR, _down])
+	var now := Vector2i(Engine.get_process_frames(), Cadence.steps)
+	print("siege: %d standing, %d within %.0f m of her, %d fallen; %.1f figures animated a frame" % [_up, near, NEAR, _down,
+			float(now.y - _counted.y) / maxi(now.x - _counted.x, 1)])
+	_counted = now
+
+
+func style(title := "") -> void:
+	var was := Style.now()
+	if Style.use(title) == was:
+		return
+	var knight := _knight()
+	var health := knight.health.left
+	var view := Vector3(knight.camera.yaw, knight.camera.pitch, knight.camera.distance)
+	start = Vector2(knight.position.x, knight.position.z)
+	start_facing = knight.facing
+	var living := _pack.get_children().filter(func(g: Node) -> bool: return g is Grinner and g.health.alive())
+	for n in get_children():
+		if n != _meter:
+			remove_child(n)
+			n.queue_free()
+	_raise()
+	knight = _knight()
+	knight.health.left = health
+	knight.camera.yaw = view.x
+	knight.camera.pitch = view.y
+	knight.camera.distance = view.z
+	_up = 0
+	_down = 0
+	for g: Grinner in living:
+		_add_waddler(g.position, g.rotation.y).health.left = g.health.left
+	while _up < waddlers:
+		_enter()
+	print("siege: style %s" % Style.now().title)
+
+
+func meter() -> void:
+	_meter.report()
+
+
+## Prints each kind of figure's cost against its BUDGET: how many the view holds at each detail level and how many
+## it leaves out, then the triangles, skinned vertices and draw calls of what it holds and the triangles of all
+## that casts shadows, and the costliest single figure in view.
+func tally() -> void:
+	var camera := get_viewport().get_camera_3d()
+	var planes := camera.get_frustum()
+	var figures := {&"waddlers": _pack.get_children(), &"towers": get_node("Sites").get_children(), &"knight": [_knight()]}
+	for kind: StringName in BUDGET:
+		var levels := {}
+		var unseen := 0
+		var all := [0, 0, 0, 0]
+		var most := [0, 0, 0, 0]
+		for figure: Node in figures[kind]:
+			var one := [0, 0, 0, 0]
+			var level := -1
+			for mesh: MeshInstance3D in figure.find_children("*", "MeshInstance3D", true, false):
+				if not mesh.is_visible_in_tree():
+					continue
+				var centre := mesh.global_transform * mesh.get_aabb().get_center()
+				var far := camera.global_position.distance_to(centre)
+				var coarser := mesh.get_node_or_null(mesh.visibility_parent) as MeshInstance3D
+				if far < mesh.visibility_range_begin or (coarser and far >= coarser.visibility_range_begin):
+					continue
+				var triangles := 0
+				var vertices := 0
+				for s in mesh.mesh.get_surface_count():
+					triangles += mesh.mesh.surface_get_array_index_len(s) / 3
+					vertices += mesh.mesh.surface_get_array_len(s) if mesh.skin else 0
+				if mesh.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+					one[SHADOWS] += triangles
+				if mesh.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY \
+						or planes.any(func(p: Plane) -> bool: return p.distance_to(centre) > Cadence.RADIUS):
+					continue
+				level = maxi(level, String(mesh.name).get_slice("_lod", 1).to_int())
+				one[TRIANGLES] += triangles
+				one[VERTICES] += vertices
+				one[DRAWS] += mesh.mesh.get_surface_count()
+			if level < 0:
+				unseen += 1
+			else:
+				levels[level] = levels.get(level, 0) + 1
+			for cost in all.size():
+				all[cost] += one[cost]
+				most[cost] = maxi(most[cost], one[cost])
+		var held := levels.keys()
+		held.sort()
+		var over := ""
+		for cost in all.size():
+			if all[cost] > BUDGET[kind].all[cost] or most[cost] > BUDGET[kind].each[cost]:
+				over = "  OVER BUDGET"
+		print("tally: %s: %s, %d out of view" % [kind, ", ".join(held.map(func(level: int) -> String:
+			return "%d at level %d" % [levels[level], level])), unseen])
+		print("tally:   in view %d triangles, %d skinned vertices, %d draw calls; shadows %d triangles; budget %s" % [
+			all[TRIANGLES], all[VERTICES], all[DRAWS], all[SHADOWS], BUDGET[kind].all])
+		print("tally:   the costliest %d triangles, %d skinned vertices, %d draw calls; shadow %d triangles; budget %s%s" % [
+			most[TRIANGLES], most[VERTICES], most[DRAWS], most[SHADOWS], BUDGET[kind].each, over])
 
 
 func blast(spec: String) -> void:
@@ -150,6 +270,24 @@ func blast(spec: String) -> void:
 
 func _knight() -> Player:
 	return get_node("Player")
+
+
+## Builds the hill, its towers and the knight, where `start` puts her, in the Style in use.
+func _raise() -> void:
+	_terraces.clear()
+	var sites := _place_sites()
+	super._ready()
+	(get_node("WorldEnvironment") as WorldEnvironment).environment.fog_density = HAZE
+	add_child(sites)
+	_raise_towers()
+	_pack = Node3D.new()
+	_pack.name = "Waddlers"
+	add_child(_pack)
+	var knight := _knight()
+	knight.health.hurt.connect(func(_hit: Hit) -> void:
+		if not mortal:
+			knight.health.left = knight.health.most)
+	_meter.note = "T  style: %s" % Style.now().title
 
 
 ## The foot's radius in the direction of x, z.
@@ -240,15 +378,17 @@ func _stand_in(kind: StringName) -> Node3D:
 	return tower
 
 
-func _add_waddler(at: Vector3) -> void:
+## Stands a waddler at `at`, turned to `facing` or, without one, to face her.
+func _add_waddler(at: Vector3, facing := NAN) -> Grinner:
 	var g := Grinner.new()
 	g.position = Vector3(at.x, height(at.x, at.z), at.z)
 	var to := _knight().position - g.position
-	g.rotation.y = atan2(to.x, to.z)
+	g.rotation.y = atan2(to.x, to.z) if is_nan(facing) else facing
 	g.sight = SIGHT
 	g.health.died.connect(_on_waddler_died.bind(g).unbind(1))
 	_up += 1
 	_pack.add_child(g)
+	return g
 
 
 func _on_waddler_died(g: Grinner) -> void:
@@ -261,8 +401,6 @@ func _on_waddler_died(g: Grinner) -> void:
 	rest.tween_callback(func() -> void:
 		_down -= 1
 		g.queue_free())
-	while _up < waddlers:
-		_enter()
 
 
 func _enter() -> void:

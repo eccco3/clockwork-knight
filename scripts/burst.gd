@@ -2,9 +2,14 @@ class_name Burst
 extends CPUParticles3D
 ## A spray thrown once where a blow lands, freed when the last of it has settled: dark ichor from a grinner's
 ## wound, and sparks and splinters off the knight's brass and wood. Each kind's look is made once and shared, and
-## every bit shrinks away at the end of its life.
+## every bit shrinks away at the end of its life. No more than MOST are thrown in one frame: where a blast
+## strikes a crowd at once, the rest go unseen in it.
+
+const MOST := 6
 
 static var _looks := {}
+static var _frame := -1
+static var _thrown := 0
 
 
 ## Dark drops drawn out along their flight, flung on along the blow and falling.
@@ -53,6 +58,12 @@ static func _look(kind: StringName, make: Callable) -> Resource:
 ## `along` and tumbling if not. Emitting waits until it stands at `at`.
 static func _throw(parent: Node, at: Vector3, way: Vector3, mesh: Mesh, look: Material, amount: int, lifetime: float,
 		speed: Vector2, spread: float, size: Vector2, along: bool) -> void:
+	if _frame != Engine.get_process_frames():
+		_frame = Engine.get_process_frames()
+		_thrown = 0
+	_thrown += 1
+	if _thrown > MOST:
+		return
 	var b := Burst.new()
 	b.emitting = false
 	b.mesh = mesh

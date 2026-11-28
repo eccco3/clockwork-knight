@@ -1,6 +1,7 @@
 /toolchain/
 /.godot/
-/dev/shots/
+/dev/shots/*
+!/dev/shots/.gdignore
 __pycache__/
 
 # Built models and the hall's baked lighting, restored by tools/build_models.ps1
