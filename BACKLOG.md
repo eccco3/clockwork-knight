@@ -63,11 +63,11 @@ Not started. Real play at the 60 fps cap now takes 6.9 ms of GPU time and 71 W w
 
 ### Task description
 
-Keep settling the run's design with the dev in the main chat; this is not a subagent task. `DESIGN.md` holds the decisions and its own open points. Then split the plan into backlog items: the escort area and payload, the retinue and their AI, the captains, items, level-ups and attributes, the curves, and the headless simulation with its bot playing the knight.
+Keep settling the run's design with the dev in the main chat; this is not a subagent task. Then split the plan into backlog items: the escort area and payload, the retinue and their AI, the captains, items, level-ups and attributes, the curves, and the headless simulation with its bot playing the knight.
 
 ### Open questions
 
-- The open points at the end of `DESIGN.md`.
+- None yet.
 
 ### Status
 
@@ -77,7 +77,7 @@ Planning with the dev. The run's shape, sides, commands and growth are settled.
 
 ### Task description
 
-Develop the attributes and derived stats in `DESIGN.md` into formulas, with the dev. Physical damage first: how strength, dexterity and luck feed physical damage, critical damage, attack speed and critical chance, how they multiply, where the soft ceilings sit, and how abilities scale from several derived stats. Then magic's own multipliers, without strength improving pure magic builds.
+Develop the attributes and derived stats into formulas, with the dev. Physical damage first: how strength, dexterity and luck feed physical damage, critical damage, attack speed and critical chance, how they multiply, where the soft ceilings sit, and how abilities scale from several derived stats. Then magic's own multipliers, without strength improving pure magic builds.
 
 ### Open questions
 
@@ -208,11 +208,11 @@ Not started. Better after the dev picks a clockwork variant (or a flavour) from 
 
 ### Task description
 
-Make fights between groups outdoors, along an escort route (`DESIGN.md`): waves of minions and grinners advance, meet and fight, with the knight among them. Units pick targets sensibly, hold formation, surround without stacking, and retreat or regroup when losing. Keep it cheap enough for 40 units at 60 fps, for example with staggered thinking and simple avoidance. Record a scripted battle and measure its CPU time.
+Make fights between groups outdoors, along an escort route: waves of minions and grinners advance, meet and fight, with the knight among them. Units pick targets sensibly, hold formation, surround without stacking, and retreat or regroup when losing. Keep it cheap enough for 40 units at 60 fps, for example with staggered thinking and simple avoidance. Record a scripted battle and measure its CPU time.
 
 ### Open questions
 
-- None: `DESIGN.md` settles the sides, the waves' periodic spawning and the clock ending a run.
+- None.
 
 ### Status
 
