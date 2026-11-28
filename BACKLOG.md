@@ -105,7 +105,7 @@ Not started. Needs both towers and the blasts. With stand-in towers, all 60 wadd
 
 ### Task description
 
-The dev wants stylized versions of the grinner, both towers and the knight "that utilize the same total budget, or perhaps can even reduce it", in "the same scene", the hill matching, each given large development effort and the most graphics the siege holds at the cap. This version: hand-painted textures with the light painted in, chunky forms, brushwork grass and a painted sky. First its shaders, ground and sky, and the grinner remodelled for it on its own skeleton, key poses re-keyed where the style needs. Add it to the siege's T; deliver screenshots, close turnarounds and a clip.
+The dev wants stylized grinners, towers and knights "that utilize the same total budget, or perhaps can even reduce it", in "the same scene", each given large development effort and the best graphics the siege holds at the cap, detail falling off with distance where that helps. This version: hand-painted textures with the light painted in, chunky forms, brushwork grass and a painted sky. First its shaders, ground and sky, and the grinner remodelled on its skeleton, key poses re-keyed as needed. Add it to the siege's T; deliver screenshots, close turnarounds and a clip.
 
 ### Open questions
 
@@ -119,7 +119,7 @@ Not started. Needs the siege budget and its T switch.
 
 ### Task description
 
-Finish the painterly, hand-painted style begun in its hill and grinner item: the knight and both towers remodelled for it with large development effort, on their own skeletons, key poses re-keyed where the style needs, within the siege budget at the most graphics it holds at the cap. Deliver screenshots, close turnarounds and a clip beside the realistic ones.
+Finish the painterly, hand-painted style begun in its hill and grinner item: the knight and both towers remodelled for it with large development effort, on their own skeletons, key poses re-keyed where the style needs, within the siege budget at the best graphics it holds at the cap, detail falling off with distance where that helps. Deliver screenshots, close turnarounds and a clip beside the realistic ones.
 
 ### Open questions
 
@@ -133,7 +133,7 @@ Not started. Needs its hill and grinner.
 
 ### Task description
 
-The dev wants stylized versions of the grinner, both towers and the knight "that utilize the same total budget, or perhaps can even reduce it", in "the same scene", the hill matching, each given large development effort and the most graphics the siege holds at the cap. This version: thick oil paint in strokes following the forms, bold colour, grass and sky alike. First its shaders, ground and sky, and the grinner remodelled for it on its own skeleton, key poses re-keyed where the style needs. Add it to the siege's T; deliver screenshots, close turnarounds and a clip.
+The dev wants stylized grinners, towers and knights "that utilize the same total budget, or perhaps can even reduce it", in "the same scene", each given large development effort and the best graphics the siege holds at the cap, detail falling off with distance where that helps. This version: thick oil paint in strokes following the forms, bold colour, grass and sky alike. First its shaders, ground and sky, and the grinner remodelled on its skeleton, key poses re-keyed as needed. Add it to the siege's T; deliver screenshots, close turnarounds and a clip.
 
 ### Open questions
 
@@ -147,7 +147,7 @@ Not started. Needs the siege budget and its T switch.
 
 ### Task description
 
-Finish the painterly, impasto style begun in its hill and grinner item: the knight and both towers remodelled for it with large development effort, on their own skeletons, key poses re-keyed where the style needs, within the siege budget at the most graphics it holds at the cap. Deliver screenshots, close turnarounds and a clip beside the realistic ones.
+Finish the painterly, impasto style begun in its hill and grinner item: the knight and both towers remodelled for it with large development effort, on their own skeletons, key poses re-keyed where the style needs, within the siege budget at the best graphics it holds at the cap, detail falling off with distance where that helps. Deliver screenshots, close turnarounds and a clip beside the realistic ones.
 
 ### Open questions
 
@@ -161,7 +161,7 @@ Not started. Needs its hill and grinner.
 
 ### Task description
 
-The dev wants stylized versions of the grinner, both towers and the knight "that utilize the same total budget, or perhaps can even reduce it", in "the same scene", the hill matching, each given large development effort and the most graphics the siege holds at the cap. This version: flat-shaded facets in vertex colour, no textures, a faceted hill and a gradient sky. First its shaders, ground and sky, and the grinner remodelled for it on its own skeleton, key poses re-keyed where the style needs. Add it to the siege's T; deliver screenshots, close turnarounds and a clip.
+The dev wants stylized grinners, towers and knights "that utilize the same total budget, or perhaps can even reduce it", in "the same scene", each given large development effort and the best graphics the siege holds at the cap, detail falling off with distance where that helps. This version: flat-shaded facets in vertex colour, no textures, a faceted hill and a gradient sky. First its shaders, ground and sky, and the grinner remodelled on its skeleton, key poses re-keyed as needed. Add it to the siege's T; deliver screenshots, close turnarounds and a clip.
 
 ### Open questions
 
@@ -175,7 +175,7 @@ Not started. Needs the siege budget and its T switch.
 
 ### Task description
 
-Finish the faceted low-poly, flat colour style begun in its hill and grinner item: the knight and both towers remodelled for it with large development effort, on their own skeletons, key poses re-keyed where the style needs, within the siege budget at the most graphics it holds at the cap. Deliver screenshots, close turnarounds and a clip beside the realistic ones.
+Finish the faceted low-poly, flat colour style begun in its hill and grinner item: the knight and both towers remodelled for it with large development effort, on their own skeletons, key poses re-keyed where the style needs, within the siege budget at the best graphics it holds at the cap, detail falling off with distance where that helps. Deliver screenshots, close turnarounds and a clip beside the realistic ones.
 
 ### Open questions
 
@@ -189,7 +189,7 @@ Not started. Needs its hill and grinner.
 
 ### Task description
 
-The dev wants stylized versions of the grinner, both towers and the knight "that utilize the same total budget, or perhaps can even reduce it", in "the same scene", the hill matching, each given large development effort and the most graphics the siege holds at the cap. This version: folded paper and card with creases and grain, crisp shadows, a paper hill and sky. First its shaders, ground and sky, and the grinner remodelled for it on its own skeleton, key poses re-keyed where the style needs. Add it to the siege's T; deliver screenshots, close turnarounds and a clip.
+The dev wants stylized grinners, towers and knights "that utilize the same total budget, or perhaps can even reduce it", in "the same scene", each given large development effort and the best graphics the siege holds at the cap, detail falling off with distance where that helps. This version: folded paper and card with creases and grain, crisp shadows, a paper hill and sky. First its shaders, ground and sky, and the grinner remodelled on its skeleton, key poses re-keyed as needed. Add it to the siege's T; deliver screenshots, close turnarounds and a clip.
 
 ### Open questions
 
@@ -203,7 +203,7 @@ Not started. Needs the siege budget and its T switch.
 
 ### Task description
 
-Finish the faceted low-poly, papercraft style begun in its hill and grinner item: the knight and both towers remodelled for it with large development effort, on their own skeletons, key poses re-keyed where the style needs, within the siege budget at the most graphics it holds at the cap. Deliver screenshots, close turnarounds and a clip beside the realistic ones.
+Finish the faceted low-poly, papercraft style begun in its hill and grinner item: the knight and both towers remodelled for it with large development effort, on their own skeletons, key poses re-keyed where the style needs, within the siege budget at the best graphics it holds at the cap, detail falling off with distance where that helps. Deliver screenshots, close turnarounds and a clip beside the realistic ones.
 
 ### Open questions
 
@@ -217,7 +217,7 @@ Not started. Needs its hill and grinner.
 
 ### Task description
 
-The dev wants stylized versions of the grinner, both towers and the knight "that utilize the same total budget, or perhaps can even reduce it", in "the same scene", the hill matching, each given large development effort and the most graphics the siege holds at the cap. This version: cross-hatched ink shading on toned paper, muted washes, the hill and sky hatched alike. First its shaders, ground and sky, and the grinner remodelled for it on its own skeleton, key poses re-keyed where the style needs. Add it to the siege's T; deliver screenshots, close turnarounds and a clip.
+The dev wants stylized grinners, towers and knights "that utilize the same total budget, or perhaps can even reduce it", in "the same scene", each given large development effort and the best graphics the siege holds at the cap, detail falling off with distance where that helps. This version: cross-hatched ink shading on toned paper, muted washes, the hill and sky hatched alike. First its shaders, ground and sky, and the grinner remodelled on its skeleton, key poses re-keyed as needed. Add it to the siege's T; deliver screenshots, close turnarounds and a clip.
 
 ### Open questions
 
@@ -231,7 +231,7 @@ Not started. Needs the siege budget and its T switch.
 
 ### Task description
 
-Finish the ink and wash, engraving style begun in its hill and grinner item: the knight and both towers remodelled for it with large development effort, on their own skeletons, key poses re-keyed where the style needs, within the siege budget at the most graphics it holds at the cap. Deliver screenshots, close turnarounds and a clip beside the realistic ones.
+Finish the ink and wash, engraving style begun in its hill and grinner item: the knight and both towers remodelled for it with large development effort, on their own skeletons, key poses re-keyed where the style needs, within the siege budget at the best graphics it holds at the cap, detail falling off with distance where that helps. Deliver screenshots, close turnarounds and a clip beside the realistic ones.
 
 ### Open questions
 
@@ -245,7 +245,7 @@ Not started. Needs its hill and grinner.
 
 ### Task description
 
-The dev wants stylized versions of the grinner, both towers and the knight "that utilize the same total budget, or perhaps can even reduce it", in "the same scene", the hill matching, each given large development effort and the most graphics the siege holds at the cap. This version: loose brush ink: tapering outlines, bleeding washes, hill and sky in few strokes. First its shaders, ground and sky, and the grinner remodelled for it on its own skeleton, key poses re-keyed where the style needs. Add it to the siege's T; deliver screenshots, close turnarounds and a clip.
+The dev wants stylized grinners, towers and knights "that utilize the same total budget, or perhaps can even reduce it", in "the same scene", each given large development effort and the best graphics the siege holds at the cap, detail falling off with distance where that helps. This version: loose brush ink: tapering outlines, bleeding washes, hill and sky in few strokes. First its shaders, ground and sky, and the grinner remodelled on its skeleton, key poses re-keyed as needed. Add it to the siege's T; deliver screenshots, close turnarounds and a clip.
 
 ### Open questions
 
@@ -259,7 +259,7 @@ Not started. Needs the siege budget and its T switch.
 
 ### Task description
 
-Finish the ink and wash, brush style begun in its hill and grinner item: the knight and both towers remodelled for it with large development effort, on their own skeletons, key poses re-keyed where the style needs, within the siege budget at the most graphics it holds at the cap. Deliver screenshots, close turnarounds and a clip beside the realistic ones.
+Finish the ink and wash, brush style begun in its hill and grinner item: the knight and both towers remodelled for it with large development effort, on their own skeletons, key poses re-keyed where the style needs, within the siege budget at the best graphics it holds at the cap, detail falling off with distance where that helps. Deliver screenshots, close turnarounds and a clip beside the realistic ones.
 
 ### Open questions
 
