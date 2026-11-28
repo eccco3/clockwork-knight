@@ -85,7 +85,7 @@ Measure the siege at the cap at 1920×1080: GPU and CPU time, draw calls, triang
 
 ### Status
 
-Not started. Needs the lobbers and blasts. Four firing arrow towers (30,672 triangles at level 0, the grinner 37,956) add about 0.5 ms, 1.5 ms at p99, but kill waddlers about as fast as they respawn, so few reach her: lower their `damage` to measure a melee. Their shadow stand-in has 1,940 triangles against a 700 aim. With stand-in towers, 60 waddlers within 12 m took 10.4 ms a frame, 19 ms at p99: 6.5 ms GPU, 5.9 ms scripts and skeletons; the empty hill 5.5 ms. Its grass is sparse, not yet lush.
+Not started. Needs the lobbers and blasts. Four firing arrow towers (30,672 triangles at level 0, the grinner 37,956) add about 0.5 ms, 1.5 ms at p99. Keep their damage: in the dev's play waddlers still reach the summit, so measure the melee as it comes. Their shadow stand-in has 1,940 triangles against a 700 aim. With stand-in towers, 60 waddlers within 12 m took 10.4 ms a frame, 19 ms at p99: 6.5 ms GPU, 5.9 ms scripts and skeletons; the empty hill 5.5 ms. Its grass is sparse, not yet lush.
 
 ## Styles: painterly, hand-painted, hill and grinner
 
