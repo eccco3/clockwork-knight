@@ -59,6 +59,132 @@ After baking, measure real play at render scales 100%, 85%, 75%, 67% and 50% wit
 
 Not started. Real play at the 60 fps cap now takes 6.9 ms of GPU time and 71 W with baked lighting; the live lighting took 8.9 ms and 76 W in the same test. The driver lowers the GPU clock below about 6.5 ms, and earlier tests reached 43 W only near 3.5 ms. Before baking, with plain stretching: 67% gave 72 W and 78 Ãƒâ€šÃ‚Â°C; 50% gave 43 W and 70 Ãƒâ€šÃ‚Â°C.
 
+## Siege test: the hill and sixty waddlers
+
+### Task description
+
+The dev wants to see "what kind of compromises we have to make to retain good performance". A grassy hill thrice as tall as the knight, her spawn atop it, the whole hill walkable. 60 waddlers in her vicinity, approaching from all directions and climbing, topped up at the foot as they die. Tower sites dotted roughly, varyingly, about halfway up, with stand-in towers until the models land. Build it as a playable `dev/siege.tscn` from the outdoors' scanned ground and grass, hazed lightly so the hill shows whole, with `dev/drive.tscn` events to spawn and time it.
+
+### Open questions
+
+- None.
+
+### Status
+
+Not started. `dev/crowd.tscn` places crowds: 40 units took about 5.7 ms a frame, distant grinners animating less often and casting shadows from their coarsest level. The waddle is 0.29 m/s.
+
+## Siege test: arrow towers
+
+### Task description
+
+The dev: a few arrow towers "rapidly firing arrows" at the waddlers, which "should be as detailed as possible for what they can be allocated" and "look nearly as detailed as the grinners". Model an original tower with its firing mechanism hand-keyed, in Blender on `tools/sculpt/`, with detail levels, a shadow stand-in and a detail scale so the budget item can choose its cost. It turns to a target and looses arrows that fly, strike, kill waddlers and stick or fall. Place them at the siege hill's sites. Deliver turnarounds and a clip.
+
+### Open questions
+
+- None.
+
+### Status
+
+Not started. Stands on flat ground until the siege hill's sites exist.
+
+## Siege test: lobber towers and green blasts
+
+### Task description
+
+The dev: "a few lobber towers that sling bombs that explode in green alchemical explosions". Model an original lobber tower to the arrow tower's standard: detail levels, shadow stand-in, detail scale, its sling hand-keyed. It lobs bombs in arcs leading moving waddlers; each bursts in a green alchemical explosion (flash, fire, smoke, light and a lingering haze) that hurts and knocks back the waddlers around it. Keep several explosions at once cheap. Place them at the siege hill's sites. Deliver turnarounds and a clip.
+
+### Open questions
+
+- None.
+
+### Status
+
+Not started. Better after the arrow towers, sharing their targeting and firing code.
+
+## Siege test: the compromises and the budget
+
+### Task description
+
+Measure the siege at the 60 fps cap at 1920×1080: GPU and CPU time, draw calls, triangles and skinned vertices, split among waddlers, towers, arrows, explosions, grass and shadows, the knight in the thick of it. Try compromises one at a time (detail distances, animation rate, shadow casters, instanced arrows, particle and light counts, grass, render scale), reporting what each saves and costs the eye, with matching screenshots. Then set a budget per grinner and per tower, apply it, and give the scene a `style` switch for the styles items to fill.
+
+### Open questions
+
+- None. Target: the cap held with headroom at the worst moment; the hall takes 6.9 ms of GPU.
+
+### Status
+
+Not started. Needs the hill, both towers and the blasts.
+
+## Styles: toon
+
+### Task description
+
+The dev wants "more stylized versions of them and the knight that utilize the same total budget, or perhaps can even reduce it", each seen in "the same scene", the grassy hill changed to match where needed. Restyle the grinner, both towers and the knight as toons: cel shading in two or three bands with inked outlines, bold flat colour, a painted sky and tufted grass. Keep their rigs and animations where possible and fill the siege scene's `style` switch. Measure against the budget; deliver screenshots and a clip matching the realistic ones.
+
+### Open questions
+
+- None.
+
+### Status
+
+Not started. Needs the siege budget and its `style` switch.
+
+## Styles: painterly
+
+### Task description
+
+The dev wants "more stylized versions of them and the knight that utilize the same total budget, or perhaps can even reduce it", each seen in "the same scene", the grassy hill changed to match where needed. Restyle the grinner, both towers and the knight as painted: hand-painted textures with the light painted in, chunky simplified forms, brushwork grass and a painted sky. Keep their rigs and animations where possible and fill the siege scene's `style` switch. Measure against the budget; deliver screenshots and a clip matching the realistic ones.
+
+### Open questions
+
+- None.
+
+### Status
+
+Not started. Needs the siege budget and its `style` switch.
+
+## Styles: faceted low-poly
+
+### Task description
+
+The dev wants "more stylized versions of them and the knight that utilize the same total budget, or perhaps can even reduce it", each seen in "the same scene", the grassy hill changed to match where needed. Restyle the grinner, both towers and the knight as faceted low-poly: flat-shaded facets in vertex colour without textures, a faceted hill and a gradient sky. Keep their rigs and animations where possible and fill the siege scene's `style` switch. Measure against the budget; deliver screenshots and a clip matching the realistic ones.
+
+### Open questions
+
+- None.
+
+### Status
+
+Not started. Needs the siege budget and its `style` switch.
+
+## Styles: painted miniatures
+
+### Task description
+
+The dev wants "more stylized versions of them and the knight that utilize the same total budget, or perhaps can even reduce it", each seen in "the same scene", the grassy hill changed to match where needed. Restyle the grinner, both towers and the knight as toys: enamelled tin and turned wood with chipped paint, on a tabletop diorama hill of flocked grass under a warm lamp. Keep their rigs and animations where possible and fill the siege scene's `style` switch. Measure against the budget; deliver screenshots and a clip matching the realistic ones.
+
+### Open questions
+
+- None.
+
+### Status
+
+Not started. Needs the siege budget and its `style` switch.
+
+## Styles: ink and wash
+
+### Task description
+
+The dev wants "more stylized versions of them and the knight that utilize the same total budget, or perhaps can even reduce it", each seen in "the same scene", the grassy hill changed to match where needed. Restyle the grinner, both towers and the knight in ink and wash: hatched ink shading on toned paper with washes of muted colour, the hill and sky drawn the same way. Keep their rigs and animations where possible and fill the siege scene's `style` switch. Measure against the budget; deliver screenshots and a clip matching the realistic ones.
+
+### Open questions
+
+- None.
+
+### Status
+
+Not started. Needs the siege budget and its `style` switch.
+
 ## Plan the run with the dev
 
 ### Task description
