@@ -99,7 +99,7 @@ The dev wants stylized grinners, towers and knights "that utilize the same total
 
 ### Status
 
-Not started; its sketches are under way. `scripts/style.gd`'s header says what a style may replace; `BUDGET` and `call:tally` in `dev/siege.gd` check it. Realistic leaves about 1.5 ms of GPU under the 8 ms line.
+Sketched: `dev/shots/styles/painterly_hand/sheet.png`, three takes by `tools/styles/paint_kit.ps1 -Sheets`; the sketcher picks Lantern night; Storybook noon is cheapest. The dev chooses the take. Every take kept the realistic oak trestle towers: the build should rethink them. `scripts/style.gd`'s header says what a style may replace; `BUDGET` and `call:tally` in `dev/siege.gd` check it. Realistic leaves about 1.5 ms of GPU under the 8 ms line.
 
 ## Styles: painterly, hand-painted, knight and towers
 
@@ -127,7 +127,7 @@ The dev wants stylized grinners, towers and knights "that utilize the same total
 
 ### Status
 
-Not started; its sketches are under way. `scripts/style.gd`'s header says what a style may replace; `BUDGET` and `call:tally` in `dev/siege.gd` check it. Realistic leaves about 1.5 ms of GPU under the 8 ms line.
+Sketched: `dev/shots/styles/painterly_impasto/sheet.png`, three takes by `tools/styles/paint_kit.ps1 -Sheets`; the sketcher picks Wheatfield. The dev chooses the take. Every take kept the realistic oak trestle towers: the build should rethink them. `scripts/style.gd`'s header says what a style may replace; `BUDGET` and `call:tally` in `dev/siege.gd` check it. Realistic leaves about 1.5 ms of GPU under the 8 ms line.
 
 ## Styles: painterly, impasto, knight and towers
 
@@ -155,7 +155,7 @@ The dev wants stylized grinners, towers and knights "that utilize the same total
 
 ### Status
 
-Not started; its sketches are under way. `scripts/style.gd`'s header says what a style may replace; `BUDGET` and `call:tally` in `dev/siege.gd` check it. Realistic leaves about 1.5 ms of GPU under the 8 ms line.
+Sketched: `dev/shots/styles/faceted_flat/sheet.png`, three takes by `tools/styles/paint_kit.ps1 -Sheets`; the sketcher picks Crystal dawn. The dev chooses the take. Every take kept the realistic oak trestle towers: the build should rethink them. `scripts/style.gd`'s header says what a style may replace; `BUDGET` and `call:tally` in `dev/siege.gd` check it. Realistic leaves about 1.5 ms of GPU under the 8 ms line.
 
 ## Styles: faceted low-poly, flat colour, knight and towers
 
