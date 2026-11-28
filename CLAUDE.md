@@ -24,25 +24,26 @@ A roguelite of escort runs outdoors; the workshop and hall are the safe hub.
 - Never combine `--only` with `--out`: it overwrites the full model.
 - Run: `godot --path .`. Playtest picker to pin: `tools\playtest\install.ps1` in the main checkout; `playtest.ps1 -DryRun` tests it.
 - Scripted play: `dev/drive.tscn` with `--fixed-fps 60`; `dev/shot.tscn` photographs a scene. Their headers list arguments.
-- Never open Godot windows on the dev's screen for tests or bakes, unless he is playtesting: replace `godot` with `toolchain\blender\4.5\python\bin\python.exe -I dev\quiet.py`; `--timing` first for GPU timing waits until nothing else runs.
+- Never open Godot windows on the dev's screen unless he is playtesting: replace `godot` with `toolchain\blender\4.5\python\bin\python.exe -I dev\quiet.py`; `--timing` first for GPU timing waits until nothing else runs.
 - Clips: `tools\clip.py out.mp4 <drive arguments>` (that Python) records `dev/drive.tscn` hidden.
-- Capped at 60 fps. Frame times: `dev/drive.tscn` perf events; crowds: `dev/crowd.tscn`.
+- Capped at 60 fps. Frame times: `dev/drive.tscn` perf events; crowds: `dev/crowd.tscn`; siege, `BUDGET`, `call:tally`: `dev/siege.gd`.
 
 ## Where things are
 
-- The playtest picker shows `metadata/playable` scenes and the dev's `metadata/dev_tool` tools. `scenes/main.tscn` is the hall.
-- `project.godot` holds the input map and names the layers; `scripts/layers.gd` gives code the same names.
-- The `App` autoload, `scripts/app.gd`, holds the keys Esc, F11 and H, cursor capture and the controls hint for playable scenes.
+- The playtest picker shows `metadata/playable` scenes and `metadata/dev_tool` tools. `scenes/main.tscn` is the hall.
+- `project.godot` holds the input map and layer names, which `scripts/layers.gd` gives code.
+- The `App` autoload, `scripts/app.gd`: keys Esc, F11, H, cursor capture, playable scenes' controls hint; `metadata/t_does` renames its T.
 - `scenes/outdoors.tscn` builds the grinner's foggy ground on load.
 - `dev/` tests the game; `builders/` builds in Godot; `tools/`, hidden from Godot, builds and fetches assets.
-- `scripts/` holds the player controller, animator and camera rig; `looks.gd` makes each figure's wood, metal and eye materials; fighters carry `Health`, `Hurtbox`, `Strike`.
-- Lamps are baked. `scripts/hall.gd` turns those marked `lights_characters` into lights for the Characters layer only, and `shadows_characters` into cancelling pairs leaving character shadows on the baked floor. Only the fire is live.
+- `scripts/`: player controller, animator, camera rig; `looks.gd` makes figures' wood, metal and eye materials; fighters carry `Health`, `Hurtbox`, `Strike`.
+- `scripts/style.gd`: a style, one script in `styles/`, replaces figures' scenes, air, ground, grass, screen passes: the siege's T.
+- Lamps are baked; only the fire is live. `scripts/hall.gd` makes those marked `lights_characters` light the Characters layer only, and `shadows_characters` cancelling pairs that leave character shadows on the baked floor.
 - `addons/lightmap_bake` presses the editor's bake button.
 - `tools/sculpt/` is the characters' shared toolkit.
-- `tools/knight/` builds the knight, `assets/textures/knight/face_paint.png` and its placement `face_paint.json`; `tools/build_hall.py` and `builders/hall_*.gd` build the hall; `tools/workshop_shell.py`'s constants size the workshop beyond its east doors.
+- `tools/knight/` builds the knight, `assets/textures/knight/face_paint.png` and its placement `face_paint.json`; `tools/build_hall.py` and `builders/hall_*.gd` build the hall; `tools/workshop_shell.py` sizes the workshop beyond its east doors.
 - Only stand-ins such as `KnightShadow` (`tools/knight/shadow.py`) cast figures' shadows.
 - `tools/faces/`: ICT-FaceKit/MakeHuman model, sexing (`dev/labels.tscn`), taste (`dev/taste_*.tscn`), candidates (`dev/features_women.tscn`), picks (`dev/picks_women.tscn`), bust (`build_bust.py`).
-- `tools/grinner/` builds the grinner and four-legged scuttler, rigged and hand-keyed; `import_grinner.gd` adds its AnimationTree; `scripts/grinner.gd` moves both. `dev/stage.tscn` stands models (see header), and `dev/waddler.tscn` or `scuttler.tscn` moving.
+- `tools/grinner/` builds the grinner and four-legged scuttler, hand-keyed; `import_grinner.gd` adds its AnimationTree; `scripts/grinner.gd` moves both. `dev/stage.tscn` stands models, `dev/waddler.tscn` or `scuttler.tscn` moving.
 - `tools/minion/` builds the unrigged minion; `tools/sculpt/levels.gd` chains detail levels, proven by `dev/detail_check.gd -- <model>`.
 - Towers: `scripts/tower.gd`, `scenes/*_tower.tscn`; `arrows.gd`, `bombs.gd`, `blasts.gd` draw missiles and blasts.
 

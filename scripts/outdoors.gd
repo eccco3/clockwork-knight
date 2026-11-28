@@ -66,7 +66,7 @@ func _ready() -> void:
 	p.position = Vector3(start.x, height(start.x, start.y) + 0.02, start.y)
 	p.rotation.y = start_facing
 	add_child(p)
-	Style.now().dress(self, &"outdoors")
+	Style.now().stage(self, &"outdoors")
 
 
 func _place_grinners() -> void:
@@ -151,6 +151,7 @@ func _build_light() -> void:
 	var we := WorldEnvironment.new()
 	we.name = "WorldEnvironment"
 	we.environment = env
+	we.compositor = Style.now().compositor()
 	add_child(we)
 
 	# fog hides the sun: it lights and shades from high up, and its highlight is the sky's glow around
@@ -246,6 +247,8 @@ func _build_grass() -> void:
 	mat.set_shader_parameter("range", GRASS_RANGE)
 	blades.surface_set_material(0, mat)
 	var mesh := Style.now().tuft(blades)
+	if mesh == null:
+		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 21
 	var clumps := FastNoiseLite.new()

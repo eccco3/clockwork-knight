@@ -11,7 +11,8 @@ extends Node3D
 ##
 ## The model (tools/tower/import_tower.gd) has the bones `turret`, turned about the upright, `cradle`, tipped
 ## about its left from the elevation it is made at, and `muzzle`, where missiles leave along its y; the clips
-## Loose and Idle; and a mesh `missile`.
+## Loose and Idle; and a mesh `missile`. The Style in use may bring its own scene of the kind, which has those
+## too, on any rig.
 
 const TURRET := &"turret"
 const CRADLE := &"cradle"
@@ -81,7 +82,7 @@ static var _livery: Dictionary[String, Material] = {}
 
 func _ready() -> void:
 	add_to_group(Layers.CHARACTER_GROUP)
-	_figure = Style.now().model(model).instantiate()
+	_figure = Style.now().figure(model).instantiate()
 	add_child(_figure)
 	for v: VisualInstance3D in _figure.find_children("*", "VisualInstance3D", true, false):
 		v.layers = Layers.CHARACTERS

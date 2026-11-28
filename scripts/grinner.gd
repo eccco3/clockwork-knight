@@ -12,7 +12,13 @@ extends Node3D
 ## and swipes (the scuttler bites) up close, each attack ready again a while after it ends, and never waits its
 ## turn behind other grinners. While an attack's hit window is open, the paths of its ATTACKS edges land the blow
 ## on whichever foe they cross. A blow makes it flinch, or, while it shrugs blows off or flinches already, only
-## jolts its upper body. It keeps clear of other figures' bodies and stands on the ground beneath it.
+## jolts its upper body. It keeps clear of other figures' bodies and stands on the ground beneath it. Once it
+## lies dead and still it stops altogether.
+##
+## The Style in use may bring its own scene of the kind, on any rig. This script asks of it the AnimationTree
+## described above with its clips' markers and root motion, and one Skeleton3D; where its bones are not the
+## realistic rig's, the scene's root says so in metadata: `edges`, each attack's pairs of bones by move, `flesh`
+## and `jolted`, as ATTACKS' edges, FLESH and JOLTED say them here.
 
 const GAIT := &"parameters/Gait/blend_position"
 const PLAYBACK := &"parameters/playback"
@@ -108,12 +114,18 @@ var _jolt := Vector2.ZERO
 var _jolt_rate := Vector2.ZERO
 var _clear := PhysicsShapeQueryParameters3D.new()
 var _ground := PhysicsRayQueryParameters3D.new()
+var _edges_of := {}
+var _jolted := JOLTED
 
 
 func _ready() -> void:
 	add_to_group(Layers.CHARACTER_GROUP)
-	var figure: Node3D = Style.now().model(model).instantiate()
+	var figure: Node3D = Style.now().figure(model).instantiate()
 	add_child(figure)
+	var edges: Dictionary = figure.get_meta(&"edges", {})
+	for attack: StringName in ATTACKS:
+		_edges_of[attack] = edges.get(attack, ATTACKS[attack].edges)
+	_jolted = figure.get_meta(&"jolted", JOLTED)
 	for v: VisualInstance3D in figure.find_children("*", "VisualInstance3D", true, false):
 		v.layers = Layers.CHARACTERS
 	_tree = figure.get_node("AnimationTree")
@@ -132,7 +144,7 @@ func _ready() -> void:
 	health.hurt.connect(_on_hurt)
 	health.died.connect(_on_died)
 	var box := Hurtbox.new(health, GIRTH + 0.05, HEIGHT)
-	box.flesh(_skel, FLESH)
+	box.flesh(_skel, figure.get_meta(&"flesh", FLESH))
 	add_child(box)
 	_body.name = "Body"
 	_body.sync_to_physics = false
@@ -176,6 +188,8 @@ func _process(dt: float) -> void:
 	_travel(step)
 	_jolt_body(step)
 	_land_blows()
+	if _lies_still():
+		set_process(false)
 
 
 func pounce() -> void:
@@ -197,6 +211,12 @@ func flinch() -> void:
 
 func die() -> void:
 	_playback.travel(&"Death")
+
+
+## Whether it is dead, its fall played out and every shove and jolt spent.
+func _lies_still() -> bool:
+	return not health.alive() and move() == &"Death" and _shove_t <= 0.0 and _jolt == Vector2.ZERO \
+		and _playback.get_current_play_position() >= _playback.get_current_length()
 
 
 ## The move being played, or &"Gait" while it stands or waddles.
@@ -364,7 +384,7 @@ func _land_blows() -> void:
 ## The striking edges of the current attack where its bones are now.
 func _edges() -> PackedVector3Array:
 	var edges := PackedVector3Array()
-	for pair: Array in ATTACKS[move()].edges:
+	for pair: Array in _edges_of[move()]:
 		for bone: StringName in pair:
 			edges.append(_skel.global_transform * _skel.get_bone_global_pose(_skel.find_bone(bone)).origin)
 	return edges
@@ -411,8 +431,8 @@ func _jolt_body(step: float) -> void:
 		_jolt_rate = Vector2.ZERO
 		return
 	var axis := Vector3.UP.cross(Vector3(_jolt.x, 0.0, _jolt.y)).normalized()
-	for bone_name: StringName in JOLTED:
+	for bone_name: StringName in _jolted:
 		var bone := _skel.find_bone(bone_name)
 		var turn := Quaternion(_skel.get_bone_global_pose(bone).basis.get_rotation_quaternion().inverse() * axis,
-			_jolt.length() * JOLTED[bone_name])
+			_jolt.length() * _jolted[bone_name])
 		_skel.set_bone_pose_rotation(bone, _skel.get_bone_pose_rotation(bone) * turn)

@@ -8,6 +8,7 @@ extends Harness
 ##
 ## Events, each <seconds>:<event>:
 ##   press/release/tap:<action>      input actions; tap releases after 0.08 s
+##   key:<name>                      a key struck, by its name, as T or F11
 ##   shot:<name>                     full frame -> prefix_name.png
 ##   snap, snaps:<n>:<interval>      tiles for the contact sheet prefix_sheet.png
 ##   yaw/pitch:<radians>, dist:<m>   the orbit camera; its yaw still steers her movement
@@ -182,6 +183,12 @@ func _physics_process(dt: float) -> void:
 			"tap":
 				_send(ev[1], true)
 				_release.append([_t + 0.08, ev[1]])
+			"key":
+				for pressed: bool in [true, false]:
+					var key := InputEventKey.new()
+					key.physical_keycode = OS.find_keycode_from_string(ev[1])
+					key.pressed = pressed
+					Input.parse_input_event(key)
 			"shot":
 				_shot(ev[1])
 			"snap":
@@ -271,8 +278,9 @@ class Tracker extends Node:
 
 
 ## Averages per frame: wall time, GPU and render-thread CPU time, the scene tree's process time (scripts,
-## animation and skeletons, from the process_frame signal until drawing starts) and physics time (from the frame's
-## first physics step until processing starts), and draw calls and primitives of the view and of the shadow maps.
+## animation and skeletons, from the process_frame signal until drawing starts) and physics time (from the first
+## physics step after it until the next processing starts), and draw calls and primitives of the view and of the
+## shadow maps. A frame runs from one process_frame signal to the next.
 ## Then the WORST longest frames, each split the same way: `draw` is the whole of drawing on the main thread, which
 ## holds `render`, the render-thread time, the skinning and any wait for the GPU; then the scripted nodes that
 ## joined (+) and left (-) the scene in it, by class.
@@ -291,23 +299,16 @@ class Perf extends Node:
 	var primitives := [0.0, 0.0]
 	var _last := 0
 	var _physics_from := 0
-	var _process_from := 0
 	var _draw_from := 0
 	var _part := PackedFloat32Array([0.0, 0.0, 0.0, 0.0, 0.0])
 	var _came := {}
 
 	func _ready() -> void:
 		RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(), true)
-		_last = Time.get_ticks_usec()
 		get_tree().physics_frame.connect(func() -> void:
 			if _physics_from == 0:
 				_physics_from = Time.get_ticks_usec())
-		get_tree().process_frame.connect(func() -> void:
-			_process_from = Time.get_ticks_usec()
-			if _physics_from > 0:
-				_part[0] = (_process_from - _physics_from) / 1000.0
-				physics += _part[0]
-				_physics_from = 0)
+		get_tree().process_frame.connect(_frame)
 		get_tree().node_added.connect(_count.bind("+"))
 		get_tree().node_removed.connect(_count.bind("-"))
 		RenderingServer.frame_pre_draw.connect(_drawing)
@@ -323,31 +324,35 @@ class Perf extends Node:
 			var kind := way + script.get_global_name()
 			_came[kind] = _came.get(kind, 0) + 1
 
+	## Processing begins, which ends the frame before: its processing, its drawing and the physics since.
+	func _frame() -> void:
+		var now := Time.get_ticks_usec()
+		if _last > 0:
+			frames.append((now - _last) / 1000.0)
+			var vp := get_viewport().get_viewport_rid()
+			_part[0] = (now - _physics_from) / 1000.0 if _physics_from > 0 else 0.0
+			_part[3] = RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu()
+			_part[4] = RenderingServer.viewport_get_measured_render_time_gpu(vp)
+			physics += _part[0]
+			process += _part[1]
+			drawing += _part[2]
+			cpu += _part[3]
+			gpu += _part[4]
+			parts.append(_part.duplicate())
+			came.append(_came)
+			for i in PASSES.size():
+				draws[i] += RenderingServer.viewport_get_render_info(vp, PASSES[i], RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)
+				primitives[i] += RenderingServer.viewport_get_render_info(vp, PASSES[i], RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)
+		_came = {}
+		_physics_from = 0
+		_last = now
+
 	func _drawing() -> void:
 		_draw_from = Time.get_ticks_usec()
-		if _process_from > 0:
-			_part[1] = (_draw_from - _process_from) / 1000.0
-			process += _part[1]
+		_part[1] = (_draw_from - _last) / 1000.0
 
 	func _drawn() -> void:
 		_part[2] = (Time.get_ticks_usec() - _draw_from) / 1000.0
-		drawing += _part[2]
-
-	func _process(_dt: float) -> void:
-		var now := Time.get_ticks_usec()
-		frames.append((now - _last) / 1000.0)
-		_last = now
-		var vp := get_viewport().get_viewport_rid()
-		_part[3] = RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu()
-		_part[4] = RenderingServer.viewport_get_measured_render_time_gpu(vp)
-		parts.append(_part.duplicate())
-		came.append(_came)
-		_came = {}
-		gpu += RenderingServer.viewport_get_measured_render_time_gpu(vp)
-		cpu += RenderingServer.viewport_get_measured_render_time_cpu(vp) + RenderingServer.get_frame_setup_time_cpu()
-		for i in PASSES.size():
-			draws[i] += RenderingServer.viewport_get_render_info(vp, PASSES[i], RenderingServer.VIEWPORT_RENDER_INFO_DRAW_CALLS_IN_FRAME)
-			primitives[i] += RenderingServer.viewport_get_render_info(vp, PASSES[i], RenderingServer.VIEWPORT_RENDER_INFO_PRIMITIVES_IN_FRAME)
 
 	func report() -> void:
 		var n := frames.size()

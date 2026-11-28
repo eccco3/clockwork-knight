@@ -1,9 +1,15 @@
 class_name Style
 extends RefCounted
-## A look for the whole game: the air, ground and grass outdoors, the models and materials of its figures and of
-## what they shoot. This one is the realistic look, which changes nothing. Another style is a script in
-## res://styles that extends Style, sets its `title` and overrides what it restyles; every script there is on
-## offer after this one, in the order of their file names.
+## A look for the whole game. This one is the realistic look, which changes nothing. Another style is one script
+## in res://styles that extends Style, sets its `title` and overrides a function below for each thing it replaces,
+## whole; what it leaves alone stays realistic. Every script there is on offer after this one, in the order of
+## their file names, so a style should load what it brings when asked for it, not preload it.
+##
+## A style may depart from the realistic build in everything it draws: its figures' scenes with their own models,
+## rigs, clips and animation trees (figure), the ground, the grass, the sky, the fog and the lighting (ground, tuft,
+## air), and what is drawn over the whole screen (compositor, lens, overlay). Across styles stay the layout of each
+## scene, the figures' sizes in play (heights and hit volumes), their counts, the scripts that move and fight them,
+## and the budget (dev/siege.gd's BUDGET, a total for each figure whatever its skeleton or shapes).
 ##
 ## Whatever is built asks Style.now() as it is built, so taking up another style with use() restyles only what is
 ## built afterwards: dev/siege.gd's T rebuilds its scene in the next.
@@ -41,36 +47,80 @@ static func use(title := "") -> Style:
 	return now()
 
 
-## What `realistic`, a figure's model, is called: its file's name, as grinner, knight or arrow_tower.
+## What `realistic`, a figure's scene, is called: its file's name, as grinner, scuttler, knight, arrow_tower or
+## lobber_tower.
 static func kind(realistic: PackedScene) -> StringName:
 	return StringName(realistic.resource_path.get_file().get_basename())
 
 
-## The style's own model of a figure, given the `realistic` one. It keeps that one's skeleton, the names of its
-## nodes, materials and clips, and its detail levels, which the figure's script and import script go by.
-func model(realistic: PackedScene) -> PackedScene:
+## The style's own scene of a figure, given the `realistic` one: a model on any rig, with its own clips. The
+## script that moves the figure says in its header what it asks of the scene: a few names of nodes, clips, markers
+## and bones, and metadata on the scene's root where the rig differs.
+func figure(realistic: PackedScene) -> PackedScene:
 	return realistic
 
 
 ## Changes the outdoors' sky, fog and tone in `air` and its daylight `sun`, which come as the realistic look has
-## them.
+## them; any of it may be replaced. More lights are for dress() to add.
 func air(_air: Environment, _sun: DirectionalLight3D) -> void:
 	pass
 
 
-## The ground's material, given the realistic one of `scanned` earth and moss.
+## The ground's material, given the realistic one of `scanned` earth and moss. The ground's shape is the scene's.
 func ground(scanned: ShaderMaterial) -> Material:
 	return scanned
 
 
-## The tuft of grass scattered outdoors, wearing its material, given the realistic one of thirty `blades`. An
-## instance's custom data holds three random numbers, the third lower on moss.
+## The tuft of grass scattered outdoors, wearing its material, given the realistic one of thirty `blades`; none
+## leaves the ground bare. An instance's custom data holds three random numbers, the third lower on moss.
 func tuft(blades: ArrayMesh) -> Mesh:
 	return blades
 
 
+## Effects run in the renderer over the whole view, or none.
+func compositor() -> Compositor:
+	return null
+
+
+## A spatial shader's material drawn over the whole view before it is toned, which may read the screen, its depth
+## and its normals, or none. It is given a quad from -1 to 1, for its vertex() to put at POSITION as it stands.
+func lens() -> ShaderMaterial:
+	return null
+
+
+## A canvas shader's material drawn over the finished picture, under the game's own bars and text, or none.
+func overlay() -> ShaderMaterial:
+	return null
+
+
 ## Restyles `made`, which has just been built and dressed as the realistic look has it. `kind` says what it is: a
-## figure by kind() of its model, the scene's &"arrows", &"bombs" or &"blasts", or a whole scene, as &"outdoors",
-## to which a style may add what it draws over everything.
+## figure by kind() of its scene, the scene's &"arrows", &"bombs" or &"blasts", or a whole scene, as &"outdoors".
 func dress(_made: Node3D, _kind: StringName) -> void:
 	pass
+
+
+## Finishes `scene`, of `kind`, once it is built: draws the lens and the overlay over it and dress()es it.
+func stage(scene: Node3D, kind: StringName) -> void:
+	var glass := lens()
+	if glass:
+		var quad := QuadMesh.new()
+		quad.size = Vector2(2.0, 2.0)
+		quad.flip_faces = true
+		var pane := MeshInstance3D.new()
+		pane.name = "Lens"
+		pane.mesh = quad
+		pane.material_override = glass
+		pane.extra_cull_margin = 16384.0
+		pane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		scene.add_child(pane)
+	var film := overlay()
+	if film:
+		var layer := CanvasLayer.new()
+		layer.name = "Overlay"
+		var sheet := ColorRect.new()
+		sheet.material = film
+		sheet.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		sheet.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		layer.add_child(sheet)
+		scene.add_child(layer)
+	dress(scene, kind)
