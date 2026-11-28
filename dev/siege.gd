@@ -4,15 +4,15 @@ extends Outdoors
 ## outdoors' scanned ground and grass, hazed lightly so it shows whole. She starts on the summit and may walk
 ## anywhere on it. Unless `mortal`, she heals after every blow, which still staggers her.
 ##
-## `waddlers` grinners waddle up at her from all sides, scattered over the slopes at first. Each that falls lies a
-## while, sinks away, and one more comes in at the foot.
+## `waddlers` grinners waddle up at her from all sides, scattered at first from below the towers to past the foot.
+## Each that falls lies a while, sinks away, and one more comes in at the foot. R starts the siege over.
 ##
 ## Tower sites stand about halfway up, each on a small terrace and facing down the slope along its +Z: Marker3Ds in
 ## the group SITES, also listed by sites(kind), their metadata `kind` arrow or lobber. Each holds a Tower, an
 ## instance of arrow_tower or lobber_tower, or while that is unset a stand-in.
 ##
 ## dev/drive.tscn: call:spawn:<count>[,<from>,<to>] clears the waddlers and scatters <count> afresh from <from> to
-## <to> metres round her (by default over the slopes), keeping that many from then on; call:census prints how many
+## <to> metres round her (by default SCATTER), keeping that many from then on; call:census prints how many
 ## stand, how many near her and how many lie dead. Timed with perf:start and perf:stop:
 ##
 ##   python -I dev/quiet.py --timing --path . res://dev/drive.tscn --fixed-fps 60 --disable-vsync --max-fps 0
@@ -41,8 +41,9 @@ const TERRACE_BLEND := 2.5
 const WADDLERS := 60
 ## The waddlers see her this far off, from anywhere on the hill.
 const SIGHT := 80.0
-## The nearest she is scattered round at first, and how far beyond the foot newcomers enter.
-const SCATTER_FROM := 5.0
+## How far from her they are scattered at first, from below the towers to past the foot, and how far beyond the
+## foot newcomers enter.
+const SCATTER := Vector2(14.0, 28.0)
 const ENTER := Vector2(1.0, 4.0)
 ## Seconds a fallen waddler lies, then seconds it takes to sink SINK metres out of sight.
 const LIES := 5.0
@@ -109,8 +110,8 @@ func sites(kind := &"") -> Array[Marker3D]:
 func spawn(spec: String) -> void:
 	var p := spec.split(",")
 	waddlers = int(p[0])
-	var from := float(p[1]) if p.size() > 1 else SCATTER_FROM
-	var to := float(p[2]) if p.size() > 2 else FOOT
+	var from := float(p[1]) if p.size() > 1 else SCATTER.x
+	var to := float(p[2]) if p.size() > 2 else SCATTER.y
 	for n in _pack.get_children():
 		_pack.remove_child(n)
 		n.queue_free()
