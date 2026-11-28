@@ -75,6 +75,16 @@ def clay(name, base=(0.62, 0.42, 0.26), rough=0.45, vertex_color=True, metallic=
     return m
 
 
+def painted(name):
+    """A material that shows a mesh's point colours as they are, which is what makes the GLB exporter keep them."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    points = m.node_tree.nodes.new("ShaderNodeVertexColor")
+    points.layer_name = "Col"
+    m.node_tree.links.new(points.outputs["Color"], m.node_tree.nodes["Principled BSDF"].inputs["Base Color"])
+    return m
+
+
 def setup_cycles(samples=48):
     sc = bpy.context.scene
     sc.render.engine = "CYCLES"

@@ -7,10 +7,11 @@ extends Node3D
 ## ground, turns its turret and tips its cradle to the arc that will carry a missile thrown at `speed` to where
 ## the foe will be, and once it bears plays Loose, shot after shot while it bears. As a Loose passes its marker
 ## `loose`, _loose() throws the missile. A kind of tower extends this with its model, its missile's `speed` and
-## arc, and those two functions.
+## arc, and those two functions, and dresses the model with _dress().
 ##
 ## The model (tools/tower/import_tower.gd) has the bones `turret`, turned about the upright, `cradle`, tipped
-## about its left, and `muzzle`, where missiles leave along its y; the clips Loose and Idle; and a mesh `missile`.
+## about its left from the elevation it is made at, and `muzzle`, where missiles leave along its y; the clips
+## Loose and Idle; and a mesh `missile`.
 
 const TURRET := &"turret"
 const CRADLE := &"cradle"
@@ -63,6 +64,7 @@ var _rests := {}
 var _axes := {}
 var _yaw := 0.0
 var _pitch := 0.0
+var _made := 0.0  ## radians above level its muzzle points as the model is made
 var _kicked := 0.0
 var _look := 0.0
 var _was := -1.0
@@ -73,6 +75,8 @@ var _body := StaticBody3D.new()
 var _sight := PhysicsRayQueryParameters3D.new()
 ## Every tower's body: missiles fly between their timbers.
 static var _bodies: Array[RID] = []
+## What every tower wears, by the names their builds give materials: the hall's crimson and brass on oiled oak.
+static var _livery: Dictionary[String, Material] = {}
 
 
 func _ready() -> void:
@@ -91,6 +95,8 @@ func _ready() -> void:
 	var stands := _skel.get_bone_global_rest(_bones[TURRET]).basis
 	_axes[TURRET] = (stands.inverse() * Vector3.UP).normalized()
 	_axes[CRADLE] = (_skel.get_bone_global_rest(_bones[CRADLE]).basis.inverse() * Vector3.RIGHT).normalized()
+	_made = asin(clampf(_skel.get_bone_global_rest(_bones[MUZZLE]).basis.y.normalized().y, -1.0, 1.0))
+	_pitch = clampf(_made, deg_to_rad(elevation.x), deg_to_rad(elevation.y))
 	_look = randf() * LOOK_EVERY
 	_body.name = "Body"
 	_body.collision_layer = Layers.SCENERY | Layers.CHARACTERS
@@ -116,6 +122,22 @@ func missile() -> Mesh:
 	return (_figure.find_child(MISSILE, true, false) as MeshInstance3D).mesh
 
 
+## Dresses the model in the towers' livery and in the kind's `own` materials, by name.
+func _dress(own: Dictionary[String, Material]) -> void:
+	if _livery.is_empty():
+		_livery = {
+			"wood": Looks.oiled_wood(Color(0.50, 0.335, 0.185), Color(0.29, 0.175, 0.09)),
+			"wood_dark": Looks.oiled_wood(Color(0.20, 0.125, 0.07), Color(0.09, 0.055, 0.035)),
+			"lacquer": Looks.lacquered_wood(Color(0.46, 0.065, 0.050), Color(0.33, 0.042, 0.038)),
+			"brass": Looks.brass(Color(0.90, 0.70, 0.34)),
+			"steel": Looks.steel(Color(0.70, 0.71, 0.74), Color(0.36, 0.36, 0.38)),
+			"pennant": Looks.wool(Color(0.50, 0.06, 0.05), Color(0.38, 0.06, 0.05)),
+		}
+	var looks := _livery.merged(own)
+	for mesh: MeshInstance3D in _figure.find_children("*", "MeshInstance3D", true, false):
+		Looks.dress(mesh, looks)
+
+
 ## Whether `foe` is worth a missile. A kind of tower may pass over foes already done for.
 func _wants(_foe: Health) -> bool:
 	return true
@@ -139,7 +161,7 @@ func _process(dt: float) -> void:
 	_kicked = maxf(_kicked - dt * kick / settles, 0.0)
 	_play(dt)
 	_skel.set_bone_pose_rotation(_bones[TURRET], _rests[TURRET] * Quaternion(_axes[TURRET], _yaw))
-	_skel.set_bone_pose_rotation(_bones[CRADLE], _rests[CRADLE] * Quaternion(_axes[CRADLE], -_pitch - deg_to_rad(_kicked)))
+	_skel.set_bone_pose_rotation(_bones[CRADLE], _rests[CRADLE] * Quaternion(_axes[CRADLE], _made - _pitch - deg_to_rad(_kicked)))
 
 
 func _choose_target() -> void:

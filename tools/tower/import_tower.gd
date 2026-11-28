@@ -2,7 +2,8 @@
 extends EditorScenePostImport
 ## Import script of a tower's model. Shows exactly one detail level at a time, chosen by distance from the camera,
 ## and leaves the casting of its shadow at every distance to the stand-in, which draws nowhere else. The build
-## says in the skeleton's extras which clips loop, `loops`, and gives each clip's markers their seconds, `marks`:
+## says in the skeleton's extras which clips loop, `loops`, gives each clip's markers their seconds, `marks`, and
+## names the bones that jump from one frame to the next, `snaps`, whose keys are then never blended:
 ## scripts/tower.gd shoots as a Loose passes `loose`. The mesh `missile` is kept out of sight for the game to
 ## draw copies of.
 
@@ -26,4 +27,9 @@ func _post_import(scene: Node) -> Object:
 	for clip: String in marks:
 		for mark: String in marks[clip]:
 			player.get_animation(clip).add_marker(mark, marks[clip][mark])
+	for clip in player.get_animation_list():
+		var animation := player.get_animation(clip)
+		for track in animation.get_track_count():
+			if animation.track_get_path(track).get_concatenated_subnames() in extras.get("snaps", []):
+				animation.track_set_interpolation_type(track, Animation.INTERPOLATION_NEAREST)
 	return scene
