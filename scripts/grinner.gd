@@ -8,7 +8,7 @@ extends Node3D
 ## leap, and late in a swipe or bite. striking() is true while the claws or teeth can hit. die() cuts into
 ## anything and stays down.
 ##
-## It fights `target`, by default the nearest foe within SIGHT: it waddles straight at it, pounces from mid range
+## It fights `target`, by default the nearest foe within `sight`: it waddles straight at it, pounces from mid range
 ## and swipes (the scuttler bites) up close, each attack ready again a while after it ends, and never waits its
 ## turn behind other grinners. While an attack's hit window is open, the paths of its ATTACKS edges land the blow
 ## on whichever foe they cross. A blow makes it flinch, or, while it shrugs blows off or flinches already, only
@@ -74,7 +74,9 @@ const FALL_TURN := 12.0
 			_tree[GAIT] = gait
 ## Whether it seeks out foes and fights them. dev/crowd.gd turns it off to steer its crowd itself.
 @export var fights := true
-## Whom it fights, a foe's Health. When it has none or that one dies, it takes the nearest foe within SIGHT.
+## How far off it sees foes. dev/siege.gd's waddlers see the knight from anywhere on the hill.
+@export var sight := SIGHT
+## Whom it fights, a foe's Health. When it has none or that one dies, it takes the nearest foe within `sight`.
 var target: Health
 var health := Health.new()
 
@@ -253,10 +255,10 @@ func _fight(step: float) -> void:
 
 
 func _choose_target() -> void:
-	if target and target.alive() and global_position.distance_to(target.figure().global_position) < SIGHT * 1.5:
+	if target and target.alive() and global_position.distance_to(target.figure().global_position) < sight * 1.5:
 		return
 	target = null
-	var nearest := SIGHT
+	var nearest := sight
 	for other: Health in get_tree().get_nodes_in_group(Health.FIGHTERS):
 		var far := global_position.distance_to(other.figure().global_position)
 		if other.alive() and health.foe(other) and far < nearest:

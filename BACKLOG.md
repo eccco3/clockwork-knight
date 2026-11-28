@@ -59,20 +59,6 @@ After baking, measure real play at render scales 100%, 85%, 75%, 67% and 50% wit
 
 Not started. Real play at the 60 fps cap now takes 6.9 ms of GPU time and 71 W with baked lighting; the live lighting took 8.9 ms and 76 W in the same test. The driver lowers the GPU clock below about 6.5 ms, and earlier tests reached 43 W only near 3.5 ms. Before baking, with plain stretching: 67% gave 72 W and 78 Ãƒâ€šÃ‚Â°C; 50% gave 43 W and 70 Ãƒâ€šÃ‚Â°C.
 
-## Siege test: the hill and sixty waddlers
-
-### Task description
-
-The dev wants to see "what kind of compromises we have to make to retain good performance". A grassy hill thrice as tall as the knight, her spawn atop it, the whole hill walkable. 60 waddlers in her vicinity, approaching from all directions and climbing, topped up at the foot as they die. Tower sites dotted roughly, varyingly, about halfway up, with stand-in towers until the models land. Build it as a playable `dev/siege.tscn` from the outdoors' scanned ground and grass, hazed lightly so the hill shows whole, with `dev/drive.tscn` events to spawn and time it.
-
-### Open questions
-
-- None.
-
-### Status
-
-Not started. `dev/crowd.tscn` places crowds: 40 units took about 5.7 ms a frame, distant grinners animating less often and casting shadows from their coarsest level. The waddle is 0.29 m/s.
-
 ## Siege test: arrow towers
 
 ### Task description
@@ -85,7 +71,7 @@ The dev: a few arrow towers "rapidly firing arrows" at the waddlers, which "shou
 
 ### Status
 
-Not started. Stands on flat ground until the siege hill's sites exist.
+In progress. `dev/siege.tscn` has seven sites, four arrow and three lobber (`Siege.sites(kind)`), each filled from the export `arrow_tower` or `lobber_tower`, else a stand-in.
 
 ## Siege test: lobber towers and green blasts
 
@@ -113,7 +99,7 @@ Measure the siege at the 60 fps cap at 1920×1080: GPU and CPU time, draw calls,
 
 ### Status
 
-Not started. Needs the hill, both towers and the blasts.
+Not started. Needs both towers and the blasts. With stand-in towers, all 60 waddlers within 12 m averaged 10.4 ms a frame but reached 19 ms at p99 and 30 ms at worst: 6.5 ms GPU, 5.9 ms scripts, animation and skeletons; the empty hill takes 5.5 ms. The hill is the outdoors' mud with sparse moss-driven grass, not yet lush.
 
 ## Styles: toon
 
