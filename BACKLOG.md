@@ -54,7 +54,7 @@ The dev wants four cel-shaded takes and one in the manner of Blue Prince's look,
 
 ### Status
 
-Under way.
+Sketched: `dev/shots/styles/cel/sheet.png` (broadcast noon, the funnies, pulp, blue hour) and `draughted/sheet.png` (folio), by `tools/styles/cel.ps1`; the sketcher picks pulp. The dev picks a couple to build; each then gets a pair of items like the six.
 
 ## Styles: Gouache dusk, hill and grinner
 
