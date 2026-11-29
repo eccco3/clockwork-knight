@@ -2,10 +2,10 @@ extends Harness
 ## Photographs one take of a style from the stage's views, into dev/shots/styles/<style>/<take>_<view>.png:
 ##
 ##   python -I dev/quiet.py --path . res://dev/styles/paper_ink_kit/sketch.tscn --resolution 1920x1080 --
-##       take=papercraft/origami [views=wide,knight]
+##       take=engraving/copperplate [views=wide,knight]
 
 func _ready() -> void:
-	var which: String = args.get("take", "papercraft/origami")
+	var which: String = args.get("take", "engraving/copperplate")
 	var script := load("res://dev/styles/%s.gd" % which) as GDScript
 	if script == null or not script.can_instantiate():
 		get_tree().quit(1)

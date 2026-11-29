@@ -1,5 +1,5 @@
 extends Node
-## Renders the hand-painted, impasto and faceted style sketches. For each take in takes.gd it builds the siege
+## Renders the hand-painted and faceted style sketches. For each take in takes.gd it builds the siege
 ## (the hill, the knight on its summit, seven towers, sixty waddlers and two blasts) as blockouts in the take's
 ## own proportions, colours, ground, sky, light and screen treatment, and photographs it from cameras every
 ## take shares. tools\styles\paint_kit.ps1 runs it hidden, with a time limit, and lays out the contact sheets.

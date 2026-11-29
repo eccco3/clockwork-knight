@@ -1,4 +1,4 @@
-# Renders the hand-painted, impasto and faceted style sketches (dev/styles/paint_kit) hidden and lays out their contact sheets:
+# Renders the hand-painted and faceted style sketches (dev/styles/paint_kit) hidden and lays out their contact sheets:
 #   tools\styles\paint_kit.ps1 [-Take <id or style>[,...]] [-Views wide,grinner,knight,blast] [-Sheets] [-Check]
 # -Check only parses the scripts. A run that outlasts -Limit seconds is killed, so a script error cannot leave
 # Godot running. Works from a worktree: the toolchain is found in a parent folder.

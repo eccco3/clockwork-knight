@@ -1,8 +1,8 @@
 extends Harness
 ## Lays a style's shots out as one contact sheet, a row to a take, into dev/shots/styles/<style>/sheet.png:
 ##
-##   python -I dev/quiet.py --path . res://dev/styles/paper_ink_kit/sheet.tscn -- style=papercraft
-##       takes=origami,shadowbox,cardboard
+##   python -I dev/quiet.py --path . res://dev/styles/paper_ink_kit/sheet.tscn -- style=engraving
+##       takes=copperplate,woodcut,chiaroscuro
 
 const VIEWS: Array[String] = ["wide", "grinner", "knight", "towers", "blast"]
 const THUMB := Vector2i(768, 432)
@@ -11,7 +11,7 @@ const LABEL := 46
 
 
 func _ready() -> void:
-	var style: String = args.get("style", "papercraft")
+	var style: String = args.get("style", "engraving")
 	var takes: PackedStringArray = args.get("takes", "").split(",")
 	var dir := ProjectSettings.globalize_path("res://dev/shots/styles/" + style)
 	var size := Vector2i(PAD + VIEWS.size() * (THUMB.x + PAD), PAD + takes.size() * (THUMB.y + LABEL + PAD))

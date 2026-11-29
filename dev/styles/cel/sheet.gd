@@ -2,7 +2,7 @@ extends Harness
 ## Lays a style's shots out as one captioned contact sheet, a row to a take under its TITLE, IDEA and BUILD,
 ## into dev/shots/styles/<style>/sheet.png:
 ##
-##   python -I dev/quiet.py --path . res://dev/styles/cel/sheet.tscn -- style=cel takes=noon,funnies
+##   python -I dev/quiet.py --path . res://dev/styles/cel/sheet.tscn -- style=cel takes=pulp
 
 const VIEWS: Array[String] = ["wide", "grinner", "knight", "towers", "blast"]
 const THUMB := Vector2i(768, 432)

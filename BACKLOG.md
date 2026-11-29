@@ -42,11 +42,11 @@ When `call:spawn` or a style switch frees the waddlers, towers log "!is_inside_t
 
 Not started. Seen by the pooling work; not yet confirmed on the code before it.
 
-## Styles: sketch four cel takes and one like Blue Prince
+## Styles: Pulp, hill and grinner
 
 ### Task description
 
-The dev wants four cel-shaded takes and one in the manner of Blue Prince's look, to pick a couple to build beside his six chosen styles. Sketch them as stills of the siege like the other eighteen (`dev/styles/paint_kit`, `paper_ink_kit`): each its own proportions, silhouettes, lighting and screen pass, towers rethought too. Evoke Blue Prince's rendering, never its content. Contact sheets in `dev/shots/styles/`.
+The dev chose this sketch to build: a comic page at sundown, three tones ending in solid spot black, a hot orange rim, depth-and-crease ink lines of varying weight, a dotted sky in red bands; brutish grinners. Sketch: `dev/shots/styles/cel/sheet.png`, `dev/styles/cel/pulp.gd`. Build it as a Style in `styles/` that T takes up in the siege: ground, grass, sky, lighting, screen passes and the grinner, with large effort, the best graphics the siege holds at the cap. Fixed: layout, gameplay sizes, counts, `BUDGET`. Proportions, rig and animation timing are its own. Deliver screenshots, turnarounds and a clip.
 
 ### Open questions
 
@@ -54,7 +54,49 @@ The dev wants four cel-shaded takes and one in the manner of Blue Prince's look,
 
 ### Status
 
-Sketched: `dev/shots/styles/cel/sheet.png` (broadcast noon, the funnies, pulp, blue hour) and `draughted/sheet.png` (folio), by `tools/styles/cel.ps1`; the sketcher picks pulp. The dev picks a couple to build; each then gets a pair of items like the six.
+Not started; queued, three agents at most at once.
+
+## Styles: Pulp, knight and towers
+
+### Task description
+
+Finish the Pulp style: the knight and both towers built anew with large effort, their proportions, silhouettes, rigs and animation timing its own, keeping only gameplay sizes and `BUDGET`. Start from the sketch's riveted iron tripods. Deliver screenshots, turnarounds and a clip.
+
+### Open questions
+
+- None.
+
+### Status
+
+Not started; follows its hill and grinner item.
+
+## Styles: Folio, hill and grinner
+
+### Task description
+
+The dev chose this sketch to build: in the manner of Blue Prince's look, never its content: muted flat colour keyed to one deep blue, one soft shadow tone, uneven ink outlines and hatching in the shade, anchored to surfaces. Sketch: `dev/shots/styles/draughted/sheet.png`, `dev/styles/draughted/`. Build it as a Style in `styles/` that T takes up in the siege: ground, grass, sky, lighting, screen passes and the grinner, with large effort, the best graphics the siege holds at the cap. Fixed: layout, gameplay sizes, counts, `BUDGET`. Proportions, rig and animation timing are its own. Deliver screenshots, turnarounds and a clip.
+
+### Open questions
+
+- None.
+
+### Status
+
+Not started; queued, three agents at most at once.
+
+## Styles: Folio, knight and towers
+
+### Task description
+
+Finish the Folio style: the knight and both towers built anew with large effort, their proportions, silhouettes, rigs and animation timing its own, keeping only gameplay sizes and `BUDGET`. Start from the sketch's half-timbered follies. Deliver screenshots, turnarounds and a clip.
+
+### Open questions
+
+- None.
+
+### Status
+
+Not started; follows its hill and grinner item.
 
 ## Styles: Gouache dusk, hill and grinner
 
