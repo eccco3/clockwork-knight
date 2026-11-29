@@ -28,6 +28,11 @@ func _init() -> void:
 	_figures += 1
 
 
+## Forgets the time owed, for a figure taken up again after lying still; it keeps its phase.
+func rest() -> void:
+	_owed = 0.0
+
+
 ## The time `figure` should advance this frame: all the frames' time owed since it last did, or 0 between.
 func step(figure: Node3D, dt: float) -> float:
 	_owed += dt

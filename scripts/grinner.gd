@@ -112,6 +112,7 @@ var _shove_t := 0.0
 var _fall_yaw := NAN
 var _jolt := Vector2.ZERO
 var _jolt_rate := Vector2.ZERO
+var _box: Hurtbox
 var _clear := PhysicsShapeQueryParameters3D.new()
 var _ground := PhysicsRayQueryParameters3D.new()
 var _edges_of := {}
@@ -143,9 +144,9 @@ func _ready() -> void:
 	add_child(health)
 	health.hurt.connect(_on_hurt)
 	health.died.connect(_on_died)
-	var box := Hurtbox.new(health, GIRTH + 0.05, HEIGHT)
-	box.flesh(_skel, figure.get_meta(&"flesh", FLESH))
-	add_child(box)
+	_box = Hurtbox.new(health, GIRTH + 0.05, HEIGHT)
+	_box.flesh(_skel, figure.get_meta(&"flesh", FLESH))
+	add_child(_box)
 	_body.name = "Body"
 	_body.sync_to_physics = false
 	_body.collision_layer = Layers.CHARACTERS
@@ -190,6 +191,50 @@ func _process(dt: float) -> void:
 	_land_blows()
 	if _lies_still():
 		set_process(false)
+
+
+## Puts it away for a crowd that reuses its figures, fallen or not yet fought: hidden and still, counted as dead
+## and out of the fighters, with no body or hurtbox to meet and no arrows lodged in it, until revive().
+func lay_by() -> void:
+	visible = false
+	set_process(false)
+	health.left = 0.0
+	health.remove_from_group(Health.FIGHTERS)
+	_body.collision_layer = 0
+	_box.collision_layer = 0
+	var arrows := get_tree().get_first_node_in_group(Arrows.GROUP) as Arrows
+	if arrows:
+		arrows.let_go(health)
+
+
+## Stands it up again where it is put, as a new one would stand there: whole, idle at the start of its gait with
+## every attack ready, choosing its target afresh, with nothing owed of a pause, shove, jolt, fall or Cadence step.
+func revive() -> void:
+	health.left = health.most
+	health.dodging = false
+	health.add_to_group(Health.FIGHTERS)
+	target = null
+	_cadence.rest()
+	_rng.seed = hash(global_position)
+	_clock = 0.0
+	_look = _rng.randf() * LOOK_EVERY
+	_ready_at.clear()
+	_next_attack = 0.0
+	_warp = 1.0
+	_striking_was = false
+	_stop = 0.0
+	_shove = Vector3.ZERO
+	_shove_t = 0.0
+	_fall_yaw = NAN
+	_jolt = Vector2.ZERO
+	_jolt_rate = Vector2.ZERO
+	_body.collision_layer = Layers.CHARACTERS
+	_box.collision_layer = Layers.HURTBOXES
+	gait = 0.0
+	_playback.start(&"Gait")
+	_tree.advance(0.0)
+	visible = true
+	set_process(true)
 
 
 func pounce() -> void:

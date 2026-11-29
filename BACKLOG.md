@@ -73,11 +73,11 @@ Halve the main thread's 0.07 ms per animated grinner step, 0.04 ms of it the Ani
 
 Not started.
 
-## Siege: pool grinners
+## Siege: towers lose their target when the pack is thrown away
 
 ### Task description
 
-Let `dev/siege.gd` reuse fallen grinners for newcomers instead of building each anew, about 0.7 ms each; it now lets in one a frame. Find whether a newcomer's first draw causes the 1–3 ms drawing spikes left in the worst frames, and remove them if so.
+When `call:spawn` or a style switch frees the waddlers, towers log "!is_inside_tree" errors that frame, likely from aiming at or shooting a freed grinner. Find which tower call does it and have towers drop a target that leaves the tree. Check the log stays clean through `call:spawn` and T.
 
 ### Open questions
 
@@ -85,7 +85,7 @@ Let `dev/siege.gd` reuse fallen grinners for newcomers instead of building each 
 
 ### Status
 
-Not started.
+Not started. Seen by the pooling work; not yet confirmed on the code before it.
 
 ## Styles: painterly, hand-painted, hill and grinner
 

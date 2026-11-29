@@ -5,8 +5,8 @@ extends Outdoors
 ## anywhere on it. Unless `mortal`, she heals after every blow, which still staggers her.
 ##
 ## `waddlers` grinners waddle up at her from all sides, scattered at first from below the towers to past the foot.
-## Each that falls lies a while, sinks away, and one more comes in at the foot, no more than one a frame. R starts
-## the siege over.
+## Each that falls lies a while, sinks away and is laid by, and one more comes in at the foot, no more than one a
+## frame: one laid by stands up again there as new, or while none is, a new one is built. R starts the siege over.
 ##
 ## Frame time shows at the top right (dev/meter.gd). T takes up the next Style and rebuilds the hill in it under
 ## the fight as it stands: she, her view and every living waddler keep their places and their health, while
@@ -18,7 +18,8 @@ extends Outdoors
 ##
 ## dev/drive.tscn: call:spawn:<count>[,<from>,<to>] clears the waddlers and scatters <count> afresh from <from> to
 ## <to> metres round her (by default SCATTER), keeping that many from then on; call:census prints how many
-## stand, how many near her and how many lie dead, and how many figures have animated a frame since the last; call:blast:<count>[,<metres>] bursts that many harmless blasts
+## stand, how many near her, how many lie dead, how many are laid by and how many were ever built, and how many
+## figures have animated a frame since the last; call:blast:<count>[,<metres>] bursts that many harmless blasts
 ## at once, evenly round her and <metres> from her (by default BLAST), the first straight along +Z;
 ## call:cadence:<near>,<far> sets the distances of Cadence's rates for comparing them, and call:rings marks them;
 ## call:style[:<title>] does as T, or takes up the style of that title; call:tally prints what the view holds of
@@ -66,6 +67,9 @@ const ENTER := Vector2(1.0, 4.0)
 const LIES := 5.0
 const SINKS := 3.0
 const SINK := 1.4
+## The share of waddlers built with the siege and laid by, for newcomers to take up until the first of the fallen
+## have sunk: in the worst of it about this many fall within the time one lies and sinks.
+const RESERVE := 0.6
 const NEAR := 12.0  ## metres from her that census() counts as near
 const BLAST := 6.0  ## metres from her that blast() bursts its blasts, each as wide as a lobber's
 ## The budget of each kind of figure in any Style, whatever its skeleton or shapes: for `each` figure at its
@@ -99,6 +103,9 @@ var _pack: Node3D
 var _meter := Meter.new()
 var _up := 0
 var _down := 0
+## The waddlers laid by in the pack for newcomers to take up, and how many waddlers were ever built.
+var _spares: Array[Grinner] = []
+var _built := 0
 var _counted := Vector2i.ZERO  ## the frame of the last census, and Cadence's steps by then
 var _rng := RandomNumberGenerator.new()
 
@@ -155,6 +162,7 @@ func spawn(spec: String) -> void:
 	for n in _pack.get_children():
 		_pack.remove_child(n)
 		n.queue_free()
+	_spares.clear()
 	_up = 0
 	_down = 0
 	var centre := _knight().position
@@ -163,6 +171,7 @@ func spawn(spec: String) -> void:
 		var r := sqrt(lerpf(from * from, to * to, (k + 0.5) / waddlers))
 		var a := k * GOLDEN + _rng.randf_range(-0.3, 0.3)
 		_add_waddler(centre + Vector3(sin(a), 0.0, cos(a)) * r)
+	_reserve()
 	print("siege: %d waddlers from %.1f to %.1f m" % [waddlers, from, to])
 
 
@@ -173,8 +182,8 @@ func census() -> void:
 		if g is Grinner and g.health.alive() and g.position.distance_to(at) < NEAR:
 			near += 1
 	var now := Vector2i(Engine.get_process_frames(), Cadence.steps)
-	print("siege: %d standing, %d within %.0f m of her, %d fallen; %.1f figures animated a frame" % [_up, near, NEAR, _down,
-			float(now.y - _counted.y) / maxi(now.x - _counted.x, 1)])
+	print("siege: %d standing, %d within %.0f m of her, %d fallen, %d laid by, %d ever built; %.1f figures animated a frame"
+			% [_up, near, NEAR, _down, _spares.size(), _built, float(now.y - _counted.y) / maxi(now.x - _counted.x, 1)])
 	_counted = now
 
 
@@ -251,6 +260,7 @@ func style(title := "") -> void:
 		_add_waddler(g.position, g.rotation.y).health.left = g.health.left
 	while _up < waddlers:
 		_enter()
+	_reserve()
 	print("siege: style %s" % Style.now().title)
 
 
@@ -270,7 +280,9 @@ func tally() -> void:
 		var unseen := 0
 		var all := [0, 0, 0, 0]
 		var most := [0, 0, 0, 0]
-		for figure: Node in figures[kind]:
+		for figure: Node3D in figures[kind]:
+			if not figure.visible:
+				continue
 			var one := [0, 0, 0, 0]
 			var level := -1
 			for mesh: MeshInstance3D in figure.find_children("*", "MeshInstance3D", true, false):
@@ -338,6 +350,7 @@ func _raise() -> void:
 	(get_node("WorldEnvironment") as WorldEnvironment).environment.fog_density = HAZE
 	add_child(sites)
 	_raise_towers()
+	_spares.clear()
 	_pack = Node3D.new()
 	_pack.name = "Waddlers"
 	add_child(_pack)
@@ -438,14 +451,23 @@ func _stand_in(kind: StringName) -> Node3D:
 
 ## Stands a waddler at `at`, turned to `facing` or, without one, to face her.
 func _add_waddler(at: Vector3, facing := NAN) -> Grinner:
-	var g := Grinner.new()
+	var g: Grinner = _spares.pop_back() if not _spares.is_empty() else _build()
 	g.position = Vector3(at.x, height(at.x, at.z), at.z)
 	var to := _knight().position - g.position
 	g.rotation.y = atan2(to.x, to.z) if is_nan(facing) else facing
+	g.revive()
+	_up += 1
+	return g
+
+
+## A new waddler in the pack, laid by.
+func _build() -> Grinner:
+	var g := Grinner.new()
 	g.sight = SIGHT
 	g.health.died.connect(_on_waddler_died.bind(g).unbind(1))
-	_up += 1
 	_pack.add_child(g)
+	g.lay_by()
+	_built += 1
 	return g
 
 
@@ -458,7 +480,13 @@ func _on_waddler_died(g: Grinner) -> void:
 	rest.tween_property(g, "position:y", -SINK, SINKS).as_relative()
 	rest.tween_callback(func() -> void:
 		_down -= 1
-		g.queue_free())
+		g.lay_by()
+		_spares.append(g))
+
+
+func _reserve() -> void:
+	for k in roundi(waddlers * RESERVE):
+		_spares.append(_build())
 
 
 func _enter() -> void:

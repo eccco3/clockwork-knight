@@ -116,6 +116,20 @@ func bound_for(foe: Health) -> int:
 	return count
 
 
+## Lets go of `foe` as if it had been freed: the arrows lodged in it go, and those flying are meant for nobody.
+## For a crowd that puts its fallen away to reuse them.
+func let_go(foe: Health) -> void:
+	for i in range(_lodged.size() - 1, -1, -1):
+		var l := _lodged[i]
+		if l.health == foe:
+			if l.slot >= 0:
+				_drop(l.slot)
+			_lodged.remove_at(i)
+	for f in _flights:
+		if f.meant == foe:
+			f.meant = null
+
+
 ## Prints how many arrows are flying and how many ride on figures, and of all loosed how many struck a figure and
 ## how many came to the ground.
 func census() -> void:
