@@ -42,11 +42,11 @@ When `call:spawn` or a style switch frees the waddlers, towers log "!is_inside_t
 
 Not started. Seen by the pooling work; not yet confirmed on the code before it.
 
-## Styles: painterly, hand-painted, hill and grinner
+## Styles: sketch four cel takes and one like Blue Prince
 
 ### Task description
 
-The dev wants stylized grinners, towers and knights "that utilize the same total budget, or perhaps can even reduce it" in "the same scene", with large effort and the best graphics the siege holds at the cap. This version: hand-painted textures with the light painted in, chunky forms, brushwork grass and a painted sky. Fixed: layout, gameplay sizes, counts, budget. Proportions, silhouette, rig, animation timing, lighting and post-processing are its own. Sketch three distinct takes as stills, not from realistic meshes or shaders; build the strongest: ground, sky, grinner. Add it to T; deliver sketches, screenshots, turnarounds and a clip.
+The dev wants four cel-shaded takes and one in the manner of Blue Prince's look, to pick a couple to build beside his six chosen styles. Sketch them as stills of the siege like the other eighteen (`dev/styles/paint_kit`, `paper_ink_kit`): each its own proportions, silhouettes, lighting and screen pass, towers rethought too. Evoke Blue Prince's rendering, never its content. Contact sheets in `dev/shots/styles/`.
 
 ### Open questions
 
@@ -54,13 +54,13 @@ The dev wants stylized grinners, towers and knights "that utilize the same total
 
 ### Status
 
-Sketched: `dev/shots/styles/painterly_hand/sheet.png`, three takes by `tools/styles/paint_kit.ps1 -Sheets`; the sketcher picks Lantern night; Storybook noon is cheapest. The dev chooses the take. Every take kept the realistic oak trestle towers: the build should rethink them. `scripts/style.gd`'s header says what a style may replace; `BUDGET` and `call:tally` in `dev/siege.gd` check it. Realistic leaves about 1.5 ms of GPU under the 8 ms line.
+Under way.
 
-## Styles: painterly, hand-painted, knight and towers
+## Styles: Gouache dusk, hill and grinner
 
 ### Task description
 
-Finish the painterly, hand-painted style in the take its hill and grinner item chose: the knight and both towers built anew with large development effort, their proportions, silhouettes, rigs and animation timing the style's own, keeping only gameplay sizes and the siege budget. Reuse realistic meshes, rigs or clips only where the style truly wants them. The best graphics the siege holds at the cap; distant detail may drop. Deliver screenshots, turnarounds and a clip.
+The dev chose this sketch to build: lank, stooping grinners with dragging claws, a slender knight, spindly towers, backlit by a low sun; flat gouache tones, orange rims, teal ground in contour bands. Sketch: `dev/shots/styles/painterly_hand/sheet.png`, `gouache` in `dev/styles/paint_kit/takes.gd`. Build it as a Style in `styles/` that T takes up in the siege: ground, grass, sky, lighting, screen passes and the grinner, with large effort, the best graphics the siege holds at the cap. Fixed: layout, gameplay sizes, counts, `BUDGET`. Proportions, rig and animation timing are its own. Deliver screenshots, turnarounds and a clip.
 
 ### Open questions
 
@@ -68,13 +68,13 @@ Finish the painterly, hand-painted style in the take its hill and grinner item c
 
 ### Status
 
-Not started. Needs its hill and grinner.
+Not started; queued, three agents at most at once. The engraving takes share shaders: build them one at a time.
 
-## Styles: painterly, impasto, hill and grinner
+## Styles: Gouache dusk, knight and towers
 
 ### Task description
 
-The dev wants stylized grinners, towers and knights "that utilize the same total budget, or perhaps can even reduce it" in "the same scene", with large effort and the best graphics the siege holds at the cap. This version: thick oil paint in strokes following the forms, bold colour, grass and sky alike. Fixed: layout, gameplay sizes, counts, budget. Proportions, silhouette, rig, animation timing, lighting and post-processing are its own. Sketch three distinct takes as stills, not from realistic meshes or shaders; build the strongest: ground, sky, grinner. Add it to T; deliver sketches, screenshots, turnarounds and a clip.
+Finish the Gouache dusk style: the knight and both towers built anew with large effort, their proportions, silhouettes, rigs and animation timing its own, keeping only gameplay sizes and `BUDGET`. Every sketch kept the realistic oak trestle towers: rethink them. Deliver screenshots, turnarounds and a clip.
 
 ### Open questions
 
@@ -82,13 +82,13 @@ The dev wants stylized grinners, towers and knights "that utilize the same total
 
 ### Status
 
-Sketched: `dev/shots/styles/painterly_impasto/sheet.png`, three takes by `tools/styles/paint_kit.ps1 -Sheets`; the sketcher picks Wheatfield. The dev chooses the take. Every take kept the realistic oak trestle towers: the build should rethink them. `scripts/style.gd`'s header says what a style may replace; `BUDGET` and `call:tally` in `dev/siege.gd` check it. Realistic leaves about 1.5 ms of GPU under the 8 ms line.
+Not started; follows its hill and grinner item.
 
-## Styles: painterly, impasto, knight and towers
+## Styles: Crystal dawn, hill and grinner
 
 ### Task description
 
-Finish the painterly, impasto style in the take its hill and grinner item chose: the knight and both towers built anew with large development effort, their proportions, silhouettes, rigs and animation timing the style's own, keeping only gameplay sizes and the siege budget. Reuse realistic meshes, rigs or clips only where the style truly wants them. The best graphics the siege holds at the cap; distant detail may drop. Deliver screenshots, turnarounds and a clip.
+The dev chose this sketch to build: few large facets in vertex colour under pastel dawn light, wedge-bodied grinners with shard claws, a knight of clean planes, a hill of big mint triangles, long cool shadows. Sketch: `dev/shots/styles/faceted_flat/sheet.png`, `dawn` in `dev/styles/paint_kit/takes.gd`. Build it as a Style in `styles/` that T takes up in the siege: ground, grass, sky, lighting, screen passes and the grinner, with large effort, the best graphics the siege holds at the cap. Fixed: layout, gameplay sizes, counts, `BUDGET`. Proportions, rig and animation timing are its own. Deliver screenshots, turnarounds and a clip.
 
 ### Open questions
 
@@ -96,13 +96,13 @@ Finish the painterly, impasto style in the take its hill and grinner item chose:
 
 ### Status
 
-Not started. Needs its hill and grinner.
+Under way.
 
-## Styles: faceted low-poly, flat colour, hill and grinner
+## Styles: Crystal dawn, knight and towers
 
 ### Task description
 
-The dev wants stylized grinners, towers and knights "that utilize the same total budget, or perhaps can even reduce it" in "the same scene", with large effort and the best graphics the siege holds at the cap. This version: flat-shaded facets in vertex colour, no textures, a faceted hill and a gradient sky. Fixed: layout, gameplay sizes, counts, budget. Proportions, silhouette, rig, animation timing, lighting and post-processing are its own. Sketch three distinct takes as stills, not from realistic meshes or shaders; build the strongest: ground, sky, grinner. Add it to T; deliver sketches, screenshots, turnarounds and a clip.
+Finish the Crystal dawn style: the knight and both towers built anew with large effort, their proportions, silhouettes, rigs and animation timing its own, keeping only gameplay sizes and `BUDGET`. Every sketch kept the realistic oak trestle towers: rethink them. Deliver screenshots, turnarounds and a clip.
 
 ### Open questions
 
@@ -110,13 +110,13 @@ The dev wants stylized grinners, towers and knights "that utilize the same total
 
 ### Status
 
-Sketched: `dev/shots/styles/faceted_flat/sheet.png`, three takes by `tools/styles/paint_kit.ps1 -Sheets`; the sketcher picks Crystal dawn. The dev chooses the take. Every take kept the realistic oak trestle towers: the build should rethink them. `scripts/style.gd`'s header says what a style may replace; `BUDGET` and `call:tally` in `dev/siege.gd` check it. Realistic leaves about 1.5 ms of GPU under the 8 ms line.
+Not started; follows its hill and grinner item.
 
-## Styles: faceted low-poly, flat colour, knight and towers
+## Styles: Copperplate, hill and grinner
 
 ### Task description
 
-Finish the faceted low-poly, flat colour style in the take its hill and grinner item chose: the knight and both towers built anew with large development effort, their proportions, silhouettes, rigs and animation timing the style's own, keeping only gameplay sizes and the siege budget. Reuse realistic meshes, rigs or clips only where the style truly wants them. The best graphics the siege holds at the cap; distant detail may drop. Deliver screenshots, turnarounds and a clip.
+The dev chose this sketch to build: black line on cream, the elixir's green the only colour; lines ring every form, swell in shade and cross in the dark, anchored to the meshes. Sketch: `dev/shots/styles/engraving/sheet.png`, `dev/styles/engraving/copperplate.gd`. Build it as a Style in `styles/` that T takes up in the siege: ground, grass, sky, lighting, screen passes and the grinner, with large effort, the best graphics the siege holds at the cap. Fixed: layout, gameplay sizes, counts, `BUDGET`. Proportions, rig and animation timing are its own. Deliver screenshots, turnarounds and a clip.
 
 ### Open questions
 
@@ -124,13 +124,13 @@ Finish the faceted low-poly, flat colour style in the take its hill and grinner 
 
 ### Status
 
-Not started. Needs its hill and grinner.
+Under way.
 
-## Styles: faceted low-poly, papercraft, hill and grinner
+## Styles: Copperplate, knight and towers
 
 ### Task description
 
-The dev wants stylized grinners, towers and knights "that utilize the same total budget, or perhaps can even reduce it" in "the same scene", with large effort and the best graphics the siege holds at the cap. This version: folded paper and card with creases and grain, crisp shadows, a paper hill and sky. Fixed: layout, gameplay sizes, counts, budget. Proportions, silhouette, rig, animation timing, lighting and post-processing are its own. Sketch three distinct takes as stills, not from realistic meshes or shaders; build the strongest: ground, sky, grinner. Add it to T; deliver sketches, screenshots, turnarounds and a clip.
+Finish the Copperplate style: the knight and both towers built anew with large effort, their proportions, silhouettes, rigs and animation timing its own, keeping only gameplay sizes and `BUDGET`. Every sketch kept the realistic oak trestle towers: rethink them. Deliver screenshots, turnarounds and a clip.
 
 ### Open questions
 
@@ -138,13 +138,13 @@ The dev wants stylized grinners, towers and knights "that utilize the same total
 
 ### Status
 
-Sketched: `dev/shots/styles/papercraft/sheet.png`, takes in `dev/styles/papercraft/`; the sketcher picks shadowbox. The dev chooses the take. Every take kept the realistic oak trestle towers: the build should rethink them. `scripts/style.gd`'s header says what a style may replace; `BUDGET` and `call:tally` in `dev/siege.gd` check it. Realistic leaves about 1.5 ms of GPU under the 8 ms line.
+Not started; follows its hill and grinner item.
 
-## Styles: faceted low-poly, papercraft, knight and towers
+## Styles: Woodcut, hill and grinner
 
 ### Task description
 
-Finish the faceted low-poly, papercraft style in the take its hill and grinner item chose: the knight and both towers built anew with large development effort, their proportions, silhouettes, rigs and animation timing the style's own, keeping only gameplay sizes and the siege budget. Reuse realistic meshes, rigs or clips only where the style truly wants them. The best graphics the siege holds at the cap; distant detail may drop. Deliver screenshots, turnarounds and a clip.
+The dev chose this sketch to build: thick key lines, colour washes printed out of register, a ruled border. Sketch: `dev/shots/styles/engraving/sheet.png`, `dev/styles/engraving/woodcut.gd`. Build it as a Style in `styles/` that T takes up in the siege: ground, grass, sky, lighting, screen passes and the grinner, with large effort, the best graphics the siege holds at the cap. Fixed: layout, gameplay sizes, counts, `BUDGET`. Proportions, rig and animation timing are its own. Deliver screenshots, turnarounds and a clip.
 
 ### Open questions
 
@@ -152,13 +152,13 @@ Finish the faceted low-poly, papercraft style in the take its hill and grinner i
 
 ### Status
 
-Not started. Needs its hill and grinner.
+Not started; queued, three agents at most at once. The engraving takes share shaders: build them one at a time.
 
-## Styles: ink and wash, engraving, hill and grinner
+## Styles: Woodcut, knight and towers
 
 ### Task description
 
-The dev wants stylized grinners, towers and knights "that utilize the same total budget, or perhaps can even reduce it" in "the same scene", with large effort and the best graphics the siege holds at the cap. This version: cross-hatched ink shading on toned paper, muted washes, the hill and sky hatched alike. Fixed: layout, gameplay sizes, counts, budget. Proportions, silhouette, rig, animation timing, lighting and post-processing are its own. Sketch three distinct takes as stills, not from realistic meshes or shaders; build the strongest: ground, sky, grinner. Add it to T; deliver sketches, screenshots, turnarounds and a clip.
+Finish the Woodcut style: the knight and both towers built anew with large effort, their proportions, silhouettes, rigs and animation timing its own, keeping only gameplay sizes and `BUDGET`. Every sketch kept the realistic oak trestle towers: rethink them. Deliver screenshots, turnarounds and a clip.
 
 ### Open questions
 
@@ -166,13 +166,13 @@ The dev wants stylized grinners, towers and knights "that utilize the same total
 
 ### Status
 
-Sketched: `dev/shots/styles/engraving/sheet.png`, takes in `dev/styles/engraving/`; the sketcher picks copperplate. The dev chooses the take. Every take kept the realistic oak trestle towers: the build should rethink them. `scripts/style.gd`'s header says what a style may replace; `BUDGET` and `call:tally` in `dev/siege.gd` check it. Realistic leaves about 1.5 ms of GPU under the 8 ms line.
+Not started; follows its hill and grinner item.
 
-## Styles: ink and wash, engraving, knight and towers
+## Styles: Chiaroscuro, hill and grinner
 
 ### Task description
 
-Finish the ink and wash, engraving style in the take its hill and grinner item chose: the knight and both towers built anew with large development effort, their proportions, silhouettes, rigs and animation timing the style's own, keeping only gameplay sizes and the siege budget. Reuse realistic meshes, rigs or clips only where the style truly wants them. The best graphics the siege holds at the cap; distant detail may drop. Deliver screenshots, turnarounds and a clip.
+The dev chose this sketch to build: a night drawing on blue-grey paper, hatched, heightened in white; its hatching must stop swimming in motion. Sketch: `dev/shots/styles/engraving/sheet.png`, `dev/styles/engraving/chiaroscuro.gd`. Build it as a Style in `styles/` that T takes up in the siege: ground, grass, sky, lighting, screen passes and the grinner, with large effort, the best graphics the siege holds at the cap. Fixed: layout, gameplay sizes, counts, `BUDGET`. Proportions, rig and animation timing are its own. Deliver screenshots, turnarounds and a clip.
 
 ### Open questions
 
@@ -180,13 +180,13 @@ Finish the ink and wash, engraving style in the take its hill and grinner item c
 
 ### Status
 
-Not started. Needs its hill and grinner.
+Not started; queued, three agents at most at once. The engraving takes share shaders: build them one at a time.
 
-## Styles: ink and wash, brush, hill and grinner
+## Styles: Chiaroscuro, knight and towers
 
 ### Task description
 
-The dev wants stylized grinners, towers and knights "that utilize the same total budget, or perhaps can even reduce it" in "the same scene", with large effort and the best graphics the siege holds at the cap. This version: loose brush ink: tapering outlines, bleeding washes, hill and sky in few strokes. Fixed: layout, gameplay sizes, counts, budget. Proportions, silhouette, rig, animation timing, lighting and post-processing are its own. Sketch three distinct takes as stills, not from realistic meshes or shaders; build the strongest: ground, sky, grinner. Add it to T; deliver sketches, screenshots, turnarounds and a clip.
+Finish the Chiaroscuro style: the knight and both towers built anew with large effort, their proportions, silhouettes, rigs and animation timing its own, keeping only gameplay sizes and `BUDGET`. Every sketch kept the realistic oak trestle towers: rethink them. Deliver screenshots, turnarounds and a clip.
 
 ### Open questions
 
@@ -194,13 +194,13 @@ The dev wants stylized grinners, towers and knights "that utilize the same total
 
 ### Status
 
-Sketched: `dev/shots/styles/brush/sheet.png`, takes in `dev/styles/brush/`; the sketcher picks sumi. The dev chooses the take. Every take kept the realistic oak trestle towers: the build should rethink them. `scripts/style.gd`'s header says what a style may replace; `BUDGET` and `call:tally` in `dev/siege.gd` check it. Realistic leaves about 1.5 ms of GPU under the 8 ms line.
+Not started; follows its hill and grinner item.
 
-## Styles: ink and wash, brush, knight and towers
+## Styles: Watercolour, hill and grinner
 
 ### Task description
 
-Finish the ink and wash, brush style in the take its hill and grinner item chose: the knight and both towers built anew with large development effort, their proportions, silhouettes, rigs and animation timing the style's own, keeping only gameplay sizes and the siege budget. Reuse realistic meshes, rigs or clips only where the style truly wants them. The best graphics the siege holds at the cap; distant detail may drop. Deliver screenshots, turnarounds and a clip.
+The dev chose this sketch to build: sunny; scratchy sepia line, bleeding washes, violet shadow glazes, pear-shaped big-eared grinners; washes must stay put on moving figures. Sketch: `dev/shots/styles/brush/sheet.png`, `dev/styles/brush/watercolour.gd`. Build it as a Style in `styles/` that T takes up in the siege: ground, grass, sky, lighting, screen passes and the grinner, with large effort, the best graphics the siege holds at the cap. Fixed: layout, gameplay sizes, counts, `BUDGET`. Proportions, rig and animation timing are its own. Deliver screenshots, turnarounds and a clip.
 
 ### Open questions
 
@@ -208,7 +208,21 @@ Finish the ink and wash, brush style in the take its hill and grinner item chose
 
 ### Status
 
-Not started. Needs its hill and grinner.
+Not started; queued, three agents at most at once. The engraving takes share shaders: build them one at a time.
+
+## Styles: Watercolour, knight and towers
+
+### Task description
+
+Finish the Watercolour style: the knight and both towers built anew with large effort, their proportions, silhouettes, rigs and animation timing its own, keeping only gameplay sizes and `BUDGET`. Every sketch kept the realistic oak trestle towers: rethink them. Deliver screenshots, turnarounds and a clip.
+
+### Open questions
+
+- None.
+
+### Status
+
+Not started; follows its hill and grinner item.
 
 ## Plan the run with the dev
 
