@@ -56,6 +56,20 @@ A style cannot yet change three things: `Burst`'s ichor drops and splinters keep
 
 Not started. Found by the Crystal dawn build.
 
+## Styles: sketch two anime takes, like Chainsaw Man and like Jujutsu Kaisen
+
+### Task description
+
+The dev wants an anime style in the manner of Chainsaw Man or Jujutsu Kaisen. Sketch one take after each show's look, never their content, as stills of the siege in the cel kit (`dev/styles/cel/`, `tools/styles/cel.ps1`): proportions, line, shadow, palette, sky, blasts and screen pass their own, towers rethought. Research each look first and write down what defines it. Contact sheet in `dev/shots/styles/anime/`. The dev picks one; it then gets a hill-and-grinner and a knight-and-towers item like the others.
+
+### Open questions
+
+- None.
+
+### Status
+
+Not started; first in the queue when an agent slot frees.
+
 ## Styles: Pulp, hill and grinner
 
 ### Task description
