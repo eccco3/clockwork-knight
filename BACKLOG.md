@@ -82,7 +82,7 @@ The dev chose this sketch to build: a comic page at sundown, three tones ending 
 
 ### Status
 
-Paused by the dev, barely begun; queued.
+Under way afresh from main on Opus max, beside the two anime takes.
 
 ## Styles: Pulp, knight and towers
 
