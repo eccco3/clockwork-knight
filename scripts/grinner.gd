@@ -80,9 +80,9 @@ const FALL_TURN := 12.0
 ## 0 stands idle, 1 waddles or runs at full pace.
 @export_range(0.0, 1.0) var gait := 0.0:
 	set(value):
+		if _tree and value != gait:
+			_tree[GAIT] = value
 		gait = value
-		if _tree:
-			_tree[GAIT] = gait
 ## Whether it seeks out foes and fights them. dev/crowd.gd turns it off to steer its crowd itself.
 @export var fights := true
 ## How far off it sees foes. dev/siege.gd's waddlers see the knight from anywhere on the hill.
@@ -131,6 +131,7 @@ func _ready() -> void:
 		v.layers = Layers.CHARACTERS
 	_tree = figure.get_node("AnimationTree")
 	_tree.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
+	_cadence.coarsen(_tree)
 	_clips = _tree.get_node(_tree.anim_player)
 	_playback = _tree[PLAYBACK]
 	_tree[GAIT] = gait
@@ -348,8 +349,8 @@ func _close_on(to: Vector3, step: float) -> void:
 	var off := absf(angle_difference(rotation.y, atan2(to.x, to.z)))
 	for attack: StringName in ATTACKS:
 		var reach: Vector2 = ATTACKS[attack].reach
-		if _clips.has_animation(attack) and far >= reach.x and far <= reach.y and off < FACING \
-				and _clock >= _ready_at.get(attack, 0.0) and _clock >= _next_attack:
+		if far >= reach.x and far <= reach.y and off < FACING and _clock >= _next_attack \
+				and _clock >= _ready_at.get(attack, 0.0) and _clips.has_animation(attack):
 			_begin(attack)
 			return
 	var walking := far > _near - (STAND_IN if gait >= 0.5 else 0.0)
@@ -383,31 +384,33 @@ func _travelled(clip_name: StringName) -> float:
 ## steps out of other figures' bodies and stands on the ground.
 func _travel(step: float) -> void:
 	var travel := global_basis * _tree.get_root_motion_position()
-	if ATTACKS.get(move(), {}).get("lands", 0.0) > 0.0:
+	if _warp != 1.0 and ATTACKS.has(move()) and ATTACKS[move()].lands > 0.0:
 		travel *= _warp
 	_shove_t = maxf(_shove_t - step, 0.0)
-	global_position += travel + _shove * (_shove_t / SHOVE_TIME) * step
+	var at := global_position + travel + _shove * (_shove_t / SHOVE_TIME) * step
 	if health.alive():
-		_keep_clear()
-	_stand()
+		at += _clearance(at)
+	global_position = _stand(at)
 
 
-## Steps half way out of any other figure's body it has come into, so that crowds ease apart.
-func _keep_clear() -> void:
-	_clear.transform = Transform3D(Basis.IDENTITY, global_position + Vector3.UP * HEIGHT * 0.5)
+## How far to step from `at` to be half way out of any other figure's body it has come into, so that crowds ease
+## apart.
+func _clearance(at: Vector3) -> Vector3:
+	_clear.transform = Transform3D(Basis.IDENTITY, at + Vector3.UP * HEIGHT * 0.5)
 	var pairs := get_world_3d().direct_space_state.collide_shape(_clear, 8)
 	var out := Vector3.ZERO
 	for i in range(0, pairs.size(), 2):
 		out += (pairs[i + 1] - pairs[i]) * Vector3(1, 0, 1)
-	global_position += out * 0.5
+	return out * 0.5
 
 
-func _stand() -> void:
-	_ground.from = global_position + Vector3.UP
-	_ground.to = global_position + Vector3.DOWN * 2.0
+func _stand(at: Vector3) -> Vector3:
+	_ground.from = at + Vector3.UP
+	_ground.to = at + Vector3.DOWN * 2.0
 	var found := get_world_3d().direct_space_state.intersect_ray(_ground)
 	if found:
-		global_position.y = found.position.y
+		at.y = found.position.y
+	return at
 
 
 ## Lands the current attack's blow on each foe its edges cross while its hit window is open.
