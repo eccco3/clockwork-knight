@@ -26,7 +26,7 @@ Halve the main thread's 0.07 ms per animated grinner step, 0.04 ms of it the Ani
 
 ### Status
 
-Not started.
+Started, then paused; its worktree `agent-af263562bde7411f1` resumes when an agent slot frees.
 
 ## Siege: towers lose their target when the pack is thrown away
 
