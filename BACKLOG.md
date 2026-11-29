@@ -1,50 +1,5 @@
 # Backlog
 
-## Faces: a face maker for the women, with dials
-
-### Task description
-
-The dev: "a face maker which has dials for the features", for the women; the men finish their track first. A launcher tool, live in Godot: the face model's head as a mesh whose blend shapes are its numbers, painted and lit as the sheets, long hair. A dial per named feature (the 22, brows, kept candidates within his ranges), a few for the scan numbers, Randomize drawing as Face picks does at full spread, a profile turn, and saving faces for characters; sex a parameter. Every sheet face looked fine to him: he wants variety, not narrowing.
-
-### Open questions
-
-- None.
-
-### Status
-
-Paused by the dev, unmerged on branch `worktree-agent-a1328d10d040914ae` (5b634c5): a live head with blend shapes (`build_head.py`, `glb.py`, `face_head.gd`), face, hair and filmic shaders, and the tool's dials and buttons work. Left: undo the shaders' temporary matte calibration edits, then match the Blender sheets: a seam down the face, blocky eyes, striped hair, broken ear edges.
-
-## Faces: the men's track, from the launcher
-
-### Task description
-
-Repeat the women's track for the men with the dev's wife's taste, every step a launcher tool in order: pick favourites from men's pool sheets; base face = their average pushed 2× (preview 1×, 1.5×, 2× and paints); candidate features on it, front and profile, men's own included; picking rounds. Generalise `candidates.py`, the features and picks tools by sex and rater; keep her answers apart. Carry the lessons: scans at 1×, the 22 at 0.5×, procedural eyes, ≥75% scan-covered features dropped unless her favourite is far out, shrinkage spreads, the taste model only once it predicts her picks.
-
-### Open questions
-
-- Skip pairwise rating and start from picks? Recommended: yes. The women's base came from picks, and the taste model is unproven; keep Face rating: men for later, to train a filter.
-- Let the men's draws reach toward androgynous? Recommended: yes, to the sex direction's middle and not past it, with no separate androgynous pool; her picks and the shrinkage decide how far.
-- Facial hair: out (the dev).
-- Men's paint? Recommended: the plain paint, no lash line and the default lips, previewed beside a faint lash line for her to choose.
-
-### Status
-
-Not started. The women's picking rounds are in (`tools/faces/rounds.py`, `pick.py`, `dev/picks.gd`, with a `sex` export). No androgynous pool exists: the labels' androgynous answers only mark the middle of the sex direction, and the men's pool is drawn on the men's side.
-
-## Faces: lines across the women's ears
-
-### Task description
-
-The dev sees horizontal lines running across the women's ears in the rating tool. Find the cause and fix it without changing any face's numbers, so the dev's answers stay valid, then re-render the affected sets with `build_faces.py --again`. Suspects: the long hair's `groom()` and `ears()` tucking it behind the ears (`WOMEN` in `build_faces.py`), and the ears' undercut bridging by `mesher.wrap`'s `slope` from the crisper-features work. Compare a men's face, which wears the short crop.
-
-### Open questions
-
-- None.
-
-### Status
-
-Not started.
-
 ## Test lower render scale
 
 ### Task description
@@ -428,20 +383,6 @@ The grinners and the knight now fight outdoors (`scripts/grinner.gd`, `player.gd
 ### Status
 
 Not started. Needs the dev's playtest. Also watch Heavy_Combo's overhead swing: at frame 34 her right pauldron lifts about 48 mm for one frame to clear her chest, which may read as a flick.
-
-## Faces: learn the dev's taste
-
-### Task description
-
-Add a `dev/` tool that shows the dev two faces from the morphable model side by side, rendered identically, and records which he prefers in about two seconds per pair. Fit a BradleyÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“Terry model over the shape coefficients, picking each next pair where the model is least sure, so 100 to 200 comparisons should be enough. Re-show about 5% of pairs to measure his consistency. Then sample faces along the learned direction, keep the best, and offer them for figures such as Rosalyn and the Clockmaker.
-
-### Open questions
-
-- None. The dev rates in several short sittings, so the tool saves every answer at once and resumes where he left off.
-
-### Status
-
-Built, women and men rated apart: a face is 62 scan components, 22 MakeHuman features and 6 brow numbers, with slight random asymmetry on final faces only. The dev rates in the launcher's two rating tools (his 91 women's answers still count); every 40 answers they render the next refinement round in the background and switch to it, and B shows the best faces.
 
 ## Knight: shattering on death
 
