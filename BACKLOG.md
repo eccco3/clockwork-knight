@@ -60,7 +60,7 @@ Not started. Found by the Crystal dawn build.
 
 ### Task description
 
-The dev wants an anime style in the manner of Chainsaw Man or Jujutsu Kaisen. Sketch one take after each show's look, never their content, as stills of the siege in the cel kit (`dev/styles/cel/`, `tools/styles/cel.ps1`): proportions, line, shadow, palette, sky, blasts and screen pass their own, towers rethought. Research each look first and write down what defines it. Contact sheet in `dev/shots/styles/anime/`. The dev picks one; it then gets a hill-and-grinner and a knight-and-towers item like the others.
+The dev wants an anime style in the manner of Chainsaw Man or Jujutsu Kaisen: one take after each show's look, never their content. The first pass (`dev/styles/anime/`) read as reskins of the cel kit's blockouts. Redo both wholeheartedly: figures modelled anew in anime proportion and design, the line, shading, painted backgrounds, cameras, effects and motion of each show, beyond the cel kit where needed. Contact sheet and clips in `dev/shots/styles/anime/`. The dev picks one; it then gets a hill-and-grinner and a knight-and-towers item.
 
 ### Open questions
 
@@ -68,7 +68,7 @@ The dev wants an anime style in the manner of Chainsaw Man or Jujutsu Kaisen. Sk
 
 ### Status
 
-Under way.
+Redo under way: the dev found the first pass half-hearted.
 
 ## Styles: Pulp, hill and grinner
 
