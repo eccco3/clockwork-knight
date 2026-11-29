@@ -183,7 +183,7 @@ The dev wants stylized grinners, towers and knights "that utilize the same total
 
 ### Status
 
-Not started; its sketches are under way. `scripts/style.gd`'s header says what a style may replace; `BUDGET` and `call:tally` in `dev/siege.gd` check it. Realistic leaves about 1.5 ms of GPU under the 8 ms line.
+Sketched: `dev/shots/styles/papercraft/sheet.png`, takes in `dev/styles/papercraft/`; the sketcher picks shadowbox. The dev chooses the take. Every take kept the realistic oak trestle towers: the build should rethink them. `scripts/style.gd`'s header says what a style may replace; `BUDGET` and `call:tally` in `dev/siege.gd` check it. Realistic leaves about 1.5 ms of GPU under the 8 ms line.
 
 ## Styles: faceted low-poly, papercraft, knight and towers
 
@@ -211,7 +211,7 @@ The dev wants stylized grinners, towers and knights "that utilize the same total
 
 ### Status
 
-Not started; its sketches are under way. `scripts/style.gd`'s header says what a style may replace; `BUDGET` and `call:tally` in `dev/siege.gd` check it. Realistic leaves about 1.5 ms of GPU under the 8 ms line.
+Sketched: `dev/shots/styles/engraving/sheet.png`, takes in `dev/styles/engraving/`; the sketcher picks copperplate. The dev chooses the take. Every take kept the realistic oak trestle towers: the build should rethink them. `scripts/style.gd`'s header says what a style may replace; `BUDGET` and `call:tally` in `dev/siege.gd` check it. Realistic leaves about 1.5 ms of GPU under the 8 ms line.
 
 ## Styles: ink and wash, engraving, knight and towers
 
@@ -239,7 +239,7 @@ The dev wants stylized grinners, towers and knights "that utilize the same total
 
 ### Status
 
-Not started; its sketches are under way. `scripts/style.gd`'s header says what a style may replace; `BUDGET` and `call:tally` in `dev/siege.gd` check it. Realistic leaves about 1.5 ms of GPU under the 8 ms line.
+Sketched: `dev/shots/styles/brush/sheet.png`, takes in `dev/styles/brush/`; the sketcher picks sumi. The dev chooses the take. Every take kept the realistic oak trestle towers: the build should rethink them. `scripts/style.gd`'s header says what a style may replace; `BUDGET` and `call:tally` in `dev/siege.gd` check it. Realistic leaves about 1.5 ms of GPU under the 8 ms line.
 
 ## Styles: ink and wash, brush, knight and towers
 
