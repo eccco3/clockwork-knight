@@ -194,7 +194,7 @@ The dev chose this sketch to build: black line on cream, the elixir's green the 
 
 ### Status
 
-Under way.
+Built: `styles/copperplate.gd`, its grinner by `tools/copperplate/`, 33,536 triangles; GPU 4.6 ms on the worst mob against realistic 6.9. Shots and clip in `dev/shots/styles/copperplate/`, not yet seen by the dev. Weak: death and pounce dip a few cm into the ground; ichor ignores the style.
 
 ## Styles: Copperplate, knight and towers
 
