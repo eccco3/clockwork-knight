@@ -138,7 +138,7 @@ The dev chose this sketch to build: lank, stooping grinners with dragging claws,
 
 ### Status
 
-Not started; queued, three agents at most at once. The engraving takes share shaders: build them one at a time.
+Not started; queued, three agents at most at once.
 
 ## Styles: Gouache dusk, knight and towers
 
@@ -194,41 +194,13 @@ The dev chose this sketch to build: thick key lines, colour washes printed out o
 
 ### Status
 
-Not started; queued, three agents at most at once. The engraving takes share shaders: build them one at a time.
+Not started; queued, three agents at most at once.
 
 ## Styles: Woodcut, knight and towers
 
 ### Task description
 
 Finish the Woodcut style: the knight and both towers built anew with large effort, their proportions, silhouettes, rigs and animation timing its own, keeping only gameplay sizes and `BUDGET`. Every sketch kept the realistic oak trestle towers: rethink them. Deliver screenshots, turnarounds and a clip.
-
-### Open questions
-
-- None.
-
-### Status
-
-Not started; waits on the dev cutting styles once the hill-and-grinner builds are in.
-
-## Styles: Chiaroscuro, hill and grinner
-
-### Task description
-
-The dev chose this sketch to build: a night drawing on blue-grey paper, hatched, heightened in white; its hatching must stop swimming in motion. Sketch: `dev/shots/styles/engraving/sheet.png`, `dev/styles/engraving/chiaroscuro.gd`. Build it as a Style in `styles/` that T takes up in the siege: ground, grass, sky, lighting, screen passes and the grinner, with large effort, the best graphics the siege holds at the cap. Fixed: layout, gameplay sizes, counts, `BUDGET`. Proportions, rig and animation timing are its own. Deliver screenshots, turnarounds and a clip.
-
-### Open questions
-
-- None.
-
-### Status
-
-Not started; queued, three agents at most at once. The engraving takes share shaders: build them one at a time.
-
-## Styles: Chiaroscuro, knight and towers
-
-### Task description
-
-Finish the Chiaroscuro style: the knight and both towers built anew with large effort, their proportions, silhouettes, rigs and animation timing its own, keeping only gameplay sizes and `BUDGET`. Every sketch kept the realistic oak trestle towers: rethink them. Deliver screenshots, turnarounds and a clip.
 
 ### Open questions
 
@@ -250,7 +222,7 @@ The dev chose this sketch to build: sunny; scratchy sepia line, bleeding washes,
 
 ### Status
 
-Not started; queued, three agents at most at once. The engraving takes share shaders: build them one at a time.
+Not started; queued, three agents at most at once.
 
 ## Styles: Watercolour, knight and towers
 

@@ -2,7 +2,7 @@ extends Harness
 ## Lays a style's shots out as one contact sheet, a row to a take, into dev/shots/styles/<style>/sheet.png:
 ##
 ##   python -I dev/quiet.py --path . res://dev/styles/paper_ink_kit/sheet.tscn -- style=engraving
-##       takes=copperplate,woodcut,chiaroscuro
+##       takes=copperplate,woodcut
 
 const VIEWS: Array[String] = ["wide", "grinner", "knight", "towers", "blast"]
 const THUMB := Vector2i(768, 432)
