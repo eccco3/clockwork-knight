@@ -23,6 +23,8 @@ try {
     '--', '--out', 'assets/models/grinner.glb')
   Invoke-Step 'scuttler' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/grinner/build_grinner.py',
     '--', '--kind', 'scuttler', '--out', 'assets/models/scuttler.glb')
+  Invoke-Step 'dawn' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/crystal_dawn/build_grinner.py',
+    '--', '--out', 'assets/models/crystal_dawn_grinner.glb')
   Invoke-Step 'rosalyn' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/rosalyn/build_rosalyn.py',
     '--', '--out', 'assets/models/rosalyn.glb')
   Invoke-Step 'minion' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/minion/build_minion.py',
@@ -31,7 +33,7 @@ try {
     '--', '--out', 'assets/models/arrow_tower.glb')
   Invoke-Step 'lobber' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/tower/build_tower.py',
     '--', '--kind', 'lobber', '--out', 'assets/models/lobber_tower.glb')
-  foreach ($model in 'hall', 'knight', 'grinner', 'scuttler', 'rosalyn', 'minion', 'arrow_tower', 'lobber_tower') {
+  foreach ($model in 'hall', 'knight', 'grinner', 'scuttler', 'crystal_dawn_grinner', 'rosalyn', 'minion', 'arrow_tower', 'lobber_tower') {
     if (-not (Test-Path "assets\models\$model.glb")) { throw "$model.glb was not written" }
   }
   Invoke-Step 'import' $godot @('--path', '.', '--headless', '--import')
