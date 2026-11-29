@@ -27,15 +27,13 @@ try {
     '--', '--out', 'assets/models/crystal_dawn_grinner.glb')
   Invoke-Step 'copper' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/copperplate/build_grinner.py',
     '--', '--out', 'assets/models/copperplate_grinner.glb')
-  Invoke-Step 'rosalyn' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/rosalyn/build_rosalyn.py',
-    '--', '--out', 'assets/models/rosalyn.glb')
   Invoke-Step 'minion' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/minion/build_minion.py',
     '--', '--out', 'assets/models/minion.glb')
   Invoke-Step 'tower' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/tower/build_tower.py',
     '--', '--out', 'assets/models/arrow_tower.glb')
   Invoke-Step 'lobber' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/tower/build_tower.py',
     '--', '--kind', 'lobber', '--out', 'assets/models/lobber_tower.glb')
-  foreach ($model in 'hall', 'knight', 'grinner', 'scuttler', 'crystal_dawn_grinner', 'copperplate_grinner', 'rosalyn', 'minion',
+  foreach ($model in 'hall', 'knight', 'grinner', 'scuttler', 'crystal_dawn_grinner', 'copperplate_grinner', 'minion',
       'arrow_tower', 'lobber_tower') {
     if (-not (Test-Path "assets\models\$model.glb")) { throw "$model.glb was not written" }
   }

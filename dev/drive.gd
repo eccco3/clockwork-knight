@@ -22,8 +22,7 @@ extends Harness
 ##   perf:start, perf:stop           frame times and the worst frames; run with --disable-vsync --max-fps 0
 ##   hide:<node name>, free:<node name>   hides it, or takes it out of the scene
 ##   call:<method>[:<argument>]      on the scene root, as dev/shot.tscn's call=
-##   tell:<node>:<method>[:<argument>]   on a node named as cam: names them, e.g. tell:Grinner:pounce,
-##                                   tell:Rosalyn:say:<line>, tell:Rosalyn:speak:<speech clip or any>
+##   tell:<node>:<method>[:<argument>]   on a node named as cam: names them, e.g. tell:Grinner:pounce
 ##   set:<node path or name pattern>:<property>:<value>, env:<property>:<value>,
 ##   vp:<property>:<value>, rs:<RenderingServer method>:<args...>   what-if switches
 ##   keep:<name pattern>:<property>:<value>   as set:, and on every such node that joins the scene later

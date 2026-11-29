@@ -1,6 +1,5 @@
 extends Node3D
-## The playable scene: the hall, the knight at its spawn marker, and Rosalyn, whom the scene stands by the
-## hall's first window on the fire's side, with the subtitles of what she says.
+## The playable scene: the hall and the knight at its spawn marker.
 
 const HALL := preload("res://scenes/hall.tscn")
 
