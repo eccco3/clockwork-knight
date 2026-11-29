@@ -1,4 +1,4 @@
-# Downloads the third-party files this project builds from: Poly Haven's CC0 surface scans and sky HDRI, ICT-FaceKit and MakeHuman.
+# Downloads the third-party files this project builds from: Poly Haven's CC0 surface scans and sky HDRI.
 # Re-runnable: skips files that already exist.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -53,34 +53,3 @@ foreach ($id in $hdris) {
   "{0,-28} {1:N1} MB" -f $id, ((Get-Item $out).Length / 1MB)
 }
 
-# ICT-FaceKit (MIT): the generic head and its 100 identity modes, which tools/faces builds the face model from.
-$kit = 'https://raw.githubusercontent.com/USC-ICT/ICT-FaceKit/da5f95a607f5e6b37755b38d3385d7f2853732e5'
-$kdir = Join-Path $root 'tools\downloads\ict_facekit'
-New-Item -ItemType Directory -Force $kdir | Out-Null
-$shapes = @('generic_neutral_mesh') + (0..99 | ForEach-Object { 'identity{0:d3}' -f $_ })
-foreach ($file in @('LICENSE') + ($shapes | ForEach-Object { "FaceXModel/$_.obj" })) {
-  $out = Join-Path $kdir (Split-Path -Leaf $file)
-  if (Test-Path $out) { continue }
-  Invoke-WebRequest -Uri "$kit/$file" -OutFile "$out.part" -Headers $ua
-  Move-Item "$out.part" $out
-}
-"{0,-28} {1:N0} MB" -f 'ict_facekit', ((Get-ChildItem $kdir -File | Measure-Object Length -Sum).Sum / 1MB)
-
-# MakeHuman (CC0 since 2020): its base mesh and the face's hand-made shape targets, which tools/faces carries
-# onto the ICT head to reach shapes the scans barely vary in.
-$mh = 'a8bc2d54ff0ac92e78ff71431b1023eda42bf482'
-$mdir = Join-Path $root 'tools\downloads\makehuman'
-$wanted = '^(LICENSE\.ASSETS\.md|makehuman/data/3dobjs/base\.obj|makehuman/data/targets/(nose|mouth|eyes|chin|cheek|eyebrows|forehead|head)/[^/]+\.target)$'
-$done = Join-Path $mdir 'done'
-if (-not ((Test-Path $done) -and (Get-Content $done -Raw) -eq $wanted)) {
-  $tree = Invoke-RestMethod -Uri "https://api.github.com/repos/makehumancommunity/makehuman/git/trees/${mh}?recursive=1" -Headers $ua
-  foreach ($file in ($tree.tree | Where-Object { $_.path -match $wanted } | ForEach-Object { $_.path })) {
-    $out = Join-Path $mdir ($file -replace '^makehuman/data/', '' -replace '/', '\')
-    if (Test-Path $out) { continue }
-    New-Item -ItemType Directory -Force (Split-Path -Parent $out) | Out-Null
-    Invoke-WebRequest -Uri "https://raw.githubusercontent.com/makehumancommunity/makehuman/$mh/$file" -OutFile "$out.part" -Headers $ua
-    Move-Item "$out.part" $out
-  }
-  Set-Content -Path $done -Value $wanted -NoNewline
-}
-"{0,-28} {1:N1} MB" -f 'makehuman', ((Get-ChildItem $mdir -File -Recurse | Measure-Object Length -Sum).Sum / 1MB)

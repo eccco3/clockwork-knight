@@ -42,7 +42,6 @@ A roguelite of escort runs outdoors; the workshop and hall are the safe hub.
 - `tools/sculpt/` is the characters' shared toolkit.
 - `tools/knight/` builds the knight, `assets/textures/knight/face_paint.png` and its placement `face_paint.json`; `tools/build_hall.py` and `builders/hall_*.gd` build the hall; `tools/workshop_shell.py` sizes the workshop beyond its east doors.
 - Only stand-ins such as `KnightShadow` (`tools/knight/shadow.py`) cast figures' shadows.
-- `tools/faces/`: ICT-FaceKit/MakeHuman model, sexing (`dev/labels.tscn`), taste (`dev/taste_*.tscn`), candidates (`dev/features_women.tscn`), picks (`dev/picks_women.tscn`), bust (`build_bust.py`).
 - `tools/grinner/` builds the grinner and four-legged scuttler, hand-keyed; `import_grinner.gd` adds its AnimationTree; `scripts/grinner.gd` moves both. `dev/stage.tscn` stands models, `dev/waddler.tscn` or `scuttler.tscn` moving.
 - `tools/minion/` builds the unrigged minion; `tools/sculpt/levels.gd` chains detail levels, proven by `dev/detail_check.gd -- <model>`.
 - Towers: `scripts/tower.gd`, `scenes/*_tower.tscn`; `arrows.gd`, `bombs.gd`, `blasts.gd` draw missiles and blasts.
@@ -56,4 +55,4 @@ A roguelite of escort runs outdoors; the workshop and hall are the safe hub.
 
 ## Downloads
 
-CC0: Quaternius Universal Animation Library 1 and 2 (hand-keyed, not mocap); Poly Haven scans and sky; MakeHuman face targets. MIT: ICT-FaceKit heads.
+CC0: Quaternius Universal Animation Library 1 and 2 (hand-keyed, not mocap); Poly Haven scans and sky.
