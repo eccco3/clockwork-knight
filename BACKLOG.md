@@ -96,7 +96,7 @@ Finish the Pulp style: the knight and both towers built anew with large effort, 
 
 ### Status
 
-Not started; follows its hill and grinner item.
+Not started; waits on the dev cutting styles once the hill-and-grinner builds are in.
 
 ## Styles: Folio, hill and grinner
 
@@ -124,7 +124,7 @@ Finish the Folio style: the knight and both towers built anew with large effort,
 
 ### Status
 
-Not started; follows its hill and grinner item.
+Not started; waits on the dev cutting styles once the hill-and-grinner builds are in.
 
 ## Styles: Gouache dusk, hill and grinner
 
@@ -152,7 +152,7 @@ Finish the Gouache dusk style: the knight and both towers built anew with large 
 
 ### Status
 
-Not started; follows its hill and grinner item.
+Not started; waits on the dev cutting styles once the hill-and-grinner builds are in.
 
 ## Styles: Crystal dawn, hill and grinner
 
@@ -180,7 +180,7 @@ Finish the Crystal dawn style: the knight and both towers built anew with large 
 
 ### Status
 
-Not started; follows its hill and grinner item.
+Not started; waits on the dev cutting styles once the hill-and-grinner builds are in.
 
 ## Styles: Copperplate, hill and grinner
 
@@ -208,7 +208,7 @@ Finish the Copperplate style: the knight and both towers built anew with large e
 
 ### Status
 
-Not started; follows its hill and grinner item.
+Not started; waits on the dev cutting styles once the hill-and-grinner builds are in.
 
 ## Styles: Woodcut, hill and grinner
 
@@ -236,7 +236,7 @@ Finish the Woodcut style: the knight and both towers built anew with large effor
 
 ### Status
 
-Not started; follows its hill and grinner item.
+Not started; waits on the dev cutting styles once the hill-and-grinner builds are in.
 
 ## Styles: Chiaroscuro, hill and grinner
 
@@ -264,7 +264,7 @@ Finish the Chiaroscuro style: the knight and both towers built anew with large e
 
 ### Status
 
-Not started; follows its hill and grinner item.
+Not started; waits on the dev cutting styles once the hill-and-grinner builds are in.
 
 ## Styles: Watercolour, hill and grinner
 
@@ -292,7 +292,7 @@ Finish the Watercolour style: the knight and both towers built anew with large e
 
 ### Status
 
-Not started; follows its hill and grinner item.
+Not started; waits on the dev cutting styles once the hill-and-grinner builds are in.
 
 ## Plan the run with the dev
 
