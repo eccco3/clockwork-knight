@@ -68,7 +68,7 @@ The dev wants an anime style in the manner of Chainsaw Man or Jujutsu Kaisen: on
 
 ### Status
 
-Redo under way: the dev found the first pass half-hearted.
+Redo under way, one fresh agent per take: Chainsaw Man in `dev/styles/anime/csm/`, Jujutsu Kaisen in `jjk/`. The dev found the first pass half-hearted.
 
 ## Styles: Pulp, hill and grinner
 
@@ -138,7 +138,7 @@ The dev chose this sketch to build: lank, stooping grinners with dragging claws,
 
 ### Status
 
-Not started; queued, three agents at most at once.
+Built: `styles/gouache_dusk.gd`, its grinner by `tools/gouache_dusk/`, 5,000 triangles, 25 bones; GPU 1.6 ms on the worst mob against realistic 6.6. Shots and clip in `dev/shots/styles/gouache_dusk/`. Weak: a near blast tints the mob, bomb trails read as dots, poplars pale.
 
 ## Styles: Gouache dusk, knight and towers
 

@@ -23,13 +23,15 @@ try {
     '--', '--out', 'assets/models/grinner.glb')
   Invoke-Step 'scuttler' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/grinner/build_grinner.py',
     '--', '--kind', 'scuttler', '--out', 'assets/models/scuttler.glb')
+  Invoke-Step 'dusk' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/gouache_dusk/build_grinner.py',
+    '--', '--out', 'assets/models/gouache_dusk_grinner.glb')
   Invoke-Step 'minion' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/minion/build_minion.py',
     '--', '--out', 'assets/models/minion.glb')
   Invoke-Step 'tower' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/tower/build_tower.py',
     '--', '--out', 'assets/models/arrow_tower.glb')
   Invoke-Step 'lobber' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/tower/build_tower.py',
     '--', '--kind', 'lobber', '--out', 'assets/models/lobber_tower.glb')
-  foreach ($model in 'hall', 'knight', 'grinner', 'scuttler', 'minion',
+  foreach ($model in 'hall', 'knight', 'grinner', 'scuttler', 'gouache_dusk_grinner', 'minion',
       'arrow_tower', 'lobber_tower') {
     if (-not (Test-Path "assets\models\$model.glb")) { throw "$model.glb was not written" }
   }
