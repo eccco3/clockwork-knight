@@ -46,7 +46,7 @@ Not started. Seen by the pooling work; not yet confirmed on the code before it.
 
 ### Task description
 
-A style cannot yet change three things: `Burst`'s ichor drops and splinters keep realistic looks that `dress()` never sees; `dev/siege.gd` sets fog density after `air()`, so a style cannot thin the haze; and glow is off. Let `scripts/style.gd` reach them, then use it in Crystal dawn, whose distance looks milkier than its sketch and whose blasts want glow.
+A style cannot yet change three things: `Burst`'s ichor drops and splinters keep realistic looks that `dress()` never sees; `dev/siege.gd` sets fog density after `air()`, so a style cannot thin the haze; and glow is off. Let `scripts/style.gd` reach them, then use it in the built styles.
 
 ### Open questions
 
@@ -54,7 +54,7 @@ A style cannot yet change three things: `Burst`'s ichor drops and splinters keep
 
 ### Status
 
-Not started. Found by the Crystal dawn build.
+Not started. Found by a style build since cut.
 
 ## Styles: sketch two anime takes, like Chainsaw Man and like Jujutsu Kaisen
 
@@ -145,34 +145,6 @@ Not started; queued, three agents at most at once. The engraving takes share sha
 ### Task description
 
 Finish the Gouache dusk style: the knight and both towers built anew with large effort, their proportions, silhouettes, rigs and animation timing its own, keeping only gameplay sizes and `BUDGET`. Every sketch kept the realistic oak trestle towers: rethink them. Deliver screenshots, turnarounds and a clip.
-
-### Open questions
-
-- None.
-
-### Status
-
-Not started; waits on the dev cutting styles once the hill-and-grinner builds are in.
-
-## Styles: Crystal dawn, hill and grinner
-
-### Task description
-
-The dev chose this sketch to build: few large facets in vertex colour under pastel dawn light, wedge-bodied grinners with shard claws, a knight of clean planes, a hill of big mint triangles, long cool shadows. Sketch: `dev/shots/styles/faceted_flat/sheet.png`, `dawn` in `dev/styles/paint_kit/takes.gd`. Build it as a Style in `styles/` that T takes up in the siege: ground, grass, sky, lighting, screen passes and the grinner, with large effort, the best graphics the siege holds at the cap. Fixed: layout, gameplay sizes, counts, `BUDGET`. Proportions, rig and animation timing are its own. Deliver screenshots, turnarounds and a clip.
-
-### Open questions
-
-- None.
-
-### Status
-
-Built: `styles/crystal_dawn.gd`, its grinner by `tools/crystal_dawn/`, 826 triangles; GPU 2.1 ms on the worst mob against realistic 6.6. Shots and clip in `dev/shots/styles/crystal_dawn/`, not yet seen by the dev. Weak: Pounce lands less, fallen grinners lie level on slopes.
-
-## Styles: Crystal dawn, knight and towers
-
-### Task description
-
-Finish the Crystal dawn style: the knight and both towers built anew with large effort, their proportions, silhouettes, rigs and animation timing its own, keeping only gameplay sizes and `BUDGET`. Every sketch kept the realistic oak trestle towers: rethink them. Deliver screenshots, turnarounds and a clip.
 
 ### Open questions
 
