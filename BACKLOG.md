@@ -26,7 +26,7 @@ Halve the main thread's 0.07 ms per animated grinner step, 0.04 ms of it the Ani
 
 ### Status
 
-Started, then paused; its worktree `agent-af263562bde7411f1` resumes when an agent slot frees.
+Stopped by the dev: the styles may replace the realistic grinner's animation. Unfinished work sits on branch `worktree-agent-acaf02137d1409f1e`.
 
 ## Siege: towers lose their target when the pack is thrown away
 
