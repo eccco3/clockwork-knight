@@ -5,7 +5,7 @@ render_mode ambient_light_disabled;
 // between `shade` and `lit`, plus `shade_add` in the dark, so shadows can turn in hue instead of only darkening.
 // `rim` is a band of light at grazing angles: rim_lit 1 keeps it to the lit side, -1 to the shaded side.
 // `hatch` draws pen strokes over the shade, anchored to the surface's UV in metres so they stay put in motion.
-// On the ground, `patch_tint` paints hard-edged patches out to `patch_reach` metres. Parts marked flat (UV2.y) keep their colour unlit.
+// On the ground, `patch_tint` paints hard-edged patches out to `patch_reach` metres. Parts marked flat (UV2.y) keep their colour unlit, `flat_gain` times as bright, so they can bloom.
 
 uniform vec3 tint : source_color = vec3(1.0);
 uniform int bands = 2;
@@ -26,6 +26,7 @@ uniform vec3 patch_tint : source_color = vec3(1.0);
 uniform float patch_size = 3.0;
 uniform float patch_share = 0.45;
 uniform float patch_reach = 70.0;
+uniform float flat_gain = 1.0;
 
 varying vec3 world;
 varying float strokes;
@@ -67,7 +68,7 @@ void fragment() {
 	}
 	strokes = hatch > 0.0 ? pen(ground ? world.xz : UV, 0.7, 0.42) : 0.0;
 	ALBEDO = base * (1.0 - UV2.y);
-	EMISSION = base * UV2.y;
+	EMISSION = base * UV2.y * flat_gain;
 	ROUGHNESS = 1.0;
 	SPECULAR = 0.0;
 }

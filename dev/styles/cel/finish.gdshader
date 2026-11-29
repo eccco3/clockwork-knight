@@ -9,6 +9,8 @@ render_mode unshaded, cull_disabled, depth_test_disabled, depth_draw_never, fog_
 // still as the camera turns.
 // Lines are `line` pixels at 1080p: where depth breaks, and where the normal turns by `crease`. `wobble`
 // swells and thins them by noise read at the surface under them, so the weight stays put on the figures.
+// Last comes the grade: `saturation` and `contrast` about mid grey, a `cast` multiplied in, a `toe` colour lifted
+// into the darks, a `vignette` darkening the corners and film `grain` redrawn 24 times a second.
 
 uniform sampler2D screen : hint_screen_texture, filter_linear, repeat_disable;
 uniform sampler2D depth : hint_depth_texture, filter_nearest, repeat_disable;
@@ -40,6 +42,12 @@ uniform float line = 0.0;
 uniform vec3 ink : source_color = vec3(0.03);
 uniform float crease = 0.0;
 uniform float wobble = 0.0;
+uniform float saturation = 1.0;
+uniform float contrast = 1.0;
+uniform vec3 cast : source_color = vec3(1.0);
+uniform vec3 toe : source_color = vec3(0.0);
+uniform float vignette = 0.0;
+uniform float grain = 0.0;
 
 void vertex() {
 	POSITION = vec4(VERTEX.xy, 1.0, 1.0);
@@ -176,5 +184,11 @@ void fragment() {
 		float drawn = inked(SCREEN_UV, px * reach * max(weight, 0.25), raw, texture(normals, SCREEN_UV).xyz * 2.0 - 1.0);
 		col = mix(col, ink, drawn);
 	}
+	float luma = dot(col, vec3(0.2126, 0.7152, 0.0722));
+	col = max((mix(vec3(luma), col, saturation) - 0.18) * contrast + 0.18, vec3(0.0)) * cast;
+	col += toe * (1.0 - clamp(luma * 3.0, 0.0, 1.0));
+	col *= 1.0 - vignette * smoothstep(0.3, 0.78, length(SCREEN_UV - 0.5));
+	vec2 cell = FRAGCOORD.xy + floor(TIME * 24.0) * vec2(37.0, 17.0);
+	col += (hash2(cell) + hash2(cell * 0.5 + 91.0) - 1.0) * grain * mix(0.2, 1.0, clamp(luma, 0.0, 1.0));
 	ALBEDO = col;
 }

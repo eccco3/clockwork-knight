@@ -1,10 +1,10 @@
-# Renders the cel and draughted style sketches (dev/styles/cel, dev/styles/draughted) hidden, then their contact sheets:
+# Renders the cel, draughted and anime style sketches (dev/styles/cel, draughted, anime) hidden, then their contact sheets:
 #   tools\styles\cel.ps1 [-Take cel/pulp[,...]] [-Views wide,grinner,knight,towers,blast] [-NoSheets] [-OnlySheets]
 # A run that outlasts -Limit seconds is killed, so a script error cannot leave Godot running. Works from a
 # worktree: the toolchain is found in a parent folder.
 param([string[]]$Take = @(), [string]$Views = "", [switch]$NoSheets, [switch]$OnlySheets, [int]$Limit = 180)
 
-$groups = [ordered]@{ cel = "pulp"; draughted = "folio" }
+$groups = [ordered]@{ cel = "pulp"; draughted = "folio"; anime = "grit", "curse" }
 $root = Split-Path (Split-Path $PSScriptRoot)
 $python = $null
 for ($dir = $root; $dir; $dir = Split-Path $dir) {

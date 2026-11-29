@@ -21,9 +21,10 @@ const BASE := {
 }
 
 
-## Builds the knight, both towers of `tower` and four waddlers, stands them in `mat`, and with `outline` stands
+## Builds the knight, both towers of `tower` (one of towers.gd's kinds, or a take's own builder called with the
+## blockout, palette and whether it is a lobber) and four waddlers, stands them in `mat`, and with `outline` stands
 ## each one's hull in it too.
-func figures(pal: Dictionary, grinner: Dictionary, knight: Dictionary, tower: String, mat: Material,
+func figures(pal: Dictionary, grinner: Dictionary, knight: Dictionary, tower: Variant, mat: Material,
 		outline: Material = null, seg := 16) -> void:
 	var made: Array[Mesh] = []
 	var names := ["knight", "arrow", "lobber", "grinner", "grinner", "grinner", "grinner"]
@@ -31,8 +32,11 @@ func figures(pal: Dictionary, grinner: Dictionary, knight: Dictionary, tower: St
 		var b := Blockout.new()
 		match k:
 			0: Figures.knight(b, pal, knight)
-			1: Towers.build(tower, b, pal, false)
-			2: Towers.build(tower, b, pal, true)
+			1, 2:
+				if tower is Callable:
+					tower.call(b, pal, k == 2)
+				else:
+					Towers.build(tower, b, pal, k == 2)
 			_: Figures.grinner(b, pal, grinner, (k - 3) * 1.6)
 		made.append(b.mesh(Blockout.Mode.SMOOTH, seg))
 		triangles[names[k]] = b.triangles()
