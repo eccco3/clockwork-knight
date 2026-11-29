@@ -68,7 +68,7 @@ The dev wants an anime style in the manner of Chainsaw Man or Jujutsu Kaisen: on
 
 ### Status
 
-Redo, one fresh agent per take: Jujutsu Kaisen under way in `dev/styles/anime/jjk/`; Chainsaw Man (`csm/`) paused by the dev, barely begun. The dev found the first pass half-hearted.
+Redo, one fresh agent per take: Jujutsu Kaisen under way in `dev/styles/anime/jjk/`; Chainsaw Man under way in `csm/`. The dev found the first pass half-hearted.
 
 ## Styles: Pulp, hill and grinner
 
