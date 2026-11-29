@@ -68,7 +68,7 @@ The dev wants an anime style in the manner of Chainsaw Man or Jujutsu Kaisen. Sk
 
 ### Status
 
-Not started; first in the queue when an agent slot frees.
+Under way.
 
 ## Styles: Pulp, hill and grinner
 
