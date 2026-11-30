@@ -2,7 +2,7 @@ The dev's rules, which bind every session, are in @DEV.md.
 
 ## Game
 
-A roguelite of escort runs outdoors; the workshop and hall are the safe hub.
+The dev's design is in `DESIGN.md`, changed only with the dev's permission.
 
 ## Tools
 
