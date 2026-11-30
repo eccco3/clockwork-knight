@@ -28,20 +28,6 @@ Build the knight anew in the game's art style (`styles/folio.gd`), with large ef
 
 Running.
 
-## Art style: the towers
-
-### Task description
-
-Build both towers anew in the game's art style (`styles/folio.gd`), with large effort: proportions, silhouettes, rigs and animation timing their own, keeping only gameplay sizes, firing points and `BUDGET`. Start from the sketch's half-timbered follies, `dev/shots/styles/draughted/sheet.png`. Today they wear the realistic oak trestles repainted, which read busy at a distance. Deliver turnarounds, siege shots and a clip.
-
-### Open questions
-
-- None.
-
-### Status
-
-Running.
-
 ## Art style: power and heat
 
 ### Task description
@@ -88,7 +74,7 @@ Waits for a free slot and the grinner.
 
 ### Task description
 
-Fix the art style's known faults: the lobber's hatched haze pools float off slopes; cross-hatching reads as netting up close; the distant round trees all look alike. Keep the GPU time. Deliver before-and-after shots.
+Fix the art style's known faults: the lobber's hatched haze pools float off slopes; cross-hatching reads as netting up close; the distant round trees all look alike; steep lobs kink away from the trebuchet's sling, which neither tips with the aim; steep crossbow shots pass through its rail; tower plinths stand outside their collision. Keep the GPU time. Deliver before-and-after shots.
 
 ### Open questions
 

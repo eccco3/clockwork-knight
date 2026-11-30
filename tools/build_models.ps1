@@ -31,7 +31,12 @@ try {
     '--', '--out', 'assets/models/arrow_tower.glb')
   Invoke-Step 'lobber' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/tower/build_tower.py',
     '--', '--kind', 'lobber', '--out', 'assets/models/lobber_tower.glb')
-  foreach ($model in 'hall', 'knight', 'grinner', 'scuttler', 'folio_grinner', 'minion', 'arrow_tower', 'lobber_tower') {
+  Invoke-Step 'f-tower' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/folio/build_tower.py',
+    '--', '--out', 'assets/models/folio_arrow_tower.glb')
+  Invoke-Step 'f-lobber' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/folio/build_tower.py',
+    '--', '--kind', 'lobber', '--out', 'assets/models/folio_lobber_tower.glb')
+  foreach ($model in 'hall', 'knight', 'grinner', 'scuttler', 'folio_grinner', 'minion', 'arrow_tower', 'lobber_tower',
+    'folio_arrow_tower', 'folio_lobber_tower') {
     if (-not (Test-Path "assets\models\$model.glb")) { throw "$model.glb was not written" }
   }
   Invoke-Step 'import' $godot @('--path', '.', '--headless', '--import')

@@ -45,7 +45,7 @@ The dev's design is in `DESIGN.md`, changed only with the dev's permission.
 - Only stand-ins such as `KnightShadow` (`tools/knight/shadow.py`) cast figures' shadows.
 - `tools/grinner/` builds the grinner and four-legged scuttler, hand-keyed; `import_grinner.gd` adds its AnimationTree; `scripts/grinner.gd` moves both. `dev/stage.tscn` stands models, `dev/waddler.tscn` or `scuttler.tscn` moving.
 - `tools/minion/` builds the unrigged minion; `tools/sculpt/levels.gd` chains detail levels, proven by `dev/detail_check.gd -- <model>`.
-- Towers: `scripts/tower.gd`, `scenes/*_tower.tscn`; `arrows.gd`, `bombs.gd`, `blasts.gd` draw missiles and blasts.
+- Towers: `scripts/tower.gd`, `scenes/*_tower.tscn`; Folio's are `tools/folio/belvedere.py`, `derrick.py`; `arrows.gd`, `bombs.gd`, `blasts.gd` draw missiles and blasts.
 
 ## Repository
 

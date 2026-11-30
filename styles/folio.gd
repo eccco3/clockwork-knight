@@ -3,8 +3,8 @@ extends Style
 ## lit and one soft blue-grey shade, and hatched in the shade by a pen whose strokes lie along each surface's own
 ## coordinates (styles/folio/ink.gdshaderinc); over the whole view the lens inks contours, folds and the meetings of
 ## parts in uneven lines (styles/folio/lens.gdshader). One material (styles/folio/figure.gdshader) paints its own
-## grinner, a storybook goblin built by tools/folio, its round trees beyond the walls, arrows and bombs, and the
-## realistic knight and towers, which keep their models, each finish repainted from the style's palette. The ground
+## grinner, a storybook goblin, and towers, half-timbered follies, built by tools/folio, its round trees, arrows
+## and bombs, and the realistic knight, which keeps its model, each finish repainted from the palette. The ground
 ## is a sage meadow in flat patches, the grass a few pen flicks to a tuft, the sky a wash with rows of inked clouds
 ## and far hills, blasts opaque puffs that the lens inks round. The haze of distance is the paper showing through,
 ## as thick as HAZES of the fog each scene asks for. A blow spatters blue-black ink for ichor, and flicks brass
@@ -14,6 +14,11 @@ extends Style
 
 const FOLDER_OWN := "res://styles/folio/"
 const GRINNER := "res://assets/models/folio_grinner.glb"
+## Its own towers, by the realistic towers' kinds: half-timbered follies built by tools/folio/build_tower.py.
+const TOWERS := {
+	&"arrow_tower": "res://assets/models/folio_arrow_tower.glb",
+	&"lobber_tower": "res://assets/models/folio_lobber_tower.glb",
+}
 ## Degrees the sun stands above the horizon and round from north.
 const SUN := Vector2(34.0, 125.0)
 ## The ground's shade begins while it still faces the sun this much, so the hill's far flank lies in it.
@@ -59,6 +64,8 @@ func _init() -> void:
 
 
 func figure(realistic: PackedScene) -> PackedScene:
+	if ResourceLoader.exists(TOWERS.get(Style.kind(realistic), "")):
+		return load(TOWERS[Style.kind(realistic)])
 	return load(GRINNER) if Style.kind(realistic) == &"grinner" and ResourceLoader.exists(GRINNER) else realistic
 
 
@@ -151,6 +158,9 @@ func overlay() -> ShaderMaterial:
 
 
 func dress(made: Node3D, kind: StringName) -> void:
+	if ResourceLoader.exists(TOWERS.get(kind, "")):
+		_built(made)
+		return
 	match kind:
 		&"grinner":
 			if not ResourceLoader.exists(GRINNER):
@@ -216,6 +226,18 @@ func _paint() -> ShaderMaterial:
 		look.set_shader_parameter("limiter", _limiter())
 		_paints[&"points"] = look
 	return _paints[&"points"]
+
+
+## Paints a figure the style built on its points, the finish its build called `folio_glow` lit from within.
+func _built(made: Node3D) -> void:
+	if not _paints.has(&"glowing"):
+		_paints[&"glowing"] = _paint().duplicate()
+		_paints[&"glowing"].set_shader_parameter("glow", 0.5)
+	for mesh: MeshInstance3D in made.find_children("*", "MeshInstance3D", true, false):
+		for s in mesh.mesh.get_surface_count():
+			var named := mesh.mesh.surface_get_material(s)
+			var glows := named != null and named.resource_name == "folio_glow"
+			mesh.set_surface_override_material(s, _paints[&"glowing" if glows else &"points"])
 
 
 ## The number a part called `named` bears for the lens, a new one for each name.
