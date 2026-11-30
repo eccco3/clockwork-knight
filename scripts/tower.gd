@@ -152,7 +152,7 @@ func _loose(_from: Vector3, _velocity: Vector3, _foe: Health) -> void:
 
 
 func _process(dt: float) -> void:
-	if not is_instance_valid(target):
+	if not is_instance_valid(target) or not target.is_inside_tree():
 		target = null
 	_look -= dt
 	if _look <= 0.0 or (target and not target.alive()):

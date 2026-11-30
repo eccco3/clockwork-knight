@@ -147,7 +147,7 @@ func _process(dt: float) -> void:
 		var l := _lodged[i]
 		if l.slot < 0:
 			_lodged.remove_at(i)
-		elif not is_instance_valid(l.figure):
+		elif not is_instance_valid(l.figure) or not l.figure.is_inside_tree():
 			_drop(l.slot)
 			_lodged.remove_at(i)
 		else:

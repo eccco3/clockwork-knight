@@ -28,20 +28,6 @@ Halve the main thread's 0.07 ms per animated grinner step, 0.04 ms of it the Ani
 
 Stopped by the dev: the styles may replace the realistic grinner's animation. Unfinished work sits on branch `worktree-agent-acaf02137d1409f1e`.
 
-## Siege: towers lose their target when the pack is thrown away
-
-### Task description
-
-When `call:spawn` or a style switch frees the waddlers, towers log "!is_inside_tree" errors that frame, likely from aiming at or shooting a freed grinner. Find which tower call does it and have towers drop a target that leaves the tree. Check the log stays clean through `call:spawn` and T.
-
-### Open questions
-
-- None.
-
-### Status
-
-Under way on Sonnet high. Seen by the pooling work; not yet confirmed on the code before it.
-
 ## Styles: let a style reach ichor, haze and glow
 
 ### Task description
