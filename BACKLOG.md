@@ -138,7 +138,7 @@ The dev chose this sketch to build: in the manner of Blue Prince's look, never i
 
 ### Status
 
-Under way on Opus max, by the dev's exception to the agent limit.
+Built: `styles/folio.gd`, its grinner by `tools/folio/`, a storybook goblin in a knitted cap, 12,160 triangles, 25 bones; GPU 2.4 ms on the worst mob against realistic 6.6. Shots and clip in `dev/shots/styles/folio/`. Weak: haze pools float on slopes, hits throw realistic spray, cross-hatching reads as netting up close, the distant trees are alike, the repainted knight and towers busy at a distance.
 
 ## Styles: Folio, knight and towers
 

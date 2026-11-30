@@ -1,0 +1,377 @@
+extends Style
+## Folio: a drawn and tinted plate, muted flat colour keyed to one deep blue. Everything lit is painted in two tones,
+## lit and one soft blue-grey shade, and hatched in the shade by a pen whose strokes lie along each surface's own
+## coordinates (styles/folio/ink.gdshaderinc); over the whole view the lens inks contours, folds and the meetings of
+## parts in uneven lines (styles/folio/lens.gdshader). One material (styles/folio/figure.gdshader) paints its own
+## grinner, a storybook goblin built by tools/folio, its round trees beyond the walls, arrows and bombs, and the
+## realistic knight and towers, which keep their models, each finish repainted from the style's palette. The ground
+## is a sage meadow in flat patches, the grass a few pen flicks to a tuft, the sky a wash with rows of inked clouds
+## and far hills, blasts opaque puffs that the lens inks round. The haze of distance is the paper showing through.
+##
+## No glow and no sky light: the light is all drawn. Over the screen go only the ink and a faint vignette.
+
+const FOLDER_OWN := "res://styles/folio/"
+const GRINNER := "res://assets/models/folio_grinner.glb"
+## Degrees the sun stands above the horizon and round from north.
+const SUN := Vector2(34.0, 125.0)
+## The ground's shade begins while it still faces the sun this much, so the hill's far flank lies in it.
+const GROUND_TERMINATOR := 0.36
+const DEEP := Color(0.17, 0.23, 0.42)
+const VIGNETTE := Color(0.17, 0.23, 0.42, 0.16)
+## How far one grinner's colours stray from the next's.
+const VARIES := 0.08
+## The realistic finishes by name, repainted: each colour and its part's number for the lens.
+const PALETTE := {
+	"wood_dark": DEEP, "lacquer": DEEP, "wood_light": Color(0.83, 0.70, 0.50), "wood": Color(0.80, 0.67, 0.48),
+	"wood_face": Color(0.89, 0.79, 0.64), "brass": Color(0.84, 0.68, 0.33), "brass_dark": Color(0.58, 0.46, 0.27),
+	"copper": Color(0.80, 0.52, 0.37), "steel": Color(0.70, 0.74, 0.80), "leather": Color(0.47, 0.36, 0.29),
+	"cloth": Color(0.68, 0.33, 0.27), "pennant": Color(0.70, 0.31, 0.26), "fletch": Color(0.70, 0.31, 0.26),
+	"cord": Color(0.87, 0.81, 0.67), "eye": Color(0.12, 0.13, 0.20), "glow": Color(0.72, 0.92, 0.55),
+}
+const GLOWING := {"glow": 0.65}
+## Round trees stand from just outside the walls to where the page fades.
+const TREES := 110
+const BEYOND := Vector2(94.0, 120.0)
+const CROWN := Color(0.50, 0.58, 0.42)
+const TRUNK := Color(0.48, 0.38, 0.30)
+const SHAFT := Color(0.83, 0.71, 0.52)
+const HEAD := Color(0.62, 0.67, 0.76)
+const ELIXIR := Color(0.72, 0.92, 0.55)
+const GRAIN := 256
+
+static var _grain: ImageTexture
+
+var _paints := {}
+var _parts := {}
+var _rng := RandomNumberGenerator.new()
+
+
+func _init() -> void:
+	title = "Folio"
+	_rng.seed = 11
+
+
+func figure(realistic: PackedScene) -> PackedScene:
+	return load(GRINNER) if Style.kind(realistic) == &"grinner" and ResourceLoader.exists(GRINNER) else realistic
+
+
+func air(env: Environment, sun: DirectionalLight3D) -> void:
+	sun.rotation_degrees = Vector3(-SUN.x, SUN.y, 0.0)
+	var look := ShaderMaterial.new()
+	look.shader = load(FOLDER_OWN + "sky.gdshader")
+	var sky := Sky.new()
+	sky.sky_material = look
+	sky.radiance_size = Sky.RADIANCE_SIZE_32
+	env.background_mode = Environment.BG_SKY
+	env.sky = sky
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_color = Color(0.62, 0.67, 0.84)
+	env.ambient_light_energy = 0.6
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	env.tonemap_exposure = 1.0
+	env.tonemap_white = 1.0
+	env.glow_enabled = false
+	env.fog_enabled = false  # the haze is the paper: styles/folio/ink.gdshaderinc
+	env.adjustment_enabled = false
+	sun.light_color = Color.WHITE
+	sun.light_energy = 1.0
+	sun.light_angular_distance = 0.0  # a sun of any width stipples a shadow's edge over the screen
+	sun.shadow_opacity = 1.0
+	sun.shadow_blur = 0.6
+	sun.shadow_normal_bias = 2.0
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+	sun.directional_shadow_max_distance = 70.0
+
+
+func ground(scanned: ShaderMaterial) -> Material:
+	var land := _shaded("ground.gdshader")
+	for given: String in ["moss_map", "map_size", "moss_edge"]:
+		land.set_shader_parameter(given, scanned.get_shader_parameter(given))
+	land.set_shader_parameter("grain", _noise())
+	land.set_shader_parameter("terminator", GROUND_TERMINATOR)
+	return land
+
+
+func tuft(_blades: ArrayMesh) -> Mesh:
+	const SEG := 3
+	const STROKES := 6
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 31
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for k in STROKES:
+		var turn := Basis(Vector3.UP, k * TAU / STROKES * 2.0 + rng.randf_range(-0.5, 0.5))
+		var at := turn * Vector3(rng.randf_range(0.0, 0.07), 0.0, 0.0)
+		var tall := rng.randf_range(0.16, 0.4)
+		var lean := rng.randf_range(0.15, 0.5) * tall
+		var wide := turn * Vector3(0.0, 0.0, rng.randf_range(0.007, 0.012))
+		var r := rng.randf()
+		var row := []
+		for j in SEG + 1:
+			var t := float(j) / SEG
+			var middle := at + turn * Vector3(lean * t * t, tall * t * (1.0 - 0.15 * t), 0.0)
+			row.append([middle - wide * (1.0 - t * 0.9), middle + wide * (1.0 - t * 0.9), t])
+		for j in SEG:
+			for corner: Array in [[j, 0], [j, 1], [j + 1, 1], [j, 0], [j + 1, 1], [j + 1, 0]]:
+				st.set_uv(Vector2(r, row[corner[0]][2]))
+				st.add_vertex(row[corner[0]][corner[1]])
+	st.set_material(_shaded("grass.gdshader"))
+	return st.commit()
+
+
+func lens() -> ShaderMaterial:
+	var glass := _shaded("lens.gdshader")
+	glass.render_priority = Material.RENDER_PRIORITY_MAX
+	return glass
+
+
+func overlay() -> ShaderMaterial:
+	var film := ShaderMaterial.new()
+	film.shader = load(FOLDER_OWN + "vignette.gdshader")
+	film.set_shader_parameter("colour", VIGNETTE)
+	return film
+
+
+func dress(made: Node3D, kind: StringName) -> void:
+	match kind:
+		&"grinner":
+			if not ResourceLoader.exists(GRINNER):
+				for mesh: MeshInstance3D in made.find_children("*", "MeshInstance3D", true, false):
+					_repaint(mesh)
+				return
+			var tint := Color.WHITE.lerp(Color.from_hsv(_rng.randf(), 0.5, 1.0), VARIES) * _rng.randf_range(0.94, 1.04)
+			for mesh: MeshInstance3D in made.find_children("*", "MeshInstance3D", true, false):
+				mesh.material_override = _paint()
+				mesh.set_instance_shader_parameter(&"tint", tint)
+		&"knight", &"arrow_tower", &"lobber_tower":
+			for mesh: MeshInstance3D in made.find_children("*", "MeshInstance3D", true, false):
+				_repaint(mesh)
+		&"arrows":
+			var arrows := made as Arrows
+			arrows.multimesh.mesh = _arrow(arrows.multimesh.mesh.get_aabb())
+			arrows.material_override = _paint()
+		&"bombs":
+			var bombs := made as Bombs
+			var flask := SphereMesh.new()
+			flask.radius = bombs.multimesh.mesh.get_aabb().get_longest_axis_size() * 0.5
+			flask.height = flask.radius * 2.0
+			flask.radial_segments = 10
+			flask.rings = 5
+			bombs.multimesh.mesh = flask
+			bombs.material_override = _flat(ELIXIR, 0.5, _part("bomb"))
+		&"blasts":
+			(made as Blasts).material_override = _shaded("blast.gdshader")
+		&"outdoors":
+			for land: MeshInstance3D in made.get_node("Ground").find_children("*", "MeshInstance3D", true, false):
+				land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # the land is shaded by how it faces
+			_plant(made)
+
+
+## The way to the sun, in the world.
+func _sunward() -> Vector3:
+	return Basis.from_euler(Vector3(deg_to_rad(-SUN.x), deg_to_rad(SUN.y), 0.0)).z
+
+
+## A material of one of the style's shaders, told where the sun is.
+func _shaded(shader: String) -> ShaderMaterial:
+	var look := ShaderMaterial.new()
+	look.shader = load(FOLDER_OWN + shader)
+	look.set_shader_parameter("sun_way", _sunward())
+	return look
+
+
+## The renderer's roughness limiter as figure.gdshader takes it: its amount, none when it is off, and its limit.
+func _limiter() -> Vector2:
+	const AT := "rendering/anti_aliasing/screen_space_roughness_limiter/"
+	if not ProjectSettings.get_setting(AT + "enabled", true):
+		return Vector2(0.0, 0.0)
+	return Vector2(ProjectSettings.get_setting(AT + "amount", 0.25), ProjectSettings.get_setting(AT + "limit", 0.18))
+
+
+## The paint of whatever brings its colours and parts on its points.
+func _paint() -> ShaderMaterial:
+	if not _paints.has(&"points"):
+		var look := _shaded("figure.gdshader")
+		look.set_shader_parameter("limiter", _limiter())
+		_paints[&"points"] = look
+	return _paints[&"points"]
+
+
+## The number a part called `named` bears for the lens, a new one for each name.
+func _part(named: String) -> float:
+	if not _parts.has(named):
+		_parts[named] = 0.45 + 0.038 * (_parts.size() % 13)
+	return _parts[named]
+
+
+## Paint of one `colour`, lit from within by `glow`, of the part numbered `part`, laid along a realistic figure's
+## grain; `face` is a realistic face's material, whose paint it keeps.
+func _flat(colour: Color, glow: float, part: float, face: ShaderMaterial = null) -> ShaderMaterial:
+	var key := [colour, glow, part, face]
+	if not _paints.has(key):
+		var look := _shaded("figure.gdshader")
+		look.set_shader_parameter("points", false)
+		look.set_shader_parameter("grain", true)
+		look.set_shader_parameter("colour", colour)
+		look.set_shader_parameter("glow", glow)
+		look.set_shader_parameter("part", part)
+		look.set_shader_parameter("limiter", _limiter())
+		if face:
+			for given: String in ["paint_tex", "paint_origin", "paint_size"]:
+				look.set_shader_parameter(given, face.get_shader_parameter(given))
+		_paints[key] = look
+	return _paints[key]
+
+
+## Repaints a realistic figure's finishes from the palette, by the names its model gives them; a finish not in it
+## keeps its own colour, muted.
+func _repaint(mesh: MeshInstance3D) -> void:
+	for s in mesh.mesh.get_surface_count():
+		var named := mesh.mesh.surface_get_material(s)
+		var worn := mesh.get_active_material(s)
+		var name := named.resource_name if named else ""
+		var face: ShaderMaterial = null
+		if worn is ShaderMaterial and worn.shader == Looks.WOOD:
+			var size: Variant = worn.get_shader_parameter("paint_size")
+			face = worn if size is Vector3 and size.x > 0.0 else null
+		var colour := Color.WHITE
+		if PALETTE.has(name):
+			colour = PALETTE[name]
+		elif worn is ShaderMaterial and worn.shader == Looks.WOOD:
+			colour = _muted(worn.get_shader_parameter("color_early"))
+		elif worn is ShaderMaterial and worn.get_shader_parameter("albedo") is Color:
+			colour = _muted(worn.get_shader_parameter("albedo"))
+		elif worn is StandardMaterial3D:
+			colour = _muted(worn.albedo_color)
+		elif worn == null:
+			continue
+		mesh.set_surface_override_material(s, _flat(colour, GLOWING.get(name, 0.0), _part(name), face))
+
+
+## A realistic colour drawn toward the style's muted middle.
+func _muted(colour: Color) -> Color:
+	return Color.from_hsv(colour.h, colour.s * 0.6, lerpf(colour.v, 0.75, 0.6))
+
+
+## The grain the ground's patches wander by: broad patches in red, fine ones in green, soft blotches in blue.
+func _noise() -> ImageTexture:
+	if _grain == null:
+		var layers: Array[PackedByteArray] = []
+		for setting: Array in [[3, 0.012, 3], [7, 0.06, 2], [15, 0.02, 3]]:
+			var noise := FastNoiseLite.new()
+			noise.seed = setting[0]
+			noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+			noise.frequency = setting[1]
+			noise.fractal_octaves = setting[2]
+			layers.append(noise.get_seamless_image(GRAIN, GRAIN, false, false, 0.15, true).get_data())
+		var mixed := PackedByteArray()
+		mixed.resize(GRAIN * GRAIN * 3)
+		for k in GRAIN * GRAIN:
+			mixed[k * 3] = layers[0][k]
+			mixed[k * 3 + 1] = layers[1][k]
+			mixed[k * 3 + 2] = layers[2][k]
+		var picture := Image.create_from_data(GRAIN, GRAIN, false, Image.FORMAT_RGB8, mixed)
+		picture.generate_mipmaps()
+		_grain = ImageTexture.create_from_image(picture)
+	return _grain
+
+
+## Stands round trees beyond the scene's walls, each a lumpy crown on a short trunk.
+func _plant(scene: Node3D) -> void:
+	if not scene.has_method(&"height"):
+		return
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 78
+	var stand := MultiMesh.new()
+	stand.transform_format = MultiMesh.TRANSFORM_3D
+	stand.use_colors = true
+	stand.mesh = _tree()
+	stand.instance_count = TREES
+	for k in TREES:
+		var far := sqrt(lerpf(BEYOND.x * BEYOND.x, BEYOND.y * BEYOND.y, rng.randf()))
+		var a := rng.randf() * TAU
+		var at := Vector3(sin(a) * far, 0.0, cos(a) * far)
+		at.y = scene.call(&"height", at.x, at.z) - 0.2
+		var tall := rng.randf_range(7.0, 12.0)
+		var wide := tall * rng.randf_range(0.8, 1.1)
+		stand.set_instance_transform(k, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(wide, tall, wide)), at))
+		stand.set_instance_color(k, Color(rng.randf_range(0.92, 1.06), rng.randf_range(0.95, 1.05), rng.randf_range(0.9, 1.04)))
+	var shown := MultiMeshInstance3D.new()
+	shown.name = "Trees"
+	shown.multimesh = stand
+	shown.material_override = _paint()
+	shown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	scene.add_child(shown)
+
+
+## A tree one metre tall: a short trunk under a round crown with lumps, painted on its points.
+func _tree() -> ArrayMesh:
+	const SIDES := 12
+	const RINGS := 8
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var crown := CROWN.srgb_to_linear()
+	crown.a = _part("crown")
+	var trunk := TRUNK.srgb_to_linear()
+	trunk.a = _part("trunk")
+	var lumps := FastNoiseLite.new()
+	lumps.seed = 5
+	lumps.frequency = 2.2
+	var centre := Vector3(0.0, 0.62, 0.0)
+	var rows := []
+	for r in RINGS + 1:
+		var up := PI * float(r) / RINGS
+		var row := []
+		for s in SIDES:
+			var round_ := TAU * float(s) / SIDES
+			var way := Vector3(sin(up) * cos(round_), cos(up), sin(up) * sin(round_))
+			var bulge := 0.36 * (1.0 + 0.16 * lumps.get_noise_3dv(way * 1.3))
+			row.append(centre + way * bulge * Vector3(1.0, 0.95, 1.0))
+		rows.append(row)
+	for r in RINGS:
+		for s in SIDES:
+			var t := (s + 1) % SIDES
+			for corner: Vector3 in [rows[r][s], rows[r][t], rows[r + 1][t], rows[r][s], rows[r + 1][t], rows[r + 1][s]]:
+				st.set_color(crown)
+				st.set_normal((corner - centre).normalized())
+				st.set_uv(Vector2(corner.x + corner.z, corner.y) * 1.4)
+				st.add_vertex(corner)
+	for s in 6:
+		var a := TAU * s / 6.0
+		var b := TAU * (s + 1) / 6.0
+		var pa := Vector3(cos(a), 0.0, sin(a)) * 0.05
+		var pb := Vector3(cos(b), 0.0, sin(b)) * 0.05
+		for corner: Vector3 in [pa, pb, pb * 0.7 + Vector3.UP * 0.4, pa, pb * 0.7 + Vector3.UP * 0.4, pa * 0.7 + Vector3.UP * 0.4]:
+			st.set_color(trunk)
+			st.set_normal(Vector3(corner.x, 0.0, corner.z).normalized())
+			st.set_uv(Vector2(corner.x + corner.z, corner.y) * 1.4)
+			st.add_vertex(corner)
+	return st.commit()
+
+
+## An arrow as long as the realistic one, its tip at the origin and flying along +Z: a pale shaft, a steel head
+## and two crossed vanes, each its own part.
+func _arrow(room: AABB) -> ArrayMesh:
+	var long := maxf(-room.position.z, 0.5)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var paints := {}
+	for named: String in ["shaft", "head", "fletch"]:
+		var c: Color = {"shaft": SHAFT, "head": HEAD, "fletch": PALETTE["fletch"]}[named].srgb_to_linear()
+		c.a = _part("arrow_" + named)
+		paints[named] = c
+	var quad := func(a: Vector3, b: Vector3, c: Vector3, d: Vector3, colour: Color) -> void:
+		st.set_color(colour)
+		for corner: Vector3 in [a, b, c, a, c, d, a, c, b, a, d, c]:
+			st.add_vertex(corner)
+	for k in 2:
+		var out := Vector3(cos(PI * 0.5 * k), sin(PI * 0.5 * k), 0.0)
+		quad.call(out * 0.012 - Vector3(0, 0, 0.1 * long), -out * 0.012 - Vector3(0, 0, 0.1 * long),
+				-out * 0.012 - Vector3(0, 0, long), out * 0.012 - Vector3(0, 0, long), paints["shaft"])
+		quad.call(Vector3.ZERO, out * 0.035 - Vector3(0, 0, 0.14 * long), Vector3(0, 0, -0.1 * long),
+				-out * 0.035 - Vector3(0, 0, 0.14 * long), paints["head"])
+		quad.call(out * 0.04 - Vector3(0, 0, long), -out * 0.04 - Vector3(0, 0, long),
+				-out * 0.012 - Vector3(0, 0, 0.76 * long), out * 0.012 - Vector3(0, 0, 0.76 * long), paints["fletch"])
+	st.generate_normals()
+	return st.commit()
