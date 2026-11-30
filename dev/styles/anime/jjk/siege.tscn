@@ -8,4 +8,5 @@
 script = ExtResource("1")
 arrow_tower = ExtResource("2")
 lobber_tower = ExtResource("3")
+metadata/playable = "Siege: Jujutsu Kaisen take"
 metadata/t_does = "style"

@@ -8,7 +8,7 @@ extends Outdoors
 ## Each that falls lies a while, sinks away and is laid by, and one more comes in at the foot, no more than one a
 ## frame: one laid by stands up again there as new, or while none is, a new one is built. R starts the siege over.
 ##
-## Frame time shows at the top right (dev/meter.gd). T takes up the next Style and rebuilds the hill in it under
+## Frame time shows at the top right (dev/meter.gd). T takes up the next Style, SKETCHES' among them, and rebuilds the hill in it under
 ## the fight as it stands: she, her view and every living waddler keep their places and their health, while
 ## missiles, blasts and the fallen go.
 ##
@@ -110,7 +110,14 @@ var _counted := Vector2i.ZERO  ## the frame of the last census, and Cadence's st
 var _rng := RandomNumberGenerator.new()
 
 
+## Sketched styles not yet built into res://styles, offered here too.
+const SKETCHES: Array[String] = ["res://dev/styles/anime/jjk/jjk.gd", "res://dev/styles/anime/csm/cinema_cel.gd"]
+
+
 func _ready() -> void:
+	for path: String in SKETCHES:
+		if not Style.all().any(func(style: Style) -> bool: return style.get_script().resource_path == path):
+			Style.all().append((load(path) as GDScript).new())
 	grinners = false
 	_rim.seed = 23
 	_rim.frequency = 0.4
