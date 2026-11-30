@@ -110,7 +110,7 @@ The dev chose this sketch to build: a comic page at sundown, three tones ending 
 
 ### Status
 
-Under way afresh from main on Opus max, beside the two anime takes.
+Built: `styles/pulp.gd`, its grinner by `tools/pulp/`, a knuckle-walking brute, 8,660 triangles, 21 bones; GPU 2.4 ms on the worst mob against realistic 6.6. Shots and clip in `dev/shots/styles/pulp/`. Weak: lines thin at distance with few creases, a stiff pounce, the lobber's haze dots print over legs, the knight's teal tabard near the grinners' teal.
 
 ## Styles: Pulp, knight and towers
 
