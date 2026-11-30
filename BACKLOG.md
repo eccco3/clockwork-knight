@@ -40,7 +40,7 @@ A style cannot yet change three things: `Burst`'s ichor drops and splinters keep
 
 ### Status
 
-Not started. Found by a style build since cut.
+Under way on Opus high, for Gouache dusk, Pulp and Folio.
 
 ## Styles: Jujutsu Kaisen, hill and grinner
 
