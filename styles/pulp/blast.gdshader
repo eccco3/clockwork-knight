@@ -34,6 +34,8 @@ uniform float outline = 1.3;
 // off they spread rather than shrink, and close by they print finer rather than swell.
 uniform float dots = 0.13;
 uniform vec2 apart = vec2(5.0, 10.0);
+// How far past white the flash's heart, the fire's hottest and sparks burn, for the glow to catch.
+uniform float bloom = 0.0;
 
 varying float life;
 varying flat int kind;
@@ -93,17 +95,20 @@ void fragment() {
 	float edge = 0.82 + 0.09 * abs(sin(round_ * 3.5 + seed * 40.0)) + (noise.b - 0.5) * 0.2;
 	float crumbles = 0.0;
 	bool dotted = true;
+	bool burns = false;
 	vec3 col;
 	if (kind == FLASH) {
 		float t = round_ / TAU * 11.0 + seed * 7.0;
 		float tip = 1.0 - abs(fract(t) * 2.0 - 1.0);
 		float long_ = 0.6 + 0.4 * hash1(mod(floor(t), 11.0) + seed * 13.0);
 		edge = mix(0.36, long_, tip * tip * (3.0 - 2.0 * tip)) * (1.0 - life * 0.3);
-		col = far < edge * 0.55 ? hot : flame;
+		burns = far < edge * 0.55;
+		col = burns ? hot : flame;
 	} else if (kind == FIRE) {
 		edge = 0.8 + 0.12 * abs(sin(round_ * 4.5 + seed * 30.0)) + (noise.b - 0.5) * 0.15;
 		float cools = far * 0.85 + life * 1.05 + (noise.r - 0.5) * 0.35;
-		col = cools < 0.45 ? hot : cools < 0.9 ? flame : cools < 1.3 ? ember : soot;
+		burns = cools < 0.45;
+		col = burns ? hot : cools < 0.9 ? flame : cools < 1.3 ? ember : soot;
 		edge *= 1.0 - 0.6 * smoothstep(0.7, 1.0, life);
 		crumbles = smoothstep(0.6, 1.0, life) * 0.7;
 	} else if (kind == SMOKE || kind == WISP) {
@@ -122,6 +127,7 @@ void fragment() {
 		ROUGHNESS = 0.0;  // the lens never inks it: styles/pulp/lines.gdshader
 	} else {
 		edge = 0.7;
+		burns = true;
 		col = mix(hot, flame, life);
 	}
 	float wide = outline * VIEWPORT_SIZE.y / 720.0;
@@ -133,4 +139,5 @@ void fragment() {
 	}
 	float rim = max(step(edge - wide * pixel, far), crumbles > 0.0 ? step(left, wide * left_pixel) : 0.0);
 	ALBEDO = kind == SPARK || kind == HAZE ? col : mix(col, ink, rim);
+	ALBEDO *= burns && rim < 0.5 ? 1.0 + bloom : 1.0;
 }

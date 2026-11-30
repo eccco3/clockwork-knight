@@ -29,6 +29,9 @@ const CLEARED := 3.0  ## seconds from the last grinner's death to starting over
 
 ## Whether it places its own grinners; dev/crowd.gd places a crowd instead.
 @export var grinners := true
+## How thickly the fog lies, as its density, before the Style's haze(): a scene shaping its own ground
+## (dev/siege.gd) may thin it before it is built.
+var haze := FOG_DENSITY
 ## Where the knight starts, along the ground, and the way she faces.
 var start := Vector2.ZERO
 var start_facing := 0.0
@@ -142,7 +145,7 @@ func _build_light() -> void:
 	env.glow_hdr_threshold = 1.2
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-	env.fog_density = FOG_DENSITY
+	env.fog_density = haze
 	env.fog_light_color = FOG_LOW
 	env.fog_light_energy = BRIGHTNESS
 	env.fog_sky_affect = 1.0
@@ -171,6 +174,8 @@ func _build_light() -> void:
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.directional_shadow_max_distance = 40.0
 	Style.now().air(env, sun)
+	env.fog_density = Style.now().haze(haze)
+	Style.now().glow(env)
 	add_child(sun)
 
 

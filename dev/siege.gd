@@ -353,8 +353,8 @@ func _knight() -> Player:
 func _raise() -> void:
 	_terraces.clear()
 	var sites := _place_sites()
+	haze = HAZE
 	super._ready()
-	(get_node("WorldEnvironment") as WorldEnvironment).environment.fog_density = HAZE
 	add_child(sites)
 	_raise_towers()
 	_spares.clear()

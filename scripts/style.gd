@@ -7,9 +7,10 @@ extends RefCounted
 ##
 ## A style may depart from the realistic build in everything it draws: its figures' scenes with their own models,
 ## rigs, clips and animation trees (figure), the ground, the grass, the sky, the fog and the lighting (ground, tuft,
-## air), and what is drawn over the whole screen (compositor, lens, overlay). Across styles stay the layout of each
-## scene, the figures' sizes in play (heights and hit volumes), their counts, the scripts that move and fight them,
-## and the budget (dev/siege.gd's BUDGET, a total for each figure whatever its skeleton or shapes).
+## air, haze, glow), the sprays a blow throws (dress), and what is drawn over the whole screen (compositor, lens,
+## overlay). Across styles stay the layout of each scene, the figures' sizes in play (heights and hit volumes),
+## their counts, the scripts that move and fight them, and the budget (dev/siege.gd's BUDGET, a total for each
+## figure whatever its skeleton or shapes).
 ##
 ## Whatever is built asks Style.now() as it is built, so taking up another style with use() restyles only what is
 ## built afterwards: dev/siege.gd's T rebuilds its scene in the next.
@@ -61,8 +62,23 @@ func figure(realistic: PackedScene) -> PackedScene:
 
 
 ## Changes the outdoors' sky, fog and tone in `air` and its daylight `sun`, which come as the realistic look has
-## them; any of it may be replaced. More lights are for dress() to add.
+## them; any of it may be replaced. How thick the fog lies is haze()'s, and the bloom glow()'s. More lights are
+## for dress() to add.
 func air(_air: Environment, _sun: DirectionalLight3D) -> void:
+	pass
+
+
+## How thickly the outdoors' fog lies, as its density, given the `realistic` one the scene asks for: heavy where
+## the grinners live, light on dev/siege.gd's hill so that it shows whole. A style that paints its own haze with
+## the fog off takes it as the measure of that haze.
+func haze(realistic: float) -> float:
+	return realistic
+
+
+## Changes the bloom round whatever shines brighter than the tone's white in `air`, after air() has made it: the
+## realistic look's is faint and round only the brightest. A style lights what it would have glow beyond that
+## white, and may turn it off.
+func glow(_air: Environment) -> void:
 	pass
 
 
@@ -94,7 +110,9 @@ func overlay() -> ShaderMaterial:
 
 
 ## Restyles `made`, which has just been built and dressed as the realistic look has it. `kind` says what it is: a
-## figure by kind() of its scene, the scene's &"arrows", &"bombs" or &"blasts", or a whole scene, as &"outdoors".
+## figure by kind() of its scene, the scene's &"arrows", &"bombs" or &"blasts", a Burst about to be thrown, as
+## &"ichor", &"sparks" or &"splinters", or a whole scene, as &"outdoors". A Burst is thrown at every blow, so
+## what dresses it is made once and shared; it may change its mesh, look, amount, sizes and flight.
 func dress(_made: Node3D, _kind: StringName) -> void:
 	pass
 

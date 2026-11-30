@@ -8,7 +8,9 @@ extends Style
 ## dabs that break up like dry brush.
 ##
 ## The brushwork is one small texture laid in each surface's own space, never over the screen, so it holds as
-## the view moves. Over the screen goes only a vignette. No glow and no sky light: the light is all painted.
+## the view moves. Over the screen goes only a vignette. No glow and no sky light: the light is all painted, the
+## haze of distance too, as thick as HAZES of the fog each scene asks for. A blow throws dabs of wine-dark ichor,
+## the sun's orange in short strokes off the knight's metal, and chips of her wood.
 
 const FOLDER_OWN := "res://styles/gouache_dusk/"
 const GRINNER := "res://assets/models/gouache_dusk_grinner.glb"
@@ -33,10 +35,18 @@ const STEEL := Color(0.84, 0.9, 0.97)
 const FLETCH := Color(0.86, 0.2, 0.26)
 const ELIXIR := Color(0.45, 1.0, 0.3)
 const BRUSH := 256
+## The share of the fog a scene asks for that the painted haze lays on, measured as Environment.fog_density.
+const HAZES := 0.34
+## Ichor's wine, lit this much from within so it reads against the light.
+const ICHOR := Color(0.52, 0.1, 0.3)
+const ICHOR_GLOWS := 0.4
+const SPARK := Color(1.0, 0.6, 0.28)
 
 static var _strokes: ImageTexture
 
 var _paints := {}
+var _sprays := {}
+var _thickens := 0.0034
 var _rng := RandomNumberGenerator.new()
 
 
@@ -64,7 +74,6 @@ func air(env: Environment, sun: DirectionalLight3D) -> void:
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	env.tonemap_white = 1.0
-	env.glow_enabled = false
 	env.fog_enabled = false  # the haze is paint: styles/gouache_dusk/paint.gdshaderinc
 	env.adjustment_contrast = 1.0
 	env.adjustment_saturation = 1.06
@@ -76,6 +85,17 @@ func air(env: Environment, sun: DirectionalLight3D) -> void:
 	sun.shadow_normal_bias = 2.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS  # long shadows stay shapes far down the hill
 	sun.directional_shadow_max_distance = 60.0
+
+
+func haze(realistic: float) -> float:
+	_thickens = realistic * HAZES
+	for look: ShaderMaterial in _paints.values():
+		look.set_shader_parameter("thickens", _thickens)
+	return realistic
+
+
+func glow(air: Environment) -> void:
+	air.glow_enabled = false
 
 
 func ground(scanned: ShaderMaterial) -> Material:
@@ -146,6 +166,8 @@ func dress(made: Node3D, kind: StringName) -> void:
 			var look := _shaded("blast.gdshader")
 			look.set_shader_parameter("sun", Basis.from_euler(Vector3(deg_to_rad(-SUN.x), deg_to_rad(SUN.y), 0.0)).z)
 			blasts.material_override = look
+		&"ichor", &"sparks", &"splinters":
+			_spray(made as Burst, kind)
 		&"outdoors":
 			for land: MeshInstance3D in made.get_node("Ground").find_children("*", "MeshInstance3D", true, false):
 				land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # at this sun the land is shaded by how it faces
@@ -157,6 +179,7 @@ func _shaded(shader: String) -> ShaderMaterial:
 	var look := ShaderMaterial.new()
 	look.shader = load(FOLDER_OWN + shader)
 	look.set_shader_parameter("brush", _brush())
+	look.set_shader_parameter("thickens", _thickens)
 	return look
 
 
@@ -180,6 +203,31 @@ func _flat(colour: Color, glow := 0.0, face: ShaderMaterial = null) -> ShaderMat
 				look.set_shader_parameter(given, face.get_shader_parameter(given))
 		_paints[key] = look
 	return _paints[key]
+
+
+## Dresses a spray a blow throws in paint, each kind's mesh and look made once: fewer, fatter dabs of ichor drawn
+## out along their flight and half lit from within, strokes of the sun's orange wholly so, chips of the knight's wood.
+func _spray(burst: Burst, kind: StringName) -> void:
+	if not _sprays.has(kind):
+		match kind:
+			&"ichor":
+				var dab := SphereMesh.new()
+				dab.radius = 0.018
+				dab.height = 0.07
+				dab.radial_segments = 6
+				dab.rings = 3
+				_sprays[kind] = [dab, _flat(ICHOR, ICHOR_GLOWS), 0.55]
+			&"sparks":
+				var stroke := BoxMesh.new()
+				stroke.size = Vector3(0.012, 0.09, 0.012)
+				_sprays[kind] = [stroke, _flat(SPARK, 1.0), 0.6]
+			_:
+				var chip := BoxMesh.new()
+				chip.size = Vector3(0.013, 0.04, 0.006)
+				_sprays[kind] = [chip, _flat(WOOD), 1.0]
+	burst.mesh = _sprays[kind][0]
+	burst.material_override = _sprays[kind][1]
+	burst.amount = maxi(roundi(burst.amount * _sprays[kind][2]), 1)
 
 
 ## Repaints a realistic figure's wood, metal, leather and cloth as flat colour, each finish its own.

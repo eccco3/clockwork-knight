@@ -28,20 +28,6 @@ Halve the main thread's 0.07 ms per animated grinner step, 0.04 ms of it the Ani
 
 Stopped by the dev: the styles may replace the realistic grinner's animation. Unfinished work sits on branch `worktree-agent-acaf02137d1409f1e`.
 
-## Styles: let a style reach ichor, haze and glow
-
-### Task description
-
-A style cannot yet change three things: `Burst`'s ichor drops and splinters keep realistic looks that `dress()` never sees; `dev/siege.gd` sets fog density after `air()`, so a style cannot thin the haze; and glow is off. Let `scripts/style.gd` reach them, then use it in the built styles.
-
-### Open questions
-
-- None.
-
-### Status
-
-Under way on Opus high, for Gouache dusk, Pulp and Folio.
-
 ## Styles: Jujutsu Kaisen, hill and grinner
 
 ### Task description

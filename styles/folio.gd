@@ -6,7 +6,9 @@ extends Style
 ## grinner, a storybook goblin built by tools/folio, its round trees beyond the walls, arrows and bombs, and the
 ## realistic knight and towers, which keep their models, each finish repainted from the style's palette. The ground
 ## is a sage meadow in flat patches, the grass a few pen flicks to a tuft, the sky a wash with rows of inked clouds
-## and far hills, blasts opaque puffs that the lens inks round. The haze of distance is the paper showing through.
+## and far hills, blasts opaque puffs that the lens inks round. The haze of distance is the paper showing through,
+## as thick as HAZES of the fog each scene asks for. A blow spatters blue-black ink for ichor, and flicks brass
+## sparks and chips of wood off the knight, each inked round by the lens.
 ##
 ## No glow and no sky light: the light is all drawn. Over the screen go only the ink and a faint vignette.
 
@@ -38,11 +40,16 @@ const SHAFT := Color(0.83, 0.71, 0.52)
 const HEAD := Color(0.62, 0.67, 0.76)
 const ELIXIR := Color(0.72, 0.92, 0.55)
 const GRAIN := 256
+## The share of the fog a scene asks for that the paper's haze lays on, measured as Environment.fog_density.
+const HAZES := 0.55
+const ICHOR := Color(0.13, 0.15, 0.29)
 
 static var _grain: ImageTexture
 
 var _paints := {}
 var _parts := {}
+var _sprays := {}
+var _thickens := 0.0055
 var _rng := RandomNumberGenerator.new()
 
 
@@ -71,7 +78,6 @@ func air(env: Environment, sun: DirectionalLight3D) -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	env.tonemap_exposure = 1.0
 	env.tonemap_white = 1.0
-	env.glow_enabled = false
 	env.fog_enabled = false  # the haze is the paper: styles/folio/ink.gdshaderinc
 	env.adjustment_enabled = false
 	sun.light_color = Color.WHITE
@@ -82,6 +88,17 @@ func air(env: Environment, sun: DirectionalLight3D) -> void:
 	sun.shadow_normal_bias = 2.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.directional_shadow_max_distance = 70.0
+
+
+func haze(realistic: float) -> float:
+	_thickens = realistic * HAZES
+	for look: ShaderMaterial in _paints.values():
+		look.set_shader_parameter("thickens", _thickens)
+	return realistic
+
+
+func glow(air: Environment) -> void:
+	air.glow_enabled = false
 
 
 func ground(scanned: ShaderMaterial) -> Material:
@@ -162,6 +179,8 @@ func dress(made: Node3D, kind: StringName) -> void:
 			bombs.material_override = _flat(ELIXIR, 0.5, _part("bomb"))
 		&"blasts":
 			(made as Blasts).material_override = _shaded("blast.gdshader")
+		&"ichor", &"sparks", &"splinters":
+			_spray(made as Burst, kind)
 		&"outdoors":
 			for land: MeshInstance3D in made.get_node("Ground").find_children("*", "MeshInstance3D", true, false):
 				land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # the land is shaded by how it faces
@@ -178,6 +197,7 @@ func _shaded(shader: String) -> ShaderMaterial:
 	var look := ShaderMaterial.new()
 	look.shader = load(FOLDER_OWN + shader)
 	look.set_shader_parameter("sun_way", _sunward())
+	look.set_shader_parameter("thickens", _thickens)
 	return look
 
 
@@ -222,6 +242,47 @@ func _flat(colour: Color, glow: float, part: float, face: ShaderMaterial = null)
 				look.set_shader_parameter(given, face.get_shader_parameter(given))
 		_paints[key] = look
 	return _paints[key]
+
+
+## Dresses a spray a blow throws in ink and paint, each kind's mesh and look made once, each its own part so the
+## lens inks it round: fewer, fatter drops of blue-black ink drawn out along their flight, brass flicks half lit
+## from within, chips of the knight's wood. Their strokes lie along the mesh's own UV.
+func _spray(burst: Burst, kind: StringName) -> void:
+	if not _sprays.has(kind):
+		var mesh: PrimitiveMesh
+		var colour: Color = PALETTE["wood"]
+		var shines := 0.0
+		var share := 1.0
+		match kind:
+			&"ichor":
+				var drop := SphereMesh.new()
+				drop.radius = 0.018
+				drop.height = 0.07
+				drop.radial_segments = 6
+				drop.rings = 3
+				mesh = drop
+				colour = ICHOR
+				share = 0.55
+			&"sparks":
+				mesh = BoxMesh.new()
+				(mesh as BoxMesh).size = Vector3(0.008, 0.065, 0.008)
+				colour = PALETTE["brass"]
+				shines = 0.6
+				share = 0.6
+			_:
+				mesh = BoxMesh.new()
+				(mesh as BoxMesh).size = Vector3(0.013, 0.04, 0.006)
+		var look := _shaded("figure.gdshader")
+		look.set_shader_parameter("points", false)
+		look.set_shader_parameter("colour", colour)
+		look.set_shader_parameter("glow", shines)
+		look.set_shader_parameter("part", _part(kind))
+		look.set_shader_parameter("limiter", _limiter())
+		_paints[kind] = look
+		_sprays[kind] = [mesh, look, share]
+	burst.mesh = _sprays[kind][0]
+	burst.material_override = _sprays[kind][1]
+	burst.amount = maxi(roundi(burst.amount * _sprays[kind][2]), 1)
 
 
 ## Repaints a realistic figure's finishes from the palette, by the names its model gives them; a finish not in it

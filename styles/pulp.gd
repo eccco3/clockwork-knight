@@ -10,7 +10,9 @@ extends Style
 ## Over the view goes the lens, ink lines where depth breaks and surfaces crease, their weight swelling and
 ## thinning by what each surface writes into its roughness; over the picture goes the page. The noise everything
 ## is printed with is one small texture laid in each surface's own space, never over the screen, so it holds as
-## the view moves. No glow and no sky light: the light is all printed.
+## the view moves. No sky light and no haze: the light is all printed, and far off is printed as flatly as near.
+## Only what burns hot glows past the page's white: the rim, the flash's heart and the fire's, and sparks. A blow
+## throws spot-black ichor in fat drops, and hot orange sparks and chips of wood off the knight.
 
 const FOLDER_OWN := "res://styles/pulp/"
 const GRINNER := "res://assets/models/pulp_grinner.glb"
@@ -36,10 +38,15 @@ const STEEL := Color(0.78, 0.84, 0.92)
 const FLETCH := Color(0.86, 0.19, 0.17)
 const ELIXIR := Color(0.6, 1.0, 0.34)
 const PRINT := 256
+## The glow round what burns past white, and how far past it a blast's hottest burns.
+const GLOW := 0.6
+const BLOOM := 0.7
+const SPARK := Color(1.0, 0.36, 0.08)
 
 static var _noise: ImageTexture
 
 var _paints := {}
+var _sprays := {}
 var _rng := RandomNumberGenerator.new()
 
 
@@ -66,7 +73,6 @@ func air(env: Environment, sun: DirectionalLight3D) -> void:
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	env.tonemap_white = 1.0
-	env.glow_enabled = false
 	env.fog_enabled = false  # the plain the land gives way to is printed: styles/pulp/ground.gdshader
 	env.adjustment_enabled = false
 	sun.light_color = Color.WHITE
@@ -77,6 +83,20 @@ func air(env: Environment, sun: DirectionalLight3D) -> void:
 	sun.shadow_normal_bias = 2.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 	sun.directional_shadow_max_distance = 60.0
+
+
+func haze(_realistic: float) -> float:
+	return 0.0
+
+
+## Glow only past the page's white, keeping its hue, and none spread over the page.
+func glow(air: Environment) -> void:
+	air.glow_enabled = true
+	air.glow_intensity = GLOW
+	air.glow_bloom = 0.0
+	air.glow_hdr_threshold = 1.0
+	air.glow_hdr_scale = 1.0
+	air.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 
 
 func ground(scanned: ShaderMaterial) -> Material:
@@ -151,7 +171,10 @@ func dress(made: Node3D, kind: StringName) -> void:
 			var blasts := made as Blasts
 			var look := _shaded("blast.gdshader")
 			look.set_shader_parameter("sun", Basis.from_euler(Vector3(deg_to_rad(-SUN.x), deg_to_rad(SUN.y), 0.0)).z)
+			look.set_shader_parameter("bloom", BLOOM)
 			blasts.material_override = look
+		&"ichor", &"sparks", &"splinters":
+			_spray(made as Burst, kind)
 		&"outdoors":
 			for land: MeshInstance3D in made.get_node("Ground").find_children("*", "MeshInstance3D", true, false):
 				land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # a hill's own shade would hide what climbs it
@@ -186,6 +209,36 @@ func _flat(colour: Color, glow := 0.0, face: ShaderMaterial = null) -> ShaderMat
 				look.set_shader_parameter(given, face.get_shader_parameter(given))
 		_paints[key] = look
 	return _paints[key]
+
+
+## Dresses a spray a blow throws in print, each kind's mesh and look made once: fewer, fatter drops of spot black
+## drawn out along their flight, which the lens rings and the rim catches; hot orange sparks, burning past
+## white and never ringed (styles/pulp/spark.gdshader); chips of the knight's wood.
+func _spray(burst: Burst, kind: StringName) -> void:
+	if not _sprays.has(kind):
+		match kind:
+			&"ichor":
+				var drop := SphereMesh.new()
+				drop.radius = 0.017
+				drop.height = 0.075
+				drop.radial_segments = 6
+				drop.rings = 3
+				_sprays[kind] = [drop, _flat(INK), 0.55]
+			&"sparks":
+				var streak := BoxMesh.new()
+				streak.size = Vector3(0.012, 0.09, 0.012)
+				var hot := ShaderMaterial.new()
+				hot.shader = load(FOLDER_OWN + "spark.gdshader")
+				hot.set_shader_parameter("colour", SPARK)
+				hot.set_shader_parameter("bloom", BLOOM)
+				_sprays[kind] = [streak, hot, 0.7]
+			_:
+				var chip := BoxMesh.new()
+				chip.size = Vector3(0.012, 0.038, 0.006)
+				_sprays[kind] = [chip, _flat(WOOD), 1.0]
+	burst.mesh = _sprays[kind][0]
+	burst.material_override = _sprays[kind][1]
+	burst.amount = maxi(roundi(burst.amount * _sprays[kind][2]), 1)
 
 
 ## Repaints a realistic figure's wood, metal, leather and cloth as flat colour, each finish its own.

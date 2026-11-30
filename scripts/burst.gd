@@ -2,8 +2,9 @@ class_name Burst
 extends CPUParticles3D
 ## A spray thrown once where a blow lands, freed when the last of it has settled: dark ichor from a grinner's
 ## wound, and sparks and splinters off the knight's brass and wood. Each kind's look is made once and shared, and
-## every bit shrinks away at the end of its life. No more than MOST are thrown in one frame: where a blast
-## strikes a crowd at once, the rest go unseen in it.
+## every bit shrinks away at the end of its life; the Style in use dresses each as &"ichor", &"sparks" or
+## &"splinters" before it is thrown. No more than MOST are thrown in one frame: where a blast strikes a crowd at
+## once, the rest go unseen in it.
 
 const MOST := 6
 
@@ -19,7 +20,7 @@ static func ichor(parent: Node, at: Vector3, way: Vector3, much := 1.0) -> void:
 	drop.height = 0.05
 	drop.radial_segments = 6
 	drop.rings = 4
-	_throw(parent, at, way + Vector3.UP * 0.5, drop, _look(&"ichor", func() -> Material:
+	_throw(parent, &"ichor", at, way + Vector3.UP * 0.5, drop, _look(&"ichor", func() -> Material:
 		var m := StandardMaterial3D.new()
 		m.albedo_color = Color(0.16, 0.015, 0.02)
 		m.roughness = 0.12
@@ -31,7 +32,7 @@ static func ichor(parent: Node, at: Vector3, way: Vector3, much := 1.0) -> void:
 static func splinters(parent: Node, at: Vector3, way: Vector3, much := 1.0) -> void:
 	var streak := BoxMesh.new()
 	streak.size = Vector3(0.004, 0.05, 0.004)
-	_throw(parent, at, way + Vector3.UP * 0.3, streak, _look(&"spark", func() -> Material:
+	_throw(parent, &"sparks", at, way + Vector3.UP * 0.3, streak, _look(&"sparks", func() -> Material:
 		var m := StandardMaterial3D.new()
 		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		m.albedo_color = Color(1.0, 0.62, 0.26)
@@ -41,7 +42,7 @@ static func splinters(parent: Node, at: Vector3, way: Vector3, much := 1.0) -> v
 		return m), roundi(14 * much), 0.32, Vector2(2.5, 6.0), 50.0, Vector2(0.5, 1.4), true)
 	var chip := BoxMesh.new()
 	chip.size = Vector3(0.007, 0.03, 0.004)
-	_throw(parent, at, way + Vector3.UP * 0.6, chip, _look(&"splinter", func() -> Material:
+	_throw(parent, &"splinters", at, way + Vector3.UP * 0.6, chip, _look(&"splinters", func() -> Material:
 		var m := StandardMaterial3D.new()
 		m.albedo_color = Color(0.72, 0.5, 0.27)
 		m.roughness = 0.8
@@ -54,10 +55,10 @@ static func _look(kind: StringName, make: Callable) -> Resource:
 	return _looks[kind]
 
 
-## Throws `amount` of `mesh` at once from `at`, `spread` degrees about `way`, drawn out along their flight if
-## `along` and tumbling if not. Emitting waits until it stands at `at`.
-static func _throw(parent: Node, at: Vector3, way: Vector3, mesh: Mesh, look: Material, amount: int, lifetime: float,
-		speed: Vector2, spread: float, size: Vector2, along: bool) -> void:
+## Throws `amount` of `mesh`, a spray of `kind`, at once from `at`, `spread` degrees about `way`, drawn out along
+## their flight if `along` and tumbling if not. Emitting waits until it stands at `at`.
+static func _throw(parent: Node, kind: StringName, at: Vector3, way: Vector3, mesh: Mesh, look: Material, amount: int,
+		lifetime: float, speed: Vector2, spread: float, size: Vector2, along: bool) -> void:
 	if _frame != Engine.get_process_frames():
 		_frame = Engine.get_process_frames()
 		_thrown = 0
@@ -94,6 +95,7 @@ static func _throw(parent: Node, at: Vector3, way: Vector3, mesh: Mesh, look: Ma
 	if not along:
 		b.angular_velocity_min = -720.0
 		b.angular_velocity_max = 720.0
+	Style.now().dress(b, kind)
 	b.finished.connect(b.queue_free)
 	parent.add_child(b)
 	b.global_position = at
