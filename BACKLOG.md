@@ -54,7 +54,7 @@ The dev wants an anime style in the manner of Chainsaw Man or Jujutsu Kaisen: on
 
 ### Status
 
-Redo, one fresh agent per take. Jujutsu Kaisen sketched: `dev/styles/anime/jjk/`, figures by `tools/anime/jjk/`; indigo night with cyan and red edge light, violet cursed-energy blasts, black-and-white impact frames, motion on twos; GPU 2.8 ms on the worst mob against realistic 6.5. Sheet and clip in `dev/shots/styles/anime/jjk/`. Chainsaw Man under way in `csm/`. The first pass, `dev/styles/anime/curse.gd`, can go once the dev picks.
+Both sketched, sheets and clips in `dev/shots/styles/anime/`. Jujutsu Kaisen (`dev/styles/anime/jjk/`): indigo night, cyan and red edge light, cursed-energy blasts, impact frames, motion on twos; GPU 2.8 ms against realistic 6.5. Chainsaw Man, Cinema cel (`csm/`): muted daylight grade, thin warm line, cumulus and utility poles, scaffold towers, fireballs, motion held; GPU 3.7 ms against 6.6; no blood on hits. Figures by `tools/anime/`. Waits on the dev's pick; the first pass, `curse.gd`, then goes.
 
 ## Styles: Pulp, hill and grinner
 
