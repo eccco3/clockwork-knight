@@ -42,11 +42,11 @@ A style cannot yet change three things: `Burst`'s ichor drops and splinters keep
 
 Not started. Found by a style build since cut.
 
-## Styles: sketch two anime takes, like Chainsaw Man and like Jujutsu Kaisen
+## Styles: Jujutsu Kaisen, hill and grinner
 
 ### Task description
 
-The dev wants an anime style in the manner of Chainsaw Man or Jujutsu Kaisen: one take after each show's look, never their content. The first pass (`dev/styles/anime/`) read as reskins of the cel kit's blockouts. Redo both wholeheartedly: figures modelled anew in anime proportion and design, the line, shading, painted backgrounds, cameras, effects and motion of each show, beyond the cel kit where needed. Contact sheet and clips in `dev/shots/styles/anime/`. The dev picks one; it then gets a hill-and-grinner and a knight-and-towers item.
+The dev chose this sketch to build: in the manner of Jujutsu Kaisen's look, never its content or setting: two-tone cel paint under heavy ink, hard cyan and red edge light on a deep indigo night, cursed-energy blasts in flat ink-edged shapes, black-and-white impact frames, motion on twos. Sketch: `dev/shots/styles/anime/jjk/sheet.png`, `dev/styles/anime/jjk/`. Build it as a Style in `styles/` for the siege's T: ground, grass, sky, lighting, screen passes and the grinner, with large effort, the best the siege holds at the cap. Fixed: layout, gameplay sizes, counts, `BUDGET` with outline passes. Deliver screenshots, turnarounds and a clip.
 
 ### Open questions
 
@@ -54,7 +54,49 @@ The dev wants an anime style in the manner of Chainsaw Man or Jujutsu Kaisen: on
 
 ### Status
 
-Both sketched, sheets and clips in `dev/shots/styles/anime/`. Jujutsu Kaisen (`dev/styles/anime/jjk/`): indigo night, cyan and red edge light, cursed-energy blasts, impact frames, motion on twos; GPU 2.8 ms against realistic 6.5. Chainsaw Man, Cinema cel (`csm/`): muted daylight grade, thin warm line, cumulus and utility poles, scaffold towers, fireballs, motion held; GPU 3.7 ms against 6.6; no blood on hits. Figures by `tools/anime/`. Waits on the dev's pick; the first pass, `curse.gd`, then goes.
+Not started; queued.
+
+## Styles: Jujutsu Kaisen, knight and towers
+
+### Task description
+
+Finish the Jujutsu Kaisen style: the knight and both towers built anew with large effort, their proportions, silhouettes, rigs and animation timing its own, keeping only gameplay sizes and `BUDGET`. Take the show's line, shading, light and motion, not its setting: the sketch's shrine towers are a starting point to rethink. Deliver screenshots, turnarounds and a clip.
+
+### Open questions
+
+- None.
+
+### Status
+
+Not started; waits on the dev cutting styles once the hill-and-grinner builds are in.
+
+## Styles: Chainsaw Man, hill and grinner
+
+### Task description
+
+The dev chose this sketch to build: in the manner of Chainsaw Man's look, never its content or setting: a muted grade, a thin warm line, one hard warm shade, a white rim, painted cumulus, charring fireballs, held drawings, low long lenses. No modern setting: poles, wires, modern clothes. Sketch: `dev/shots/styles/anime/csm/sheet.png`, `dev/styles/anime/csm/`. Build it as a Style in `styles/` for the siege's T: ground, grass, sky, lighting, screen passes and the grinner, with large effort, the best the siege holds at the cap. Fixed: layout, gameplay sizes, counts, `BUDGET` with outline passes. Deliver screenshots, turnarounds and a clip.
+
+### Open questions
+
+- None.
+
+### Status
+
+Not started; queued.
+
+## Styles: Chainsaw Man, knight and towers
+
+### Task description
+
+Finish the Chainsaw Man style: the knight and both towers built anew with large effort, their proportions, silhouettes, rigs and animation timing its own, keeping only gameplay sizes and `BUDGET`. Take the show's line, shading, light and motion, not its setting: no scaffolding, tarps or other modern dress from the sketch. Deliver screenshots, turnarounds and a clip.
+
+### Open questions
+
+- None.
+
+### Status
+
+Not started; waits on the dev cutting styles once the hill-and-grinner builds are in.
 
 ## Styles: Pulp, hill and grinner
 
