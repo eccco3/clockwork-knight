@@ -40,7 +40,7 @@ When `call:spawn` or a style switch frees the waddlers, towers log "!is_inside_t
 
 ### Status
 
-Not started. Seen by the pooling work; not yet confirmed on the code before it.
+Under way on Sonnet high. Seen by the pooling work; not yet confirmed on the code before it.
 
 ## Styles: let a style reach ichor, haze and glow
 
@@ -110,7 +110,7 @@ The dev chose this sketch to build: in the manner of Blue Prince's look, never i
 
 ### Status
 
-Not started; queued, three agents at most at once.
+Under way on Opus max, by the dev's exception to the agent limit.
 
 ## Styles: Folio, knight and towers
 
