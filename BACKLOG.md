@@ -54,7 +54,7 @@ Measure real siege play in the art style at full render scale, at the 60 fps cap
 
 ### Status
 
-Running. Realistic real play took 6.9 ms, 71 W; 43 W came only near 3.5 ms. The art style's worst mob takes 2.4 ms.
+Waits until no other agent runs: other agents' builds broke its runs. Harness kept in `dev/shots/power/`. Realistic real play took 6.9 ms, 71 W; 43 W came only near 3.5 ms. The art style's worst mob takes 2.4 ms.
 
 ## Art style: the hall, without the workshop
 
