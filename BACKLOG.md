@@ -14,11 +14,25 @@ The dev chose Folio (`styles/folio.gd`) as the game's art style and keeps its li
 
 Running.
 
-## Art style: knight and towers
+## Art style: the knight
 
 ### Task description
 
-Build the knight and both towers anew in the game's art style (`styles/folio.gd`), with large effort: proportions, silhouettes, rigs and animation timing its own, keeping only gameplay sizes and `BUDGET`. Start from the sketch's half-timbered follies, `dev/shots/styles/draughted/sheet.png`. Today they wear the realistic models repainted, which read busy at a distance. Deliver turnarounds, siege shots and a clip.
+Build the knight anew in the game's art style (`styles/folio.gd`), with large effort: proportions, silhouette, rig and animation timing its own, keeping only gameplay sizes, her moves' timing in play and `BUDGET`. Today she wears the realistic model repainted, which reads busy at a distance. Deliver turnarounds, contact sheets of her clips, siege shots and a clip.
+
+### Open questions
+
+- None.
+
+### Status
+
+Running.
+
+## Art style: the towers
+
+### Task description
+
+Build both towers anew in the game's art style (`styles/folio.gd`), with large effort: proportions, silhouettes, rigs and animation timing their own, keeping only gameplay sizes, firing points and `BUDGET`. Start from the sketch's half-timbered follies, `dev/shots/styles/draughted/sheet.png`. Today they wear the realistic oak trestles repainted, which read busy at a distance. Deliver turnarounds, siege shots and a clip.
 
 ### Open questions
 
