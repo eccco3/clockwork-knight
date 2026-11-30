@@ -9,4 +9,3 @@ script = ExtResource("1")
 arrow_tower = ExtResource("2")
 lobber_tower = ExtResource("3")
 metadata/playable = "Siege"
-metadata/t_does = "style"

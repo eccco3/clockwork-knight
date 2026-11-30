@@ -8,9 +8,7 @@ extends Outdoors
 ## Each that falls lies a while, sinks away and is laid by, and one more comes in at the foot, no more than one a
 ## frame: one laid by stands up again there as new, or while none is, a new one is built. R starts the siege over.
 ##
-## Frame time shows at the top right (dev/meter.gd). T takes up the next Style, SKETCHES' among them, and rebuilds the hill in it under
-## the fight as it stands: she, her view and every living waddler keep their places and their health, while
-## missiles, blasts and the fallen go.
+## Frame time shows at the top right (dev/meter.gd).
 ##
 ## Tower sites stand about halfway up, each on a small terrace and facing down the slope along its +Z: Marker3Ds in
 ## the group SITES, also listed by sites(kind), their metadata `kind` arrow or lobber. Each holds a Tower, an
@@ -22,7 +20,7 @@ extends Outdoors
 ## figures have animated a frame since the last; call:blast:<count>[,<metres>] bursts that many harmless blasts
 ## at once, evenly round her and <metres> from her (by default BLAST), the first straight along +Z;
 ## call:cadence:<near>,<far> sets the distances of Cadence's rates for comparing them, and call:rings marks them;
-## call:style[:<title>] does as T, or takes up the style of that title; call:tally prints what the view holds of
+## call:tally prints what the view holds of
 ## each kind of figure; call:meter prints the frame times on screen. Timed with perf:start and perf:stop, the
 ## siege as it comes and then the worst of it, all sixty mobbing her under every tower's fire:
 ##
@@ -110,14 +108,7 @@ var _counted := Vector2i.ZERO  ## the frame of the last census, and Cadence's st
 var _rng := RandomNumberGenerator.new()
 
 
-## Sketched styles not yet built into res://styles, offered here too.
-const SKETCHES: Array[String] = ["res://dev/styles/anime/jjk/jjk.gd", "res://dev/styles/anime/csm/cinema_cel.gd"]
-
-
 func _ready() -> void:
-	for path: String in SKETCHES:
-		if not Style.all().any(func(style: Style) -> bool: return style.get_script().resource_path == path):
-			Style.all().append((load(path) as GDScript).new())
 	grinners = false
 	_rim.seed = 23
 	_rim.frequency = 0.4
@@ -135,12 +126,6 @@ func _ready() -> void:
 func _process(_dt: float) -> void:
 	if _up < waddlers:
 		_enter()
-
-
-func _unhandled_input(e: InputEvent) -> void:
-	if e is InputEventKey and e.pressed and not e.echo and e.physical_keycode == KEY_T:
-		style()
-		get_viewport().set_input_as_handled()
 
 
 func height(x: float, z: float) -> float:
@@ -241,36 +226,6 @@ func rings() -> void:
 	add_child(layer)
 
 
-func style(title := "") -> void:
-	var was := Style.now()
-	if Style.use(title) == was:
-		return
-	var knight := _knight()
-	var health := knight.health.left
-	var view := Vector3(knight.camera.yaw, knight.camera.pitch, knight.camera.distance)
-	start = Vector2(knight.position.x, knight.position.z)
-	start_facing = knight.facing
-	var living := _pack.get_children().filter(func(g: Node) -> bool: return g is Grinner and g.health.alive())
-	for n in get_children():
-		if n != _meter:
-			remove_child(n)
-			n.queue_free()
-	_raise()
-	knight = _knight()
-	knight.health.left = health
-	knight.camera.yaw = view.x
-	knight.camera.pitch = view.y
-	knight.camera.distance = view.z
-	_up = 0
-	_down = 0
-	for g: Grinner in living:
-		_add_waddler(g.position, g.rotation.y).health.left = g.health.left
-	while _up < waddlers:
-		_enter()
-	_reserve()
-	print("siege: style %s" % Style.now().title)
-
-
 func meter() -> void:
 	_meter.report()
 
@@ -349,7 +304,7 @@ func _knight() -> Player:
 	return get_node("Player")
 
 
-## Builds the hill, its towers and the knight, where `start` puts her, in the Style in use.
+## Builds the hill, its towers and the knight, where `start` puts her, in the game's Style.
 func _raise() -> void:
 	_terraces.clear()
 	var sites := _place_sites()
@@ -365,7 +320,6 @@ func _raise() -> void:
 	knight.health.hurt.connect(func(_hit: Hit) -> void:
 		if not mortal:
 			knight.health.left = knight.health.most)
-	_meter.note = "T  style: %s" % Style.now().title
 
 
 ## The foot's radius in the direction of x, z.

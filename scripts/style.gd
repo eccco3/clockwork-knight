@@ -1,9 +1,8 @@
 class_name Style
 extends RefCounted
-## A look for the whole game. This one is the realistic look, which changes nothing. Another style is one script
-## in res://styles that extends Style, sets its `title` and overrides a function below for each thing it replaces,
-## whole; what it leaves alone stays realistic. Every script there is on offer after this one, in the order of
-## their file names, so a style should load what it brings when asked for it, not preload it.
+## A look for the whole game. This one is the realistic build, which changes nothing; the game's look is the one
+## script in res://styles that extends Style, sets its `title` and overrides a function below for each thing it
+## replaces, whole: what it leaves alone stays as built. This one stands in only while res://styles is empty.
 ##
 ## A style may depart from the realistic build in everything it draws: its figures' scenes with their own models,
 ## rigs, clips and animation trees (figure), the ground, the grass, the sky, the fog and the lighting (ground, tuft,
@@ -12,40 +11,25 @@ extends RefCounted
 ## their counts, the scripts that move and fight them, and the budget (dev/siege.gd's BUDGET, a total for each
 ## figure whatever its skeleton or shapes).
 ##
-## Whatever is built asks Style.now() as it is built, so taking up another style with use() restyles only what is
-## built afterwards: dev/siege.gd's T rebuilds its scene in the next.
+## Whatever is built asks Style.now() as it is built.
 
 const FOLDER := "res://styles"
 
-static var _all: Array[Style] = []
-static var _now := 0
+static var _now: Style
 
 var title := "Realistic"
 
 
-## Every style on offer, the realistic one first.
-static func all() -> Array[Style]:
-	if _all.is_empty():
-		_all.append(Style.new())
-		if DirAccess.dir_exists_absolute(FOLDER):
-			var files := Array(DirAccess.get_files_at(FOLDER))
-			files.sort()
-			for file: String in files:
-				if file.get_extension() == "gd":
-					_all.append((load(FOLDER.path_join(file)) as GDScript).new())
-	return _all
-
-
-## The style in use.
+## The style in use: the first script in res://styles by file name, or this one.
 static func now() -> Style:
-	return all()[_now]
-
-
-## Takes up the style titled `title`, or without one the style after the one in use, and returns it.
-static func use(title := "") -> Style:
-	var titles := all().map(func(style: Style) -> String: return style.title)
-	_now = titles.find(title) if title in titles else (_now + 1) % titles.size()
-	return now()
+	if not _now:
+		_now = Style.new()
+		if DirAccess.dir_exists_absolute(FOLDER):
+			var files := Array(DirAccess.get_files_at(FOLDER)).filter(func(f: String) -> bool: return f.get_extension() == "gd")
+			files.sort()
+			if files:
+				_now = (load(FOLDER.path_join(files[0])) as GDScript).new()
+	return _now
 
 
 ## What `realistic`, a figure's scene, is called: its file's name, as grinner, scuttler, knight, arrow_tower or

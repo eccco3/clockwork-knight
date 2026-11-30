@@ -37,7 +37,7 @@ A roguelite of escort runs outdoors; the workshop and hall are the safe hub.
 - `scenes/outdoors.tscn` builds the grinner's foggy ground on load.
 - `dev/` tests the game; `builders/` builds in Godot; `tools/`, hidden from Godot, builds and fetches assets.
 - `scripts/`: player controller, animator, camera rig; `looks.gd` makes figures' wood, metal and eye materials; fighters carry `Health`, `Hurtbox`, `Strike`.
-- `scripts/style.gd`: a style, one script in `styles/`, replaces figures' scenes, air, haze, glow, ground, grass, hits' sprays, screen passes: the siege's T.
+- `scripts/style.gd`: the game's look, Folio (`styles/folio.gd`), replaces figures' scenes, air, haze, glow, ground, grass, hits' sprays, screen passes; what it leaves alone stays as built.
 - Lamps are baked; only the fire is live. `scripts/hall.gd` makes those marked `lights_characters` light the Characters layer only, and `shadows_characters` cancelling pairs that leave character shadows on the baked floor.
 - `addons/lightmap_bake` presses the editor's bake button.
 - `tools/sculpt/` is the characters' shared toolkit.
