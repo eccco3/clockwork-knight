@@ -125,17 +125,3 @@ Once the art style draws the knight, towers, grinner, scuttler and hall, delete 
 ### Status
 
 Waits on the other art style items.
-
-## Plan the run with the dev
-
-### Task description
-
-Keep settling the run's design with the dev in the main chat; this is not a subagent task. Then split the plan into backlog items: the escort area and payload, the retinue and their AI, the captains, items, level-ups and attributes, the curves, and the headless simulation with its bot playing the knight.
-
-### Open questions
-
-- None yet.
-
-### Status
-
-Planning with the dev. The run's shape, sides, commands and growth are settled.
