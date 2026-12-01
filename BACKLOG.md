@@ -1,19 +1,5 @@
 # Backlog
 
-## Art style: power and heat
-
-### Task description
-
-Measure real siege play in the art style at full render scale, at the 60 fps cap, as the realistic look was measured: GPU time, power and temperature after five minutes from a cool start, and frame pacing, on the worst mob too. Measure only while nothing else loads the machine (`quiet.py --timing` waits for that). If it sits in the cool range, near 43 W, the render-scale test is cut; otherwise recommend the scales and upscalers to try.
-
-### Open questions
-
-- None.
-
-### Status
-
-Waits until no other agent runs: other agents' builds broke its runs. Harness kept in `dev/shots/power/`. Realistic real play took 6.9 ms, 71 W; 43 W came only near 3.5 ms. The art style's worst mob takes 2.4 ms.
-
 ## Art style: the scuttler; cut the minion
 
 ### Task description
@@ -32,7 +18,7 @@ Waits for a free slot.
 
 ### Task description
 
-Fix the art style's known faults: the lobber's hatched haze pools float off slopes; cross-hatching reads as netting up close; the distant round trees all look alike; steep lobs kink away from the trebuchet's sling, which neither tips with the aim; steep crossbow shots pass through its rail; tower plinths stand outside their collision; the grinner's hair reads as a cap and its shoulders pinch when raised; the knight's arm crosses her face mid-swing; the hall's lamp patches are blotchy; ink lines and hatching shimmer as the camera moves. Keep the GPU time. Deliver before-and-after shots.
+Fix the art style's known faults: the lobber's hatched haze pools float off slopes; cross-hatching reads as netting up close; the distant round trees all look alike; steep lobs kink away from the trebuchet's sling, which neither tips with the aim; steep crossbow shots pass through its rail; tower plinths stand outside their collision; the grinner's hair reads as a cap and its shoulders pinch when raised; the knight's arm crosses her face mid-swing; the hall's lamp patches are blotchy; ink lines and hatching shimmer as the camera moves; spawning grinners hitch frames. Keep the GPU time. Deliver before-and-after shots.
 
 ### Open questions
 
