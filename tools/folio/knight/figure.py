@@ -11,11 +11,49 @@ line where one part meets another (styles/folio/figure.gdshader). Points are met
 left, -Y forward, +Z up.
 """
 import numpy as np
-from ..form import Form, srgb
+from ..form import ROUND, Form, Tube, srgb
 
 X, Y, Z = np.eye(3)
 AHEAD = -Y
 
+
+
+def _tube(form, stations, colour, sides, step, across=(1.0, 0.0, 0.0), phase=0.5, flat=None):
+    """As Form.tube was when she was built, every station kept: lofts a tube through `stations` and returns where its skin lies. `colour` is one paint (r, g, b, part) or
+    is called with (t, turn, where) at a face's middle. A tube whose end faces the eye, as an eye does, has its
+    strokes laid straight across the plane of the two axes `flat` instead, lest they whorl round its pole."""
+    tube = Tube(stations, across)
+    ts = [0.0]
+    for k in range(len(stations) - 1):
+        n = max(1, int(np.ceil(np.linalg.norm(tube.centres[k + 1] - tube.centres[k]) / step)))
+        ts += [k + (m + 1) / n for m in range(n)]
+    rings, along, before = [], 0.0, tube.centres[0]
+    for t in ts:
+        centre, u, v, r = tube.frame(t)
+        along += np.linalg.norm(centre - before)
+        before = centre
+        hold = tube.hold(t)
+        if r.max() < 1e-6:
+            ring, round_ = [form._point(centre, hold)] * sides, ROUND
+        else:
+            ring = []
+            for s in range(sides):
+                _, (x, y), _, _ = tube.offset(t, (s + phase) / sides)
+                ring.append(form._point(centre + x * u + y * v, hold))
+            girth = sum(np.linalg.norm(form.pts[ring[s]] - form.pts[ring[s - 1]]) for s in range(sides))
+            round_ = max(1.0, np.round(girth / ROUND)) * ROUND
+        rings.append((t, centre, ring, round_, along))
+    for (t0, c0, lower, r0, a0), (t1, c1, upper, r1, a1) in zip(rings[:-1], rings[1:]):
+        for s in range(sides):
+            n = (s + 1) % sides
+            turn0, turn1 = (s + phase) / sides, (s + 1 + phase) / sides
+            where = np.mean([form.pts[c] for c in (lower[s], lower[n], upper[n], upper[s])], axis=0)
+            shade = colour(0.5 * (t0 + t1), ((s + 0.5 + phase) / sides) % 1.0, where) if callable(colour) else colour
+            corners = [lower[s], lower[n], upper[n], upper[s]]
+            uvs = [(turn0 * r0, a0), (turn1 * r0, a0), (turn1 * r1, a1), (turn0 * r1, a1)] if flat is None else \
+                [(np.dot(form.pts[c], flat[0]), np.dot(form.pts[c], flat[1])) for c in corners]
+            form._face(corners, uvs, shade, 0.5 * (c0 + c1))
+    return tube
 
 def _paint(colour, part):
     return np.append(srgb(colour), 0.45 + 0.038 * part)
@@ -194,13 +232,13 @@ def _ball(form, centre, r, colour, hold, sides, step, squash=(1.0, 1.0, 1.0)):
     for f in (-1.0, -0.96, -0.82, -0.58, -0.3, 0.0, 0.3, 0.58, 0.82, 0.96, 1.0):
         s = np.sqrt(max(1.0 - f * f, 0.0))
         rows.append((c + (0.0, 0.0, f * r * squash[2]), (r * s * squash[0], r * s * squash[1], r * s * squash[1]) if s > 0.0 else 0.0, hold))
-    form.tube(rows, colour, sides, step)
+    _tube(form, rows, colour, sides, step)
 
 
 def _along(start, way, stations, hold, colour, form, sides, step, across=X):
     """A tube along `way` from `start`: stations (metres along, radii)."""
     way = _unit(way)
-    form.tube([(start + way * s, r, hold) for s, r in stations], colour, sides, step, across=across)
+    _tube(form, [(start + way * s, r, hold) for s, r in stations], colour, sides, step, across=across)
 
 
 def _bands(spans, base, band):
@@ -214,7 +252,7 @@ def _head(form, side, sides, step, small):
     head = {"Head": 1.0}
     rows = [(SKULL + (0.0, 0.0, f * (UP if f > 0.0 else DOWN)), _head_radii(f) if abs(f) < 1.0 else 0.0, head)
             for f in (-1.0, -0.97, -0.88, -0.7, -0.45, -0.2, 0.0, 0.25, 0.5, 0.72, 0.88, 0.97, 1.0)]
-    form.tube(rows, PAL["face"], sides, step)
+    _tube(form, rows, PAL["face"], sides, step)
     few = max(6, sides // 2)
     _ball(form, face_at(0.0, -0.03, -0.006), 0.014, PAL["nose"], head, few, 1.0)
 
@@ -223,7 +261,7 @@ def _head(form, side, sides, step, small):
             x0, z0 = flip * 0.062, -0.034
             out = _face_out(x0, z0)
             p = face_at(x0, z0)
-            form.tube([(p - out * 0.004, 0.0, head), (p, 0.018, head), (p + out * 0.0018, 0.016, head),
+            _tube(form, [(p - out * 0.004, 0.0, head), (p, 0.018, head), (p + out * 0.0018, 0.016, head),
                        (p + out * 0.0022, 0.0, head)], PAL["cheek"], few, 1.0, across=X, flat=(X, Z))
         xs = np.linspace(-0.022, 0.022, 9)
         form.sheet([[face_at(x, -0.074 + 0.9 * x * x + dz, 0.0015) for x in xs] for dz in (0.0032, -0.0032)],
@@ -238,11 +276,11 @@ def _head(form, side, sides, step, small):
     p, flip = EYES["_l"], 1.0
     out = _face_out(EYE[0], EYE[1])
     eye = {"eye_l": 1.0}
-    side.tube([(p - out * 0.006, 0.0, eye), (p, (0.0105, 0.0145), eye), (p + out * 0.0035, (0.0095, 0.013), eye),
+    _tube(side, [(p - out * 0.006, 0.0, eye), (p, (0.0105, 0.0145), eye), (p + out * 0.0035, (0.0095, 0.013), eye),
                (p + out * 0.005, 0.0, eye)], PAL["eye"], few, 1.0, across=X, flat=(X, Z))
     if small:
         g = p + out * 0.0052 + (0.0035, 0.0, 0.006)
-        side.tube([(g - out * 0.002, 0.0, eye), (g, 0.0032, eye), (g + out * 0.0012, 0.0, eye)], PAL["glint"], 6, 1.0,
+        _tube(side, [(g - out * 0.002, 0.0, eye), (g, 0.0032, eye), (g + out * 0.0012, 0.0, eye)], PAL["glint"], 6, 1.0,
                   across=X, flat=(X, Z))
 
 
@@ -281,16 +319,16 @@ HELM = [-0.152, -0.148, -0.13, -0.11, -0.08, -0.04, 0.0, 0.03, 0.05, 0.06, 0.066
 def _helm(form, sides, step, small):
     head = {"Head": 1.0}
     rows = [(SKULL + (0.0, 0.0, dz), _helm_ring(dz) if 0 < k < len(HELM) - 1 else 0.0, head) for k, dz in enumerate(HELM)]
-    form.tube(rows, PAL["steel"], sides, step)
+    _tube(form, rows, PAL["steel"], sides, step)
     # the brow band, round the helm over her forehead
     band = [(0.071, 0.0), (0.0712, 0.006), (0.093, 0.006), (0.0932, 0.0)]
-    form.tube([(SKULL + (0.0, 0.0, dz), _helm_ring(dz) + out if out else 0.0, head) for dz, out in band], PAL["brass"],
+    _tube(form, [(SKULL + (0.0, 0.0, dz), _helm_ring(dz) + out if out else 0.0, head) for dz, out in band], PAL["brass"],
               sides, step)
     # the crest, from her brow over the crown to her nape, and the socket her plume stands in
     crest = [SKULL + (0.0, -_helm_ring(dz)[2], dz) for dz in (0.082, 0.11, 0.135, 0.155)] + \
         [SKULL + (0.0, 0.0, 0.173)] + [SKULL + (0.0, _helm_ring(dz)[1], dz) for dz in (0.155, 0.13, 0.09, 0.04, 0.0)]
     if small:
-        form.tube([(crest[0] + (0.0, 0.004, -0.004), 0.0, head)] + [(p, (0.008, 0.012, 0.012), head) for p in crest] +
+        _tube(form, [(crest[0] + (0.0, 0.004, -0.004), 0.0, head)] + [(p, (0.008, 0.012, 0.012), head) for p in crest] +
                   [(crest[-1] + (0.0, -0.004, -0.008), 0.0, head)], PAL["brass"], 8, step, across=X)
     socket = SKULL + (0.0, 0.035, 0.162)
     _along(socket, PLUME[0] - socket, [(0.0, 0.0), (0.002, 0.02), (0.05, 0.017), (0.056, 0.019), (0.062, 0.0)], head,
@@ -301,7 +339,7 @@ def _plume(form, sides, step):
     holds = [{"Head": 1.0}, {"plume": 1.0}, {"plume": 1.0}, {"plume": 0.5, "plume_tip": 0.5}, {"plume_tip": 1.0},
              {"plume_tip": 1.0}, {"plume_tip": 1.0}, {"plume_tip": 1.0}]
     radii = [0.016, (0.042, 0.03), (0.056, 0.036), (0.06, 0.036), (0.056, 0.032), (0.046, 0.027), (0.03, 0.018), 0.0]
-    form.tube([(p, r, h) for p, r, h in zip(PLUME, radii, holds)],
+    _tube(form, [(p, r, h) for p, r, h in zip(PLUME, radii, holds)],
               lambda t, turn, where: PAL["hem"] if t > 5.3 else PAL["cloth"], sides, step, across=X)
 
 
@@ -314,22 +352,22 @@ def _torso(form, sides, step, small):
             return PAL["leather"] if z > 0.966 else PAL["cloth"]
         coat = abs(turn - 0.75) < 0.17 or abs(turn - 0.25) < 0.17 or z > 1.37
         return PAL["cloth"] if coat else PAL["steel"]
-    form.tube([((0.0, y, z), r, hold) for z, y, r, hold in TORSO], colour, sides, step)
+    _tube(form, [((0.0, y, z), r, hold) for z, y, r, hold in TORSO], colour, sides, step)
     belt = {"pelvis": 0.6, "spine_01": 0.4}
     rows = []
     for z, out in ((0.966, 0.0), (0.9662, 0.009), (1.012, 0.009), (1.0122, 0.0)):
         y, r = _rows_at(TORSO, z)
         rows.append(((0.0, y, z), r + out if out else 0.0, belt))
-    form.tube(rows, PAL["leather"], sides, step)
+    _tube(form, rows, PAL["leather"], sides, step)
     front = chest_at(0.0, 0.989)
     _along(front + (0.0, 0.02, 0.0), AHEAD, [(0.0, 0.0), (0.0005, (0.032, 0.025)), (0.03, (0.032, 0.025)),
                                              (0.036, (0.026, 0.02)), (0.038, 0.0)], belt, PAL["brass"], form, 8, 1.0, across=X)
     # the gorget, a brass collar on which her helm turns
     neck = {"spine_03": 1.0}
-    form.tube([((0.0, 0.0, 1.415), 0.0, neck), ((0.0, 0.0, 1.418), (0.122, 0.1, 0.104), neck),
+    _tube(form, [((0.0, 0.0, 1.415), 0.0, neck), ((0.0, 0.0, 1.418), (0.122, 0.1, 0.104), neck),
                ((0.0, 0.0, 1.44), (0.112, 0.092, 0.096), neck), ((0.0, 0.0, 1.462), (0.082, 0.072, 0.074), neck),
                ((0.0, 0.0, 1.478), (0.06, 0.056, 0.056), neck), ((0.0, 0.0, 1.48), 0.0, neck)], PAL["brass"], sides, step)
-    form.tube([((0.0, 0.0, 1.43), 0.0, neck), ((0.0, 0.0, 1.44), 0.047, neck), ((0.0, -0.003, 1.52), 0.047, {"neck_01": 1.0}),
+    _tube(form, [((0.0, 0.0, 1.43), 0.0, neck), ((0.0, 0.0, 1.44), 0.047, neck), ((0.0, -0.003, 1.52), 0.047, {"neck_01": 1.0}),
                ((0.0, -0.005, 1.57), 0.046, {"Head": 1.0}), ((0.0, -0.005, 1.6), 0.0, {"Head": 1.0})], PAL["wood"],
               max(8, sides // 2), step)
     if small:
@@ -340,7 +378,7 @@ def _window(form, sides, small):
     """The window on her breast: a brass ring on the surcoat round a dark well, her gears turning in it."""
     chest = {"spine_03": 1.0}
     ring = [chest_at(WINDOW_R * np.cos(a), WINDOW[2] + WINDOW_R * np.sin(a), 0.006) for a in np.linspace(0.0, 2.0 * np.pi, 25)]
-    form.tube([(p, (0.012, 0.009), chest) for p in ring], PAL["brass"], max(6, sides // 3), 0.02, across=-Y)
+    _tube(form, [(p, (0.012, 0.009), chest) for p in ring], PAL["brass"], max(6, sides // 3), 0.02, across=-Y)
     well = [[chest_at(r * np.cos(a), WINDOW[2] + r * np.sin(a), 0.002) for a in np.linspace(0.0, 2.0 * np.pi, 25)]
             for r in (WINDOW_R, 0.6 * WINDOW_R, 0.25 * WINDOW_R, 0.0)]
     form.sheet(well, PAL["window"], chest, WINDOW + (0.0, 0.2, 0.0))
@@ -379,7 +417,7 @@ def _key(form, sides, step, small):
     hub = KEY + (0.0, 0.125, 0.0)
     _ball(form, hub, 0.026, PAL["brass"], key, 12, step, squash=(1.0, 0.7, 1.0))
     for flip in (1.0, -1.0):
-        form.tube([(hub + (flip * 0.012, 0.0, 0.0), 0.0, key), (hub + (flip * 0.03, 0.0, 0.0), (0.03, 0.011), key),
+        _tube(form, [(hub + (flip * 0.012, 0.0, 0.0), 0.0, key), (hub + (flip * 0.03, 0.0, 0.0), (0.03, 0.011), key),
                    (hub + (flip * 0.07, 0.0, 0.0), (0.05, 0.013), key), (hub + (flip * 0.105, 0.0, 0.0), (0.042, 0.012), key),
                    (hub + (flip * 0.125, 0.0, 0.0), (0.02, 0.009), key), (hub + (flip * 0.13, 0.0, 0.0), 0.0, key)],
                   PAL["brass"], max(8, sides // 2), step, across=Z)
@@ -421,7 +459,7 @@ def _arm(form, sides, step, small):
         rows = [(0.0, 0.0), (0.006, 0.042), (0.024, 0.075), (0.048, 0.094), (0.075, 0.104), (0.098 + length, 0.108),
                 (0.112 + length, 0.108), (0.113 + length, 0.06), (0.114 + length, 0.0)]
         rim = 0.098 + length
-        form.tube([(top + ARM * s, r * scale, pauldron) for s, r in rows],
+        _tube(form, [(top + ARM * s, r * scale, pauldron) for s, r in rows],
                   lambda t, turn, where, top=top, rim=rim: PAL["brass"] if np.dot(where - top, ARM) > rim - 0.004 else PAL["steel"],
                   sides, step, across=AHEAD)
     _ball(form, ELBOW, 0.042, PAL["brass"], {"upperarm_l": 1.0}, sides, step)
@@ -437,7 +475,7 @@ def _arm(form, sides, step, small):
     palm = _unit(np.cross(ARM, AHEAD))           # toward her middle, as the left hand hangs
     base = WRIST + ARM * 0.03 + palm * 0.02 - across * 0.02
     tip = GRIP + palm * 0.03 + AHEAD * 0.045
-    form.tube([(base - ARM * 0.012, 0.0, hand), (base, 0.015, hand), (_on(base, tip, 0.6), 0.014, hand), (tip, 0.012, hand),
+    _tube(form, [(base - ARM * 0.012, 0.0, hand), (base, 0.015, hand), (_on(base, tip, 0.6), 0.014, hand), (tip, 0.012, hand),
                (tip + AHEAD * 0.01, 0.0, hand)], PAL["leather"], max(6, sides // 2), step)
 
 
@@ -456,20 +494,20 @@ def _leg(form, sides, step, small):
                         (0.3, (0.046, 0.045, 0.049)), (0.33, (0.045, 0.044, 0.048)), (0.331, 0.0)], calf, PAL["steel"], form,
            sides, step, across=X)
     # the boot: a turned-down leather cuff, a blue shaft, foot and toe, and a ball at the ankle
-    form.tube([((ANKLE[0], ANKLE[1], 0.235), 0.0, calf), ((ANKLE[0], ANKLE[1], 0.234), 0.066, calf),
+    _tube(form, [((ANKLE[0], ANKLE[1], 0.235), 0.0, calf), ((ANKLE[0], ANKLE[1], 0.234), 0.066, calf),
                ((ANKLE[0], ANKLE[1], 0.205), 0.064, calf), ((ANKLE[0], ANKLE[1], 0.2), 0.0, calf)], PAL["leather"], sides, step)
-    form.tube([((ANKLE[0], ANKLE[1], 0.21), 0.0, calf), ((ANKLE[0], ANKLE[1], 0.205), 0.059, calf),
+    _tube(form, [((ANKLE[0], ANKLE[1], 0.21), 0.0, calf), ((ANKLE[0], ANKLE[1], 0.205), 0.059, calf),
                ((ANKLE[0], ANKLE[1], 0.13), 0.056, calf), ((ANKLE[0], ANKLE[1], 0.11), 0.0, calf)], PAL["deep"], sides, step)
     _ball(form, ANKLE, 0.054, PAL["deep"], foot, sides, step)
     x = ANKLE[0]
     rows = [(0.128, 0.062, 0.0, 0.0, 0.0), (0.122, 0.062, 0.036, 0.04, 0.058), (0.095, 0.066, 0.047, 0.05, 0.064),
             (0.045, 0.07, 0.053, 0.055, 0.068), (-0.015, 0.06, 0.056, 0.046, 0.058), (-0.065, 0.049, 0.057, 0.036, 0.047),
             (-0.1, 0.043, 0.057, 0.031, 0.041)]
-    form.tube([((x, y, zc), (a, u, d) if a > 0.0 else 0.0, foot) for y, zc, a, u, d in rows], PAL["deep"], sides, step,
+    _tube(form, [((x, y, zc), (a, u, d) if a > 0.0 else 0.0, foot) for y, zc, a, u, d in rows], PAL["deep"], sides, step,
               across=X)
     rows = [(-0.08, 0.042, 0.0, 0.0, 0.0), (-0.085, 0.042, 0.056, 0.031, 0.04), (-0.13, 0.037, 0.055, 0.029, 0.035),
             (-0.17, 0.033, 0.047, 0.025, 0.031), (-0.197, 0.031, 0.03, 0.017, 0.021), (-0.207, 0.031, 0.0, 0.0, 0.0)]
-    form.tube([((x, y, zc), (a, u, d) if a > 0.0 else 0.0, ball) for y, zc, a, u, d in rows], PAL["deep"], sides, step,
+    _tube(form, [((x, y, zc), (a, u, d) if a > 0.0 else 0.0, ball) for y, zc, a, u, d in rows], PAL["deep"], sides, step,
               across=X)
 
 
@@ -478,10 +516,10 @@ def _sword(form, sides, step, small):
     hold = {"weapon_r": 1.0}
     at = lambda s: SWORD + AHEAD * s
     _ball(form, at(POMMEL), 0.027, PAL["brass"], hold, max(8, sides // 2), step)
-    form.tube([(at(POMMEL + 0.02), 0.0, hold), (at(POMMEL + 0.024), 0.017, hold), (at(-0.1), 0.0165, hold),
+    _tube(form, [(at(POMMEL + 0.02), 0.0, hold), (at(POMMEL + 0.024), 0.017, hold), (at(-0.1), 0.0165, hold),
                (at(0.0), 0.016, hold), (at(GUARD - 0.008), 0.016, hold), (at(GUARD - 0.006), 0.0, hold)], PAL["leather"],
               max(6, sides // 3), step)
-    form.tube([(at(GUARD) + Z * 0.11, 0.0, hold), (at(GUARD) + Z * 0.104, (0.019, 0.016), hold),
+    _tube(form, [(at(GUARD) + Z * 0.11, 0.0, hold), (at(GUARD) + Z * 0.104, (0.019, 0.016), hold),
                (at(GUARD) + Z * 0.085, (0.012, 0.011), hold), (at(GUARD) + Z * 0.03, (0.014, 0.012), hold),
                (at(GUARD), (0.018, 0.014), hold), (at(GUARD) - Z * 0.03, (0.014, 0.012), hold),
                (at(GUARD) - Z * 0.085, (0.012, 0.011), hold), (at(GUARD) - Z * 0.104, (0.019, 0.016), hold),
@@ -494,7 +532,7 @@ def _sword(form, sides, step, small):
         along = np.dot(where - SWORD, AHEAD)
         flat = min(abs(turn - 0.25), abs(turn - 0.75)) < 0.03
         return PAL["fuller"] if small and flat and along < 0.66 else PAL["steel"]
-    form.tube([(at(s), r, hold) for s, r in blade], paint, 16 if small else 4, step, across=Z, phase=0.5)
+    _tube(form, [(at(s), r, hold) for s, r in blade], paint, 16 if small else 4, step, across=Z, phase=0.5)
 
 
 def build(kind):
