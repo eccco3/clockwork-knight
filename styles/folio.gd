@@ -3,7 +3,7 @@ extends Style
 ## lit and one soft blue-grey shade, and hatched in the shade by a pen whose strokes lie along each surface's own
 ## coordinates (styles/folio/ink.gdshaderinc); over the whole view the lens inks contours, folds and the meetings of
 ## parts in uneven lines (styles/folio/lens.gdshader). One material (styles/folio/figure.gdshader) paints its own
-## grinner, a storybook goblin, and towers, half-timbered follies, built by tools/folio, its round trees, arrows
+## grinner, drawn after the realistic one, and towers, half-timbered follies, built by tools/folio, its round trees, arrows
 ## and bombs, and the realistic knight, which keeps its model, each finish repainted from the palette. The ground
 ## is a sage meadow in flat patches, the grass a few pen flicks to a tuft, the sky a wash with rows of inked clouds
 ## and far hills, blasts opaque puffs that the lens inks round. The haze of distance is the paper showing through,

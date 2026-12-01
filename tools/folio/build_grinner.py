@@ -86,8 +86,8 @@ def contact_sheet(path, skeleton, action):
 
 
 def reach():
-    """How far ahead of its root a knuckle comes while each attack's hit window is open, for scripts/grinner.gd's
-    ATTACKS to land on a foe standing in their reach."""
+    """How far ahead of its root the end of a striking edge, a middle finger's middle joint, comes while each
+    attack's hit window is open, for scripts/grinner.gd's ATTACKS to land on a foe standing in their reach."""
     for name, marks in KIND.marks.items():
         if "hit" not in marks:
             continue
@@ -97,7 +97,7 @@ def reach():
             if marks["hit"] <= frame / FPS <= marks["recover"]:
                 carried = motion.solve(clip(frame / frames))
                 root = motion.at(carried["root"], figure.JOINTS["root"])
-                far = max([far] + [(root - motion.at(carried["claw" + s], figure.JOINTS["claw" + s]))[1] for s in ("_l", "_r")])
+                far = max([far] + [(root - motion.at(carried["tip" + s], figure.JOINTS["tip" + s]))[1] for s in ("_l", "_r")])
         print("REACH %-7s %.2f m" % (name, far))
 
 
@@ -118,7 +118,7 @@ def main():
     actions = {name: motion.record(skeleton, name, clip, frames) for name, (clip, frames) in KIND.clips.items()
                if opt("--out") or not only or name == only}
     motion.use(skeleton, None)
-    motion.strike(skeleton, {})
+    motion.unposed(skeleton)
 
     if opt("--out"):
         skeleton["marks"], skeleton["gait"] = KIND.marks, KIND.gait
@@ -129,7 +129,7 @@ def main():
                       export_all_vertex_colors=False, export_active_vertex_color_when_no_material=True)
         for track in list(skeleton.animation_data.nla_tracks):
             skeleton.animation_data.nla_tracks.remove(track)
-        motion.strike(skeleton, {})
+        motion.unposed(skeleton)
     if opt("--shots"):
         shots = opt("--shots")
         show(levels, levels[0])
@@ -138,7 +138,7 @@ def main():
             clip, frames = KIND.clips[name]
             motion.strike(skeleton, clip(float(seconds) * FPS / frames))
             turnaround(os.path.join(shots, "pose_%s.png" % name.lower()), VIEWS, 2.4)
-            motion.strike(skeleton, {})
+            motion.unposed(skeleton)
         if "--sheets" not in bl.argv or not only:
             turnaround(os.path.join(shots, "turnaround.png"), VIEWS)
             for ob in levels[1:]:

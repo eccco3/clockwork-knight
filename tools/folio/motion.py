@@ -2,20 +2,21 @@
 
 Controls are degrees and metres in the figure's own terms, all 0 at rest: `travel` moves the root ahead; the hips
 shift (hips_x to its left, hips_fwd, hips_up) and every part of the trunk turns (<part>_pitch forward, _yaw to its
-left, _roll onto its left side); the nose droops (nose_pitch) and swings (nose_yaw), the cap and its tail tip
-(cap_pitch, cap_roll, tip_pitch, tip_roll) and the ears sweep (ear_back, ear_droop).
+left, _roll onto its left side).
 
 Hands and feet are put where they should be, relative to the root, and the limbs bend to reach them: a hand by
 hand_x outward, hand_fwd and hand_up from where its wrist rests, a foot likewise by foot_x, foot_fwd and foot_up.
-The elbow swings outward by elbow_out and skyward by elbow_up, the knee by knee_out and knee_up. A hand hangs
-fingers down however the arm lies, turned by hand_pitch (fingers forward), hand_out (fingers outward) and
-hand_yaw; `claw` curls the claws up toward its palm. A foot turns by foot_pitch (toes down) and foot_yaw
+Elbow and knee bend as they do at rest, the knee the wrong way, backward; elbow_out and knee_out swing them
+outward from there, elbow_up and knee_up skyward. A hand hangs fingers down, its palm to the leg, however the arm
+lies, turned by hand_pitch (fingers forward), hand_out (fingers outward) and hand_yaw; `claw` curls the fingers
+toward the palm at the knuckles and the joints beyond. A foot turns by foot_pitch (toes down) and foot_yaw
 (outward).
 """
 import numpy as np
-from .figure import JOINTS, BONES
+from .figure import JOINTS, BONES, HAND
 
-AHEAD, BACK = np.array((0.0, -1.0, 0.0)), np.array((0.0, 1.0, 0.0))
+FINGERWARD, THUMBWARD = HAND.dir((0.0, 0.0, 1.0)), HAND.dir((0.0, 1.0, 0.0))
+HANG = np.degrees(np.arctan2(FINGERWARD[0], -FINGERWARD[2]))     # how far out along the arm the hand lies at rest
 
 
 def _turn(axis, degrees):
@@ -55,6 +56,33 @@ def _frame(along, pole):
     return m
 
 
+def _turning(axis, degrees):
+    """A turn of `degrees` about `axis`, a unit vector through the origin."""
+    k = np.asarray(axis, dtype=np.float64)
+    a = np.radians(degrees)
+    cross = np.array(((0.0, -k[2], k[1]), (k[2], 0.0, -k[0]), (-k[1], k[0], 0.0)))
+    m = np.eye(4)
+    m[:3, :3] = np.eye(3) + np.sin(a) * cross + (1.0 - np.cos(a)) * cross @ cross
+    return m
+
+
+def _splay(top, joint, end):
+    """Degrees outward from straight back that a limb's middle joint bends at rest."""
+    line = end - top
+    off = joint - top - np.dot(joint - top, line) / np.dot(line, line) * line
+    return np.degrees(np.arctan2(off[0], off[1]))
+
+
+def _pole(rest, flip, out, up):
+    """Which way a limb's middle joint bends: back, turned `rest` + `out` degrees outward and `up` skyward."""
+    up = np.radians(up)
+    return rz(-flip * (rest + out))[:3, :3] @ np.array((0.0, np.cos(up), np.sin(up)))
+
+
+ELBOW_SPLAY = _splay(JOINTS["upperarm_l"], JOINTS["forearm_l"], JOINTS["hand_l"])
+KNEE_SPLAY = _splay(JOINTS["thigh_l"], JOINTS["shin_l"], JOINTS["foot_l"])
+
+
 def _carry(joint, end, hinge, to_joint, to_end, to_hinge):
     """Carries a rigid bone from where it rests, `joint` to `end`, to lie from `to_joint` to `to_end`."""
     return shift(to_joint) @ _frame(to_end - to_joint, to_hinge) @ _frame(end - joint, hinge).T @ shift(-joint)
@@ -80,33 +108,32 @@ def solve(c):
     d["hips"] = d["root"] @ shift((g("hips_x"), -g("hips_fwd"), g("hips_up"))) @ about(JOINTS["hips"], trunk("hips"))
     for bone in ("spine", "chest", "neck", "head"):
         d[bone] = d[BONES[bone][0]] @ about(JOINTS[bone], trunk(bone))
-    d["nose"] = d["head"] @ about(JOINTS["nose"], rz(g("nose_yaw")) @ rx(-g("nose_pitch")))
-    d["cap"] = d["head"] @ about(JOINTS["cap"], ry(g("cap_roll")) @ rx(g("cap_pitch")))
-    d["cap_tip"] = d["cap"] @ about(JOINTS["cap_tip"], ry(g("tip_roll")) @ rx(g("tip_pitch")))
     for side, flip in (("_l", 1.0), ("_r", -1.0)):
         s = lambda name: g(name + side)
         j = lambda name: JOINTS[name + side]
         long = lambda a, b: np.linalg.norm(j(b) - j(a))
-        d["ear" + side] = d["head"] @ about(j("ear"), rz(flip * s("ear_back")) @ ry(flip * s("ear_droop")))
+        mirror = np.array((flip, 1.0, 1.0))
 
-        up = np.radians(s("elbow_up"))
-        pole = rz(-flip * s("elbow_out"))[:3, :3] @ np.array((0.0, np.cos(up), np.sin(up)))
+        pole = _pole(ELBOW_SPLAY, flip, s("elbow_out"), s("elbow_up"))
         shoulder = at(d["chest"], j("upperarm"))
         wrist = at(d["root"], j("hand") + (flip * s("hand_x"), -s("hand_fwd"), s("hand_up")))
         elbow, wrist, pole = _bend(shoulder, wrist, long("upperarm", "forearm"), long("forearm", "hand"), pole)
-        d["upperarm" + side] = _carry(j("upperarm"), j("forearm"), BACK, shoulder, elbow, pole)
-        d["forearm" + side] = _carry(j("forearm"), j("hand"), BACK, elbow, wrist, pole)
+        rest = _pole(ELBOW_SPLAY, flip, 0.0, 0.0)
+        d["upperarm" + side] = _carry(j("upperarm"), j("forearm"), rest, shoulder, elbow, pole)
+        d["forearm" + side] = _carry(j("forearm"), j("hand"), rest, elbow, wrist, pole)
         d["hand" + side] = shift(wrist) @ rz(flip * s("hand_yaw")) @ ry(-flip * s("hand_out")) @ rx(-s("hand_pitch")) \
-            @ shift(-j("hand"))
-        d["claw" + side] = d["hand" + side] @ about(j("claw"), rx(s("claw")))
+            @ ry(flip * HANG) @ shift(-j("hand"))
+        curl = s("claw")
+        d["claw" + side] = d["hand" + side] @ about(j("claw"), _turning(THUMBWARD * mirror, -flip * curl))
+        d["tip" + side] = d["claw" + side] @ about(j("tip"), _turning(THUMBWARD * mirror, -flip * (0.9 * max(curl, 0.0) + 0.2 * min(curl, 0.0))))
 
-        up = np.radians(s("knee_up"))
-        pole = rz(flip * (s("knee_out") + 0.5 * s("foot_yaw")))[:3, :3] @ np.array((0.0, -np.cos(up), np.sin(up)))
+        pole = _pole(KNEE_SPLAY, flip, s("knee_out") - 0.5 * s("foot_yaw"), s("knee_up"))
         hip = at(d["hips"], j("thigh"))
         ankle = at(d["root"], j("foot") + (flip * s("foot_x"), -s("foot_fwd"), s("foot_up")))
         knee, ankle, pole = _bend(hip, ankle, long("thigh", "shin"), long("shin", "foot"), pole)
-        d["thigh" + side] = _carry(j("thigh"), j("shin"), AHEAD, hip, knee, pole)
-        d["shin" + side] = _carry(j("shin"), j("foot"), AHEAD, knee, ankle, pole)
+        rest = _pole(KNEE_SPLAY, flip, 0.0, 0.0)
+        d["thigh" + side] = _carry(j("thigh"), j("shin"), rest, hip, knee, pole)
+        d["shin" + side] = _carry(j("shin"), j("foot"), rest, knee, ankle, pole)
         d["foot" + side] = shift(ankle) @ rz(flip * s("foot_yaw")) @ rx(s("foot_pitch")) @ shift(-j("foot"))
     return d
 
@@ -139,6 +166,13 @@ def strike(ob, controls):
             pb.matrix_basis = (pb.parent.bone.matrix_local.inverted() @ rest).inverted() @ (parent.inverted() @ posed)
         else:
             pb.matrix_basis = rest.inverted() @ posed
+
+
+def unposed(ob):
+    """Stands the figure as it was built, its arms out along its sides."""
+    from mathutils import Matrix
+    for pb in ob.pose.bones:
+        pb.matrix_basis = Matrix.Identity(4)
 
 
 def use(ob, action):
