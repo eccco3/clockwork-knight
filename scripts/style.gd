@@ -95,8 +95,8 @@ func overlay() -> ShaderMaterial:
 
 ## Restyles `made`, which has just been built and dressed as the realistic look has it. `kind` says what it is: a
 ## figure by kind() of its scene, the scene's &"arrows", &"bombs" or &"blasts", a Burst about to be thrown, as
-## &"ichor", &"sparks" or &"splinters", or a whole scene, as &"outdoors". A Burst is thrown at every blow, so
-## what dresses it is made once and shared; it may change its mesh, look, amount, sizes and flight.
+## &"ichor", &"sparks" or &"splinters", or a whole scene, as &"outdoors" or &"hall". A Burst is thrown at every
+## blow, so what dresses it is made once and shared; it may change its mesh, look, amount, sizes and flight.
 func dress(_made: Node3D, _kind: StringName) -> void:
 	pass
 

@@ -41,7 +41,7 @@ The dev's design is in `DESIGN.md`, changed only with the dev's permission.
 - Lamps are baked; only the fire is live. `scripts/hall.gd` makes those marked `lights_characters` light the Characters layer only, and `shadows_characters` cancelling pairs that leave character shadows on the baked floor.
 - `addons/lightmap_bake` presses the editor's bake button.
 - `tools/sculpt/` is the characters' shared toolkit.
-- `tools/knight/` builds the knight, `assets/textures/knight/face_paint.png` and its placement `face_paint.json`; `tools/build_hall.py` and `builders/hall_*.gd` build the hall; `tools/workshop_shell.py` sizes the workshop beyond its east doors.
+- `tools/knight/` builds the knight, `assets/textures/knight/face_paint.png` and its placement `face_paint.json`; `tools/build_hall.py` and `builders/hall_*.gd` build the hall, which Folio repaints from the bake in `styles/folio/hall.gd`.
 - Only stand-ins such as `KnightShadow` (`tools/knight/shadow.py`) cast figures' shadows.
 - `tools/grinner/` builds the grinner and four-legged scuttler, hand-keyed, and `tools/folio/` Folio's grinner on its design; `import_grinner.gd` adds its AnimationTree; `scripts/grinner.gd` moves both. `dev/stage.tscn` stands models, `dev/waddler.tscn` or `scuttler.tscn` moving.
 - `tools/minion/` builds the unrigged minion; `tools/sculpt/levels.gd` chains detail levels, proven by `dev/detail_check.gd -- <model>`.

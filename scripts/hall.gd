@@ -42,6 +42,7 @@ func _ready() -> void:
 			_keep_live(l, characters)
 		else:
 			l.queue_free()
+	Style.now().stage(self, &"hall")
 
 
 func _keep_live(l: Light3D, lit_layers: int) -> void:

@@ -201,6 +201,8 @@ func dress(made: Node3D, kind: StringName) -> void:
 			for land: MeshInstance3D in made.get_node("Ground").find_children("*", "MeshInstance3D", true, false):
 				land.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # the land is shaded by how it faces
 			_plant(made)
+		&"hall":
+			load(FOLDER_OWN + "hall.gd").dress(self, made)
 
 
 ## The way to the sun, in the world.

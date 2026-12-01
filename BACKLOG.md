@@ -14,20 +14,6 @@ Measure real siege play in the art style at full render scale, at the 60 fps cap
 
 Waits until no other agent runs: other agents' builds broke its runs. Harness kept in `dev/shots/power/`. Realistic real play took 6.9 ms, 71 W; 43 W came only near 3.5 ms. The art style's worst mob takes 2.4 ms.
 
-## Art style: the hall, without the workshop
-
-### Task description
-
-Cut the workshop: return the hall to how it stood before it, at ff7746d (the workshop came in at 078631d), dropping the east doors, the workshop, the apartment corner and `tools/workshop_shell.py`, and keeping later work that isn't the workshop's. Then draw the hall in the game's art style, with large effort: its materials, baked lamps, live fire and the figures in it, keeping its layout. Rebake. Deliver screenshots from the playtest's views and a clip.
-
-### Open questions
-
-- None.
-
-### Status
-
-Waits for a free slot.
-
 ## Art style: the scuttler; cut the minion
 
 ### Task description
@@ -46,7 +32,7 @@ Waits for a free slot.
 
 ### Task description
 
-Fix the art style's known faults: the lobber's hatched haze pools float off slopes; cross-hatching reads as netting up close; the distant round trees all look alike; steep lobs kink away from the trebuchet's sling, which neither tips with the aim; steep crossbow shots pass through its rail; tower plinths stand outside their collision; the grinner's hair reads as a cap and its shoulders pinch when raised; the knight's arm crosses her face mid-swing. Keep the GPU time. Deliver before-and-after shots.
+Fix the art style's known faults: the lobber's hatched haze pools float off slopes; cross-hatching reads as netting up close; the distant round trees all look alike; steep lobs kink away from the trebuchet's sling, which neither tips with the aim; steep crossbow shots pass through its rail; tower plinths stand outside their collision; the grinner's hair reads as a cap and its shoulders pinch when raised; the knight's arm crosses her face mid-swing; the hall's lamp patches are blotchy. Keep the GPU time. Deliver before-and-after shots.
 
 ### Open questions
 
