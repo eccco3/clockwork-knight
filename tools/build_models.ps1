@@ -25,6 +25,8 @@ try {
     '--', '--kind', 'scuttler', '--out', 'assets/models/scuttler.glb')
   Invoke-Step 'folio' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/folio/build_grinner.py',
     '--', '--out', 'assets/models/folio_grinner.glb')
+  Invoke-Step 'folio knight' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/folio/build_knight.py',
+    '--', '--out', 'assets/models/folio_knight.glb')
   Invoke-Step 'minion' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/minion/build_minion.py',
     '--', '--out', 'assets/models/minion.glb')
   Invoke-Step 'tower' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/tower/build_tower.py',
@@ -35,7 +37,7 @@ try {
     '--', '--out', 'assets/models/folio_arrow_tower.glb')
   Invoke-Step 'f-lobber' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/folio/build_tower.py',
     '--', '--kind', 'lobber', '--out', 'assets/models/folio_lobber_tower.glb')
-  foreach ($model in 'hall', 'knight', 'grinner', 'scuttler', 'folio_grinner', 'minion', 'arrow_tower', 'lobber_tower',
+  foreach ($model in 'hall', 'knight', 'grinner', 'scuttler', 'folio_grinner', 'folio_knight', 'minion', 'arrow_tower', 'lobber_tower',
     'folio_arrow_tower', 'folio_lobber_tower') {
     if (-not (Test-Path "assets\models\$model.glb")) { throw "$model.glb was not written" }
   }

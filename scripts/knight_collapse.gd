@@ -1,5 +1,5 @@
 class_name KnightCollapse
-## The knight's death, keyed here because her build's clips have none. It carries on from the last frame of
+## The knight's death, keyed here because the realistic build's clips have none. It carries on from the last frame of
 ## Hit_Chest: her knees give and she drops onto them, toes tucked under, bows over them as her arms go slack and
 ## her sword sinks until its tip finds the ground, and runs down in three last ticks of her clockwork.
 ##
@@ -57,8 +57,10 @@ const FOLLOWS := {"pauldron_l": ["upperarm_l", 1.0], "pauldron_r": ["upperarm_r"
 	"couter_r": ["lowerarm_r", 0.5], "poleyn_l": ["calf_l", 0.5], "poleyn_r": ["calf_r", 0.5]}
 
 
-## Adds the clip to her AnimationPlayer's clips.
+## Adds the clip to her AnimationPlayer's clips, unless her build keyed one of its own.
 static func add_to(player: AnimationPlayer, skel: Skeleton3D) -> void:
+	if player.has_animation(NAME):
+		return
 	var from := player.get_animation(FROM)
 	var start := Start.new(skel, from)
 	var clip := Animation.new()

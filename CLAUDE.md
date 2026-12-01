@@ -18,7 +18,7 @@ The dev's design is in `DESIGN.md`, changed only with the dev's permission.
 - All models, the Godot import and the lightmap: `tools\build_models.ps1`. Needed after cloning.
 - Lightmap alone: `godot --editor --path . res://scenes/hall.tscn -- bake-lightmaps` takes fourteen minutes; `draft` two. Rebake after rebuilding.
 - Materials, then scene: `godot --headless --path . --script res://builders/hall_materials.gd`, then `hall_scene.gd`.
-- Knight: `blender --background --python tools/knight/build_knight.py -- --out assets/models/knight.glb` (80 s), then `godot --path . --headless --import`. `--seat culet|armour` replaces her tabard.
+- Knight: `blender --background --python tools/knight/build_knight.py -- --out assets/models/knight.glb` (80 s), then `godot --path . --headless --import`. `--seat culet|armour` replaces her tabard. Folio's: `tools/folio/build_knight.py` (30 s).
 - Grinner: `blender --background --python tools/grinner/build_grinner.py -- --out assets/models/grinner.glb` (seven minutes), then import; `--kind scuttler` for `scuttler.glb`. `--shots dir` adds turnarounds; `--clay a.png` alone previews the bare mesh.
 - A style's own figures: `tools/<style>/build_*.py`, each run by `build_models.ps1`.
 - Minion, towers (`tools/tower/build_tower.py`, `--kind lobber`): likewise (ten, fifteen seconds), dressed by `minion.gd`, `*_tower.gd`; `--detail 0.5` halves a tower's triangles.
@@ -37,7 +37,7 @@ The dev's design is in `DESIGN.md`, changed only with the dev's permission.
 - `scenes/outdoors.tscn` builds the grinner's foggy ground on load.
 - `dev/` tests the game; `builders/` builds in Godot; `tools/`, hidden from Godot, builds and fetches assets.
 - `scripts/`: player controller, animator, camera rig; `looks.gd` makes figures' wood, metal and eye materials; fighters carry `Health`, `Hurtbox`, `Strike`.
-- `scripts/style.gd`: the game's look, Folio (`styles/folio.gd`), replaces figures' scenes, air, haze, glow, ground, grass, hits' sprays, screen passes; what it leaves alone stays as built.
+- `scripts/style.gd`: the game's look, Folio (`styles/folio.gd`), replaces figures, air, ground, grass, sprays and screen passes; the rest stays as built.
 - Lamps are baked; only the fire is live. `scripts/hall.gd` makes those marked `lights_characters` light the Characters layer only, and `shadows_characters` cancelling pairs that leave character shadows on the baked floor.
 - `addons/lightmap_bake` presses the editor's bake button.
 - `tools/sculpt/` is the characters' shared toolkit.

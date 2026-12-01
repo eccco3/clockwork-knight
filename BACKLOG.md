@@ -1,19 +1,5 @@
 # Backlog
 
-## Art style: the knight
-
-### Task description
-
-Build the knight anew in the game's art style (`styles/folio.gd`), with large effort: proportions, silhouette, rig and animation timing its own, keeping only gameplay sizes, her moves' timing in play and `BUDGET`. Today she wears the realistic model repainted, which reads busy at a distance. Deliver turnarounds, contact sheets of her clips, siege shots and a clip.
-
-### Open questions
-
-- None.
-
-### Status
-
-Running.
-
 ## Art style: power and heat
 
 ### Task description
@@ -60,7 +46,7 @@ Waits for a free slot.
 
 ### Task description
 
-Fix the art style's known faults: the lobber's hatched haze pools float off slopes; cross-hatching reads as netting up close; the distant round trees all look alike; steep lobs kink away from the trebuchet's sling, which neither tips with the aim; steep crossbow shots pass through its rail; tower plinths stand outside their collision; the grinner's hair reads as a cap and its shoulders pinch when raised. Keep the GPU time. Deliver before-and-after shots.
+Fix the art style's known faults: the lobber's hatched haze pools float off slopes; cross-hatching reads as netting up close; the distant round trees all look alike; steep lobs kink away from the trebuchet's sling, which neither tips with the aim; steep crossbow shots pass through its rail; tower plinths stand outside their collision; the grinner's hair reads as a cap and its shoulders pinch when raised; the knight's arm crosses her face mid-swing. Keep the GPU time. Deliver before-and-after shots.
 
 ### Open questions
 

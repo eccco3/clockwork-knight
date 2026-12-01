@@ -3,8 +3,8 @@ extends Style
 ## lit and one soft blue-grey shade, and hatched in the shade by a pen whose strokes lie along each surface's own
 ## coordinates (styles/folio/ink.gdshaderinc); over the whole view the lens inks contours, folds and the meetings of
 ## parts in uneven lines (styles/folio/lens.gdshader). One material (styles/folio/figure.gdshader) paints its own
-## grinner, drawn after the realistic one, and towers, half-timbered follies, built by tools/folio, its round trees, arrows
-## and bombs, and the realistic knight, which keeps its model, each finish repainted from the palette. The ground
+## grinner, drawn after the realistic one, its knight, a clockwork doll in harness, and its towers, half-timbered
+## follies, all built by tools/folio, its round trees, arrows and bombs, each finish painted from the palette. The ground
 ## is a sage meadow in flat patches, the grass a few pen flicks to a tuft, the sky a wash with rows of inked clouds
 ## and far hills, blasts opaque puffs that the lens inks round. The haze of distance is the paper showing through,
 ## as thick as HAZES of the fog each scene asks for. A blow spatters blue-black ink for ichor, and flicks brass
@@ -14,6 +14,7 @@ extends Style
 
 const FOLDER_OWN := "res://styles/folio/"
 const GRINNER := "res://assets/models/folio_grinner.glb"
+const KNIGHT := "res://assets/models/folio_knight.glb"
 ## Its own towers, by the realistic towers' kinds: half-timbered follies built by tools/folio/build_tower.py.
 const TOWERS := {
 	&"arrow_tower": "res://assets/models/folio_arrow_tower.glb",
@@ -64,6 +65,8 @@ func _init() -> void:
 
 
 func figure(realistic: PackedScene) -> PackedScene:
+	if Style.kind(realistic) == &"knight" and ResourceLoader.exists(KNIGHT):
+		return load(KNIGHT)
 	if ResourceLoader.exists(TOWERS.get(Style.kind(realistic), "")):
 		return load(TOWERS[Style.kind(realistic)])
 	return load(GRINNER) if Style.kind(realistic) == &"grinner" and ResourceLoader.exists(GRINNER) else realistic
@@ -171,6 +174,9 @@ func dress(made: Node3D, kind: StringName) -> void:
 			for mesh: MeshInstance3D in made.find_children("*", "MeshInstance3D", true, false):
 				mesh.material_override = _paint()
 				mesh.set_instance_shader_parameter(&"tint", tint)
+		&"knight" when ResourceLoader.exists(KNIGHT):
+			for mesh: MeshInstance3D in made.find_children("*", "MeshInstance3D", true, false):
+				mesh.material_override = _paint()
 		&"knight", &"arrow_tower", &"lobber_tower":
 			for mesh: MeshInstance3D in made.find_children("*", "MeshInstance3D", true, false):
 				_repaint(mesh)
