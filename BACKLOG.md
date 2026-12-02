@@ -12,7 +12,7 @@ Build the scuttler in the game's art style the way its grinner is built, on the 
 
 ### Status
 
-Waits for a free slot.
+Started.
 
 ## Art style: the knight's proportions and face
 
