@@ -27,14 +27,14 @@ The dev's design is in `DESIGN.md`, changed only with the dev's permission.
 - Scripted play: `dev/drive.tscn` with `--fixed-fps 60`; `dev/shot.tscn` photographs a scene. Their headers list arguments.
 - Never open Godot windows on the dev's screen unless he is playtesting: replace `godot` with `toolchain\blender\4.5\python\bin\python.exe -I dev\quiet.py`; `--timing` first for GPU timing waits until nothing else runs.
 - Clips: `tools\clip.py out.mp4 <drive arguments>` (that Python) records `dev/drive.tscn` hidden.
-- Capped at 60 fps. Frame times: `dev/drive.tscn` perf events; crowds: `dev/crowd.tscn`; siege, `BUDGET`, `call:tally`: `dev/siege.gd`.
+- Capped at 60 fps. Frame times: `dev/drive.tscn` perf events; siege, `BUDGET`, `call:tally`: `dev/siege.gd`.
 
 ## Where things are
 
 - The playtest picker shows `metadata/playable` scenes and `metadata/dev_tool` tools. `scenes/main.tscn` is the hall.
 - `project.godot` holds the input map and layer names, which `scripts/layers.gd` gives code.
 - The `App` autoload, `scripts/app.gd`: keys Esc, F11, H, cursor capture, playable scenes' controls hint; `metadata/t_does` renames its T.
-- `scenes/outdoors.tscn` builds the grinner's foggy ground on load.
+- `scripts/outdoors.gd` builds the siege's ground, grass and light on load.
 - `dev/` tests the game; `builders/` builds in Godot; `tools/`, hidden from Godot, builds and fetches assets.
 - `scripts/`: player controller, animator, camera rig; `looks.gd` makes figures' wood, metal and eye materials; fighters carry `Health`, `Hurtbox`, `Strike`.
 - `scripts/style.gd`: the game's look, Folio (`styles/folio.gd`), replaces figures, air, ground, grass, sprays and screen passes; the rest stays as built.
