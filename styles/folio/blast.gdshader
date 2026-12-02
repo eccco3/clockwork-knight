@@ -2,9 +2,9 @@
 // written once by scripts/blasts.gd exactly as shaders/blast.gdshader's header says. Nothing is blended, so the
 // lens inks round every puff: the flash is a pale star, fire a scalloped ball that cools from a pale core through
 // green into cream smoke, smoke cream puffs shaded blue-grey and hatched on the side from the sun as if each were
-// round, the haze a hatched pool of pale mist lying flat on the ground inside a broken line, and sparks short
-// strokes along the way they fly. Each puff
-// wears away into lumps as it dies. Its strokes are laid in metres across the puff and turn with it.
+// round, and sparks short strokes along the way they fly. Each puff wears away into lumps as it dies. Its strokes
+// are laid in metres across the puff and turn with it. The haze is painted on the ground by the pass after this
+// one, styles/folio/haze.gdshader.
 shader_type spatial;
 render_mode unshaded, cull_disabled, skip_vertex_transform, shadows_disabled, fog_disabled;
 
@@ -22,10 +22,10 @@ uniform vec3 hot : source_color = vec3(0.97, 0.98, 0.80);
 uniform vec3 flame : source_color = vec3(0.62, 0.85, 0.40);
 uniform vec3 ember : source_color = vec3(0.27, 0.55, 0.36);
 uniform vec3 fume : source_color = vec3(0.91, 0.90, 0.81);
-uniform vec3 pool : source_color = vec3(0.78, 0.86, 0.68);
-uniform vec3 mist : source_color = vec3(0.42, 0.62, 0.44);
 
 varying float life;
+// Where in the puff, -1 to 1 across and up.
+varying vec2 at;
 varying flat int kind;
 varying flat float seed;
 varying flat float wide;
@@ -55,9 +55,12 @@ void vertex() {
 	vec3 ground = MODEL_MATRIX[2].xyz;
 	float coast = COLOR.g > 0.0 ? (1.0 - exp(-COLOR.g * age)) / COLOR.g : age;
 	vec3 centre = MODEL_MATRIX[3].xyz + velocity * coast + vec3(0.0, 0.5 * COLOR.r * age * age, 0.0);
-	float size = life < 0.0 || life >= 1.0 ? 0.0 : mix(grows.x, grows.y, 1.0 - pow(1.0 - life, grows.z));
+	// a puff is the front face of its box; the rest fold away, as does the haze, which the next pass draws
+	bool drawn = NORMAL.z > 0.5 && kind != HAZE && life >= 0.0 && life < 1.0;
+	float size = drawn ? mix(grows.x, grows.y, 1.0 - pow(1.0 - life, grows.z)) : 0.0;
 	float roll = seed * 6.2832 + COLOR.b * age;
-	vec2 corner = VERTEX.xy * size * (kind == WISP ? 0.4 : kind == SMOKE ? 0.4 : kind == HAZE ? 0.4 : 0.56);
+	at = VERTEX.xy * 2.0;
+	vec2 corner = VERTEX.xy * size * (kind == WISP || kind == SMOKE ? 0.4 : 0.56);
 	vec2 turn = vec2(cos(roll), sin(roll));
 	if (kind == SPARK) {
 		vec3 now_flying = velocity * exp(-COLOR.g * age) + vec3(0.0, COLOR.r * age, 0.0);
@@ -68,14 +71,6 @@ void vertex() {
 	corner = vec2(corner.x * turn.x - corner.y * turn.y, corner.x * turn.y + corner.y * turn.x);
 	wide = size;
 	vec3 world = centre + (INV_VIEW_MATRIX * vec4(corner, 0.0, 0.0)).xyz;
-	if (kind == HAZE) {
-		// the haze lies on the ground, flat, with the ground's own facing, so the lens draws no line round it; small
-		// enough that the hill's curve lifts its edge no more than it is raised
-		vec3 n = normalize(ground);
-		vec3 across = normalize(cross(n, abs(n.x) < 0.9 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 0.0, 1.0)));
-		world = centre - n * (dot(centre, n) - COLOR.a - 0.03) + across * corner.x + cross(n, across) * corner.y;
-		NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
-	}
 	height = dot(world, ground) - COLOR.a;
 	VERTEX = (VIEW_MATRIX * vec4(world, 1.0)).xyz;
 	vec3 s = normalize((VIEW_MATRIX * vec4(sun_way, 0.0)).xyz);
@@ -83,8 +78,6 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 at = (UV - 0.5) * 2.0;
-	at.y = -at.y;
 	float far = length(at);
 	float round_ = atan(at.y, at.x);
 	float lumps = noise2(at * 2.6 + seed * 31.0) * 0.7 + noise2(at * 6.0 - seed * 17.0) * 0.3;
@@ -106,11 +99,6 @@ void fragment() {
 		shaded = true;
 		edge *= 1.0 - 0.35 * smoothstep(0.6, 1.0, life);
 		worn = smoothstep(kind == SMOKE ? 0.45 : 0.25, 1.0, life);
-	} else if (kind == HAZE) {
-		edge = (0.8 + 0.12 * noise2(vec2(round_ * 1.5, seed * 9.0))) * smoothstep(0.0, 0.05, life);
-		worn = smoothstep(0.2, 0.95, life);
-		float rim = step(edge - 1.3 * fwidth(far), far) * step(0.45, fract(round_ * 2.2 + seed * 7.0));
-		col = mix(mix(pool, mist, inked(0.5, pen(at * wide * 0.4, 0.6, VIEWPORT_SIZE))), ink, 0.7 * rim);
 	} else {
 		edge = 1.0;
 		col = hot;
@@ -127,5 +115,5 @@ void fragment() {
 		col = mix(mix(col * shade, col, tone), ink, hatch);
 	}
 	ALBEDO = col;
-	ROUGHNESS = kind == HAZE ? 0.03 : 0.5;
+	ROUGHNESS = 0.5;
 }

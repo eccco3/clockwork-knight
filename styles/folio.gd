@@ -194,7 +194,13 @@ func dress(made: Node3D, kind: StringName) -> void:
 			bombs.multimesh.mesh = flask
 			bombs.material_override = _flat(ELIXIR, 0.5, _part("bomb"))
 		&"blasts":
-			(made as Blasts).material_override = _shaded("blast.gdshader")
+			var blasts := made as Blasts
+			blasts.multimesh.mesh = BoxMesh.new()  # a puff on its front face, a pool of haze within it
+			var pools := _shaded("haze.gdshader")
+			pools.render_priority = Material.RENDER_PRIORITY_MIN  # on the ground, under anything else seen through
+			var look := _shaded("blast.gdshader")
+			look.next_pass = pools
+			blasts.material_override = look
 		&"ichor", &"sparks", &"splinters":
 			_spray(made as Burst, kind)
 		&"outdoors":

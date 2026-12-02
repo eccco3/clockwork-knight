@@ -6,9 +6,9 @@ extends MultiMeshInstance3D
 ## A blast is a flash, balls of green fire that cool to soot, smoke that rises, a haze that lies on the ground for
 ## seconds, and sparks: each a puff, a quad that faces the camera. A puff is written once, when it is thrown, into
 ## the next of `most` places, and lives out its life in shaders/blast.gdshader, whose header says how; a frame
-## costs only the telling of the time. A blast also takes the next of `lights` lamps for a moment, and at once
-## harms every living fighter within its radius that is not of its side: wholly within FULL of it, less toward
-## its edge, shoving each away from its middle.
+## costs only the telling of the time, to its material and to any pass a style draws after it. A blast also takes
+## the next of `lights` lamps for a moment, and at once harms every living fighter within its radius that is not
+## of its side: wholly within FULL of it, less toward its edge, shoving each away from its middle.
 
 const GROUP := &"blasts"
 const SHADER := preload("res://shaders/blast.gdshader")
@@ -152,7 +152,10 @@ func census() -> void:
 
 func _process(dt: float) -> void:
 	_now += dt
-	(material_override as ShaderMaterial).set_shader_parameter("now", _now)
+	var look := material_override as ShaderMaterial
+	while look:
+		look.set_shader_parameter("now", _now)
+		look = look.next_pass as ShaderMaterial
 	for k in lights:
 		if _lit[k] > 0.0:
 			_lit[k] = maxf(_lit[k] - dt, 0.0)
