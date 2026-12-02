@@ -23,7 +23,7 @@ const MISSILE := "missile"
 const LOOSE := &"Loose"
 const IDLE := &"Idle"
 const LOOSED := &"loose"
-const TIPS: Array[StringName] = [&"tips", &"tipped", &"untipped"]
+const TIP_MARKS: Array[StringName] = [&"tips", &"tipped", &"untipped"]
 ## Seconds between looks round for a nearer foe.
 const LOOK_EVERY := 0.4
 ## Radians off its aim within which it shoots.
@@ -76,7 +76,7 @@ var _was := -1.0
 var _stood := Vector3.ZERO
 var _drift := Vector3.ZERO
 var _bearing := false
-var _tips := PackedFloat32Array()  ## the seconds of Loose's markers TIPS, if it has them
+var _tip_marks := PackedFloat32Array()  ## the seconds of Loose's TIP_MARKS, if it has them
 var _body := StaticBody3D.new()
 var _sight := PhysicsRayQueryParameters3D.new()
 ## Every tower's body: missiles fly between their timbers.
@@ -104,9 +104,9 @@ func _ready() -> void:
 	_made = asin(clampf(_skel.get_bone_global_rest(_bones[MUZZLE]).basis.y.normalized().y, -1.0, 1.0))
 	_pitch = clampf(_made, deg_to_rad(elevation.x), deg_to_rad(elevation.y))
 	var loose := _clips.get_animation(LOOSE)
-	if loose.has_marker(TIPS[0]):
-		for mark in TIPS:
-			_tips.append(loose.get_marker_time(mark))
+	if loose.has_marker(TIP_MARKS[0]):
+		for mark in TIP_MARKS:
+			_tip_marks.append(loose.get_marker_time(mark))
 	_look = randf() * LOOK_EVERY
 	_body.name = "Body"
 	_body.collision_layer = Layers.SCENERY | Layers.CHARACTERS
@@ -176,14 +176,14 @@ func _process(dt: float) -> void:
 	_skel.set_bone_pose_rotation(_bones[CRADLE], _rests[CRADLE] * Quaternion(_axes[CRADLE], tip - deg_to_rad(_kicked)))
 
 
-## The share of its tip that its cradle takes now: all of it, unless Loose marks TIPS.
+## The share of its tip that its cradle takes now: all of it, unless Loose has TIP_MARKS.
 func _tipping() -> float:
-	if _tips.is_empty():
+	if _tip_marks.is_empty():
 		return 1.0
 	if _clips.current_animation != LOOSE:
 		return 0.0
 	var now := _clips.current_animation_position
-	return smoothstep(_tips[0], _tips[1], now) - smoothstep(_tips[1], _tips[2], now)
+	return smoothstep(_tip_marks[0], _tip_marks[1], now) - smoothstep(_tip_marks[1], _tip_marks[2], now)
 
 
 func _choose_target() -> void:
