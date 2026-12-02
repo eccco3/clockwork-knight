@@ -52,9 +52,9 @@ func air(_air: Environment, _sun: DirectionalLight3D) -> void:
 	pass
 
 
-## How thickly the outdoors' fog lies, as its density, given the `realistic` one the scene asks for: heavy where
-## the grinners live, light on dev/siege.gd's hill so that it shows whole. A style that paints its own haze with
-## the fog off takes it as the measure of that haze.
+## How thickly the outdoors' fog lies, as its density, given the `realistic` one the scene asks for: light, so
+## that dev/siege.gd's hill shows whole. A style that paints its own haze with the fog off takes it as the
+## measure of that haze.
 func haze(realistic: float) -> float:
 	return realistic
 
