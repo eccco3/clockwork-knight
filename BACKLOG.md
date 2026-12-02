@@ -61,7 +61,7 @@ Waits on the cleanup.
 
 ### Task description
 
-A third enemy: a snake about three times as long as the grinner is tall, slithering in curves tight enough that it spans only the grinner's height. It has a human woman's face with black eyes and no grin. It attacks by spitting black needles straight ahead at a single target, reaching about three times as far as the grinner's pounce. In the game's art style.
+A third enemy: a snake about three times as long as the grinner is tall, slithering in curves tight enough that it spans only the grinner's height. It has a human woman's face with black eyes and no grin, and an unstriped body the colour of her skin. It attacks by spitting black needles straight ahead at a single target, reaching about three times as far as the grinner's pounce. In the game's art style.
 
 ### Open questions
 
