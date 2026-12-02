@@ -4,9 +4,10 @@ extends Outdoors
 ## outdoors' scanned ground and grass, hazed lightly so it shows whole. She starts on the summit and may walk
 ## anywhere on it. Unless `mortal`, she heals after every blow, which still staggers her.
 ##
-## `waddlers` grinners waddle up at her from all sides, scattered at first from below the towers to past the foot.
-## Each that falls lies a while, sinks away and is laid by, and one more comes in at the foot, no more than one a
-## frame: one laid by stands up again there as new, or while none is, a new one is built. R starts the siege over.
+## `waddlers` grinners come up at her from all sides, scattered at first from below the towers to past the foot:
+## `scuttlers` of them, spread evenly among the rest, are scuttlers on all fours, the others waddle. Each that falls
+## lies a while, sinks away and is laid by, and one more of its kind comes in at the foot, no more than one a frame:
+## one laid by stands up again there as new, or while none is, a new one is built. R starts the siege over.
 ##
 ## Frame time shows at the top right (dev/meter.gd).
 ##
@@ -19,13 +20,13 @@ extends Outdoors
 ##
 ## dev/drive.tscn: call:spawn:<count>[,<from>,<to>] clears the waddlers and scatters <count> afresh from <from> to
 ## <to> metres round her (by default SCATTER), keeping that many from then on; call:census prints how many
-## stand, how many near her, how many lie dead, how many are laid by and how many were ever built, and how many
-## figures have animated a frame since the last; call:blast:<count>[,<metres>] bursts that many harmless blasts
-## at once, evenly round her and <metres> from her (by default BLAST), the first straight along +Z;
-## call:cadence:<near>,<far> sets the distances of Cadence's rates for comparing them, and call:rings marks them;
-## call:tally prints what the view holds of
-## each kind of figure; call:meter prints the frame times on screen. Timed with perf:start and perf:stop, the
-## siege as it comes and then the worst of it, all sixty mobbing her under every tower's fire:
+## stand and how many of those scuttle, how many near her, how many lie dead, how many are laid by and how many
+## were ever built, and how many figures have animated a frame since the last; call:blast:<count>[,<metres>]
+## bursts that many harmless blasts at once, evenly round her and <metres> from her (by default BLAST), the first
+## straight along +Z; call:cadence:<near>,<far> sets the distances of Cadence's rates for comparing them, and
+## call:rings marks them; call:tally prints what the view holds of each kind of figure; call:meter prints the
+## frame times on screen. Timed with perf:start and perf:stop, the siege as it comes and then the worst of it, all
+## sixty mobbing her under every tower's fire:
 ##
 ##   python -I dev/quiet.py --timing --path . res://dev/drive.tscn --fixed-fps 60 --disable-vsync --max-fps 0
 ##       --resolution 1920x1080 -- scene=res://dev/siege.tscn do="3:perf:start;13:perf:stop;13.1:quit"
@@ -59,6 +60,9 @@ const TERRACE := 2.0
 const TERRACE_BLEND := 2.5
 
 const WADDLERS := 60
+## How many of them are scuttlers, each that falls replaced by another.
+const SCUTTLERS := 4
+const SCUTTLER := preload("res://assets/models/scuttler.glb")
 ## The waddlers see her this far off, from anywhere on the hill.
 const SIGHT := 80.0
 ## How far from her they are scattered at first, from below the towers to past the foot, and how far beyond the
@@ -94,6 +98,7 @@ const RING_NEAR := Color(1.0, 0.85, 0.1)
 const RING_FAR := Color(0.2, 0.7, 1.0)
 
 @export var waddlers := WADDLERS
+@export var scuttlers := SCUTTLERS
 @export var mortal := false
 @export var arrow_tower: PackedScene
 @export var lobber_tower: PackedScene
@@ -105,9 +110,12 @@ var _terraces: Array[Vector3] = []
 var _pack: Node3D
 var _meter := Meter.new()
 var _up := 0
+var _scuttling := 0  ## of those standing, the scuttlers
 var _down := 0
-## The waddlers laid by in the pack for newcomers to take up, and how many waddlers were ever built.
+## The waddlers laid by in the pack for newcomers to take up, the walking grinners and the scuttlers, and how many
+## waddlers were ever built.
 var _spares: Array[Grinner] = []
+var _spare_scuttlers: Array[Grinner] = []
 var _built := 0
 var _counted := Vector2i.ZERO  ## the frame of the last census, and Cadence's steps by then
 var _rng := RandomNumberGenerator.new()
@@ -159,27 +167,33 @@ func spawn(spec: String) -> void:
 		_pack.remove_child(n)
 		n.queue_free()
 	_spares.clear()
+	_spare_scuttlers.clear()
 	_up = 0
+	_scuttling = 0
 	_down = 0
 	var centre := _knight().position
+	var few := _few()
 	for k in waddlers:
-		# even over the ring's area, in golden-angle turns
+		# even over the ring's area, in golden-angle turns, the scuttlers evenly among the rest
 		var r := sqrt(lerpf(from * from, to * to, (k + 0.5) / waddlers))
 		var a := k * GOLDEN + _rng.randf_range(-0.3, 0.3)
-		_add_waddler(centre + Vector3(sin(a), 0.0, cos(a)) * r)
+		_add_waddler(centre + Vector3(sin(a), 0.0, cos(a)) * r, (k + 1) * few / waddlers > k * few / waddlers)
 	_reserve()
-	print("siege: %d waddlers from %.1f to %.1f m" % [waddlers, from, to])
+	print("siege: %d waddlers, %d of them scuttlers, from %.1f to %.1f m" % [waddlers, few, from, to])
 
 
 func census() -> void:
 	var near := 0
+	var scuttling := 0  # counted from the figures themselves, so that a slip in _scuttling shows
 	var at := _knight().position
 	for g in _pack.get_children():
-		if g is Grinner and g.health.alive() and g.position.distance_to(at) < NEAR:
-			near += 1
+		if g is Grinner and g.health.alive():
+			near += int(g.position.distance_to(at) < NEAR)
+			scuttling += int(g.model == SCUTTLER)
 	var now := Vector2i(Engine.get_process_frames(), Cadence.steps)
-	print("siege: %d standing, %d within %.0f m of her, %d fallen, %d laid by, %d ever built; %.1f figures animated a frame"
-			% [_up, near, NEAR, _down, _spares.size(), _built, float(now.y - _counted.y) / maxi(now.x - _counted.x, 1)])
+	var animated := float(now.y - _counted.y) / maxi(now.x - _counted.x, 1)
+	print("siege: %d standing, %d of them scuttlers, %d within %.0f m of her, %d fallen, %d laid by, %d ever built; %.1f figures animated a frame"
+			% [_up, scuttling, near, NEAR, _down, _spares.size() + _spare_scuttlers.size(), _built, animated])
 	_counted = now
 
 
@@ -319,6 +333,7 @@ func _raise() -> void:
 		add_child(grove)
 	_raise_towers()
 	_spares.clear()
+	_spare_scuttlers.clear()
 	_pack = Node3D.new()
 	_pack.name = "Waddlers"
 	add_child(_pack)
@@ -429,20 +444,29 @@ func _stand_in(kind: StringName) -> Node3D:
 	return tower
 
 
-## Stands a waddler at `at`, turned to `facing` or, without one, to face her.
-func _add_waddler(at: Vector3, facing := NAN) -> Grinner:
-	var g: Grinner = _spares.pop_back() if not _spares.is_empty() else _build()
+## How many of the waddlers scuttle.
+func _few() -> int:
+	return mini(scuttlers, waddlers)
+
+
+## Stands a waddler, a scuttler if `scuttling`, at `at`, turned to `facing` or, without one, to face her.
+func _add_waddler(at: Vector3, scuttling: bool, facing := NAN) -> Grinner:
+	var spares := _spare_scuttlers if scuttling else _spares
+	var g: Grinner = spares.pop_back() if not spares.is_empty() else _build(scuttling)
 	g.position = Vector3(at.x, height(at.x, at.z), at.z)
 	var to := _knight().position - g.position
 	g.rotation.y = atan2(to.x, to.z) if is_nan(facing) else facing
 	g.revive()
 	_up += 1
+	_scuttling += int(scuttling)
 	return g
 
 
-## A new waddler in the pack, laid by.
-func _build() -> Grinner:
+## A new waddler in the pack, a scuttler if `scuttling`, laid by.
+func _build(scuttling: bool) -> Grinner:
 	var g := Grinner.new()
+	if scuttling:
+		g.model = SCUTTLER
 	g.sight = SIGHT
 	g.health.died.connect(_on_waddler_died.bind(g).unbind(1))
 	_pack.add_child(g)
@@ -452,7 +476,9 @@ func _build() -> Grinner:
 
 
 func _on_waddler_died(g: Grinner) -> void:
+	var scuttling := g.model == SCUTTLER
 	_up -= 1
+	_scuttling -= int(scuttling)
 	_down += 1
 	var rest := g.create_tween()
 	rest.tween_interval(LIES)
@@ -461,15 +487,16 @@ func _on_waddler_died(g: Grinner) -> void:
 	rest.tween_callback(func() -> void:
 		_down -= 1
 		g.lay_by()
-		_spares.append(g))
+		(_spare_scuttlers if scuttling else _spares).append(g))
 
 
 func _reserve() -> void:
+	var scuttling := roundi(_few() * RESERVE)
 	for k in roundi(waddlers * RESERVE):
-		_spares.append(_build())
+		(_spare_scuttlers if k < scuttling else _spares).append(_build(k < scuttling))
 
 
 func _enter() -> void:
 	var a := _rng.randf() * TAU
 	var way := Vector3(sin(a), 0.0, cos(a))
-	_add_waddler(way * (_foot(way.x, way.z) + _rng.randf_range(ENTER.x, ENTER.y)))
+	_add_waddler(way * (_foot(way.x, way.z) + _rng.randf_range(ENTER.x, ENTER.y)), _scuttling < _few())

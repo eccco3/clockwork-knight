@@ -3,7 +3,9 @@ ten-year-old's head, its heavy bowl cut low over the brows and its ears standing
 and a grin of small teeth that runs past them under a short turned-up nose; a thin neck in a band collar; a linen
 shirt buttoned down a placket, its sleeves cut for a shorter arm, under braces that meet in a Y behind; short wool
 trousers to above the knee; long arms whose dead-dark fingers end in hooked claws below the knee, and legs that
-fold the wrong way onto long bare feet. Its joints, its bones and its forms, at rest.
+fold the wrong way onto long bare feet. Its joints, its bones and its forms, at rest. The scuttler is the same
+figure, hinged as the realistic one is: its lower jaw swings open, its thumbs give against the ground and its toes
+bend at the ball.
 
 A point's colour is flat paint; its alpha is the number of the part it belongs to, for the style's lens to draw a
 line where one part meets another (styles/folio/figure.gdshader). The line falls in the part numbered higher, so
@@ -61,13 +63,18 @@ PELVIS, WAIST, CHEST = np.array((0.0, HIP[1], HIP[2])), np.array((0.0, 0.015, 0.
 CROWN = HEAD + (0.0, -0.020, 0.130)
 MIDDLE = real.FINGERS["middle"]
 KNUCKLE, JOINT, CLAW = HAND.w(MIDDLE["chain"][0]), HAND.w(MIDDLE["chain"][1]), HAND.w(MIDDLE["claw"][0][-1])
-BALL = real.from_foot((0.0, 0.095, 0.012))[0]
+THUMB_ROOT, THUMB_JOINT = HAND.w(real.THUMB["chain"][0]), HAND.w(real.THUMB["chain"][2])
+BALL, TOE_TIP = real.from_foot([(0.0, 0.095, 0.012), (0.0, 0.142, 0.010)])
+TOE_LINE = (0.097, -0.18)                        # where the toes bend, as the realistic rig has it: the foot frame's
+                                                 # y at x = 0, and its slope across the foot
+HINGE, CHIN = real_head.from_head(real_head.JAW_HINGE), real_head.from_head(real_head.CHIN)
 FACE = real_head.from_head(np.zeros(3))         # between the eyes, in the middle of the skull
 INSIDE = np.array((0.0, -0.026, 1.15))           # inside the head, which its paint faces away from
 
 JOINTS = _left(dict(
     root=np.zeros(3), hips=PELVIS, spine=WAIST, chest=CHEST, neck=NECK, head=HEAD, upperarm_l=SHOULDER,
-    forearm_l=ELBOW, hand_l=WRIST, claw_l=KNUCKLE, tip_l=JOINT, thigh_l=HIP, shin_l=KNEE, foot_l=ANKLE))
+    forearm_l=ELBOW, hand_l=WRIST, claw_l=KNUCKLE, tip_l=JOINT, thigh_l=HIP, shin_l=KNEE, foot_l=ANKLE,
+    toe_l=BALL, thumb_l=THUMB_ROOT, jaw=HINGE))
 
 # bone -> (parent, tail)
 BONES = dict(root=(None, (0.0, 0.0, 0.12)), hips=("root", WAIST), spine=("hips", CHEST), chest=("spine", NECK),
@@ -79,6 +86,9 @@ for side, flip in (("_l", 1.0), ("_r", -1.0)):
         "hand" + side: ("forearm" + side, at(KNUCKLE)), "claw" + side: ("hand" + side, at(JOINT)),
         "tip" + side: ("claw" + side, at(CLAW)), "thigh" + side: ("hips", at(KNEE)),
         "shin" + side: ("thigh" + side, at(ANKLE)), "foot" + side: ("shin" + side, at(BALL))})
+# The scuttler's bones beyond these: the lower jaw, the thumbs and the toes.
+HINGED = dict(jaw=("head", CHIN), thumb_l=("hand_l", THUMB_JOINT), thumb_r=("hand_r", THUMB_JOINT * (-1.0, 1.0, 1.0)),
+              toe_l=("foot_l", TOE_TIP), toe_r=("foot_r", TOE_TIP * (-1.0, 1.0, 1.0)))
 
 HELD = {bone: {bone: 1.0} for bone in ("hips", "spine", "chest", "neck", "head")}
 
@@ -255,9 +265,11 @@ def _grin(x):
     return middle, half, float(np.clip((1.09 - s) / 0.09, 0.0, 1.0)) ** 0.5
 
 
-def _mouth(form, head, teeth, points):
+def _mouth(form, head, teeth, points, hinged):
     """The grin, a slot from past one eye to past the other, rising at its corners, its thin lips drawn tight over
-    two rows of small square teeth that close on a dark line; far off, the teeth are all that shows."""
+    two rows of small square teeth that close on a dark line; far off, the teeth are all that shows. On a hinged
+    jaw each lower tooth goes with it whole, as the realistic one's do: the more, the further it stands from the
+    corners, which stay shut. Returns the teeth's points."""
     wide = real_head.MA * 1.05 * np.sin(1.09 * real_head.TH_M)
     xs = np.linspace(-wide, wide, points)
     rows = []
@@ -269,16 +281,44 @@ def _mouth(form, head, teeth, points):
     form.sheet([[head.front(x, z, 0.0009) for x, z in zip(xs, row)] for row in rows], [PAL["lip"], slot, slot, PAL["lip"]],
                HELD["head"], INSIDE)
     rng = np.random.default_rng(11)
+    first = len(form.pts)
     span = real_head.MA * 1.05 * np.sin(real_head.TH_M - 0.07)
     for k in range(teeth):
         a, b = -span + 2.0 * span * (k + np.array((0.08, 0.92))) / teeth
+        cell = np.arcsin(np.clip(0.5 * (a + b) / (real_head.MA * 1.05), -1.0, 1.0))
+        follows = _ease((real_head.MYC + real_head.MB * np.cos(cell) - real_head.JAW_SHUT)
+                        / (real_head.JAW_FULL - real_head.JAW_SHUT)) if hinged else 0.0
         for row in (1.0, -1.0):
+            hold = {"head": 1.0 - follows, "jaw": follows} if row < 0.0 and follows > 0.02 else HELD["head"]
             long = rng.uniform(0.82, 0.97)
             edge = [(x, _grin(x)[0] + row * (0.0006 + rng.uniform(0.0, 0.0006))) for x in (a, b)]
             root = [(x, _grin(x)[0] + row * _grin(x)[1] * 1.02) for x in (a, b)]
             tip = [(x, r + (e - r) * long) for (x, e), (_, r) in zip(edge, root)]
             form.strip([head.front(x, z, 0.0014) for x, z in root], [head.front(x, z, 0.0014) for x, z in tip], PAL["teeth"],
-                       HELD["head"], INSIDE)
+                       hold, INSIDE)
+    return range(first, len(form.pts))
+
+
+def _hinged(form, kept=range(0)):
+    """Hands the jaw its share of whatever the head alone holds, as the realistic jaw takes it: all below the
+    parting of the lips, the more the further forward of the grin's corners, and less under the chin. The points
+    `kept`, the teeth, keep the shares they were given."""
+    at = [k for k, hold in enumerate(form.holds) if hold == HELD["head"] and k not in kept]
+    shares = real_head.jaw(real_head.to_head(np.array([form.pts[k] for k in at]))) if at else []
+    for k, share in zip(at, shares):
+        if share > 0.02:
+            form.holds[k] = {"head": 1.0 - share, "jaw": share} if share < 0.98 else {"jaw": 1.0}
+
+
+def _toed(form):
+    """Hands the toes their share of whatever the left foot alone holds, beyond the line across the ball where the
+    realistic rig bends them."""
+    for k, hold in enumerate(form.holds):
+        if hold == {"foot_l": 1.0}:
+            x, y, _ = real.to_foot(form.pts[k][None])[0]
+            share = float(_ease((y - TOE_LINE[0] - TOE_LINE[1] * x + 0.012) / 0.022))
+            if share > 0.02:
+                form.holds[k] = {"foot_l": 1.0 - share, "toe_l": share} if share < 0.98 else {"toe_l": 1.0}
 
 
 def _nose(form, head, sides, step):
@@ -306,14 +346,15 @@ def _ear(side, head, sides, step, bowl):
                   PAL["low"], [HELD["head"]] * 2, inside=centre)
 
 
-def _head(form, side, sides, step, teeth, fine):
+def _head(form, side, sides, step, teeth, fine, hinged):
+    """The head; returns its teeth's points."""
     head = form.stack([(z, m, r, HELD["head"]) for z, m, r in SKULL], PAL["skin"], sides, step)
     _hair(form, head, sides, step, fine)
     _eyes(side, head, (6, 8, 12)[fine])
-    _mouth(form, head, teeth, (9, 15, 23)[fine])
+    teeth = _mouth(form, head, teeth, (9, 15, 23)[fine], hinged)
     _nose(form, head, max(4, sides // 4), step)
     _ear(side, head, max(5, sides // 3), step, fine > 0)
-    return head
+    return teeth
 
 
 # ---------------------------------------------------------------- shirt, braces and trousers
@@ -431,7 +472,7 @@ def _trouser_leg(form, sides, step):
 SLEEVE_HEAD = 0.044                              # the radius of the sleeve's head, a ball round the shoulder
 
 
-def _arm(form, sides, step, fine):
+def _arm(form, sides, step, fine, hinged):
     """The shirt's yoke, from the neck out along the shoulder, and the sleeve, cut for a shorter arm so that it ends
     half way down the forearm; the forearm and the hand. The sleeve's head is a ball round the shoulder's joint,
     which the yoke ends inside: the arm turns in it as a doll's does in its socket, and however high it is raised
@@ -456,7 +497,7 @@ def _arm(form, sides, step, fine):
                (_on(ELBOW, WRIST, 0.7), 0.0196, lower), (_on(ELBOW, WRIST, 0.9), 0.0180, lower),
                (WRIST, 0.0178, _both("forearm_l", "hand_l", 0.4)), (HAND.w((0.0, 0.0, 0.016)), 0.015, hand),
                (HAND.w((0.0, 0.0, 0.024)), 0.0, hand)], PAL["skin"], sides, step, across=-X)
-    _hand(form, sides, step, fine)
+    _hand(form, sides, step, fine, hinged)
     return yoke
 
 
@@ -477,7 +518,8 @@ def _digit(form, digit, sides, step, holds, fine):
               + [(hooked[-1], 0.0, holds[4])], PAL["claw"], 2 + fine, 0.003 * (4 - fine), across=HAND.dir(X))
 
 
-def _hand(form, sides, step, fine):
+def _hand(form, sides, step, fine, hinged):
+    """The palm and its fingers and thumb, or far off the fingers as one; a hinged hand's thumb turns on its root."""
     hand, fore = {"hand_l": 1.0}, _both("forearm_l", "hand_l", 0.6)
     across = HAND.dir(Y)
     # the palm, flat, its back toward the outside
@@ -491,7 +533,9 @@ def _hand(form, sides, step, fine):
     if fine:
         for digit in real.FINGERS.values():
             _digit(form, digit, few, step, holds, fine)
-        _digit(form, real.THUMB, few, step, [hand] * 5, fine)
+        thumb = {"thumb_l": 1.0}
+        _digit(form, real.THUMB, few, step, ([hand, _both("hand_l", "thumb_l", 0.5)] + [thumb] * 3) if hinged else [hand] * 5,
+               fine)
     else:
         # far off the fingers are one, ending in a claw
         chain = np.array(MIDDLE["chain"])
@@ -547,16 +591,21 @@ def _foot(form, sides, step, small):
                   lambda t, turn, where: PAL["low"] if t < 2.0 else PAL["claw"], few, 0.012, across=out)
 
 
-def build(level):
-    """Every form of the figure at a detail level, 0 the finest."""
+def build(level, hinged=False):
+    """Every form of the figure at a detail level, 0 the finest; `hinged`, the scuttler's, held by its jaw, thumbs
+    and toes too."""
     head_sides, sides, limb, step, teeth, fine = DETAIL[level]
     figure, side = Form(), Form()
-    _head(figure, side, head_sides, step, teeth, fine)
+    teeth = _head(figure, side, head_sides, step, teeth, fine, hinged)
     torso, seat = _torso(figure, sides, step, fine)
-    sleeve = _arm(side, limb, step, fine)
+    sleeve = _arm(side, limb, step, fine, hinged)
     _braces(figure, side, torso, seat, sleeve, step)
     _trouser_leg(side, max(6, sides * 3 // 4), step)
     _leg(side, limb, step, fine)
+    if hinged:
+        _hinged(figure, teeth)
+        _hinged(side)
+        _toed(side)
     figure.add(side)
     figure.add(side.mirrored())
     return figure

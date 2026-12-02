@@ -1,4 +1,5 @@
-"""Poses the Folio grinner from a clip's controls and keys them on its bones.
+"""Poses the Folio grinner from a clip's controls and keys them on its bones. The scuttler's clips have a solve of
+their own (folio/scuttle.py), which carries its bones as the realistic scuttler's are carried.
 
 Controls are degrees and metres in the figure's own terms, all 0 at rest: `travel` moves the root ahead; the hips
 shift (hips_x to its left, hips_fwd, hips_up) and every part of the trunk turns (<part>_pitch forward, _yaw to its
@@ -88,7 +89,7 @@ def _carry(joint, end, hinge, to_joint, to_end, to_hinge):
     return shift(to_joint) @ _frame(to_end - to_joint, to_hinge) @ _frame(end - joint, hinge).T @ shift(-joint)
 
 
-def _bend(start, end, first, second, pole):
+def bend(start, end, first, second, pole):
     """Where a limb of two bones, `first` and `second` long, bends toward `pole` to reach from `start` to `end`,
     and the end it can reach."""
     reach = end - start
@@ -117,7 +118,7 @@ def solve(c):
         pole = _pole(ELBOW_SPLAY, flip, s("elbow_out"), s("elbow_up"))
         shoulder = at(d["chest"], j("upperarm"))
         wrist = at(d["root"], j("hand") + (flip * s("hand_x"), -s("hand_fwd"), s("hand_up")))
-        elbow, wrist, pole = _bend(shoulder, wrist, long("upperarm", "forearm"), long("forearm", "hand"), pole)
+        elbow, wrist, pole = bend(shoulder, wrist, long("upperarm", "forearm"), long("forearm", "hand"), pole)
         rest = _pole(ELBOW_SPLAY, flip, 0.0, 0.0)
         d["upperarm" + side] = _carry(j("upperarm"), j("forearm"), rest, shoulder, elbow, pole)
         d["forearm" + side] = _carry(j("forearm"), j("hand"), rest, elbow, wrist, pole)
@@ -130,7 +131,7 @@ def solve(c):
         pole = _pole(KNEE_SPLAY, flip, s("knee_out") - 0.5 * s("foot_yaw"), s("knee_up"))
         hip = at(d["hips"], j("thigh"))
         ankle = at(d["root"], j("foot") + (flip * s("foot_x"), -s("foot_fwd"), s("foot_up")))
-        knee, ankle, pole = _bend(hip, ankle, long("thigh", "shin"), long("shin", "foot"), pole)
+        knee, ankle, pole = bend(hip, ankle, long("thigh", "shin"), long("shin", "foot"), pole)
         rest = _pole(KNEE_SPLAY, flip, 0.0, 0.0)
         d["thigh" + side] = _carry(j("thigh"), j("shin"), rest, hip, knee, pole)
         d["shin" + side] = _carry(j("shin"), j("foot"), rest, knee, ankle, pole)
@@ -138,13 +139,14 @@ def solve(c):
     return d
 
 
-def armature(name):
+def armature(name, more=None):
+    """The figure's skeleton, with `more` bones, as figure.HINGED gives the scuttler's: bone -> (parent, tail)."""
     import bpy
     ob = bpy.data.objects.new(name, bpy.data.armatures.new(name))
     bpy.context.scene.collection.objects.link(ob)
     bpy.context.view_layer.objects.active = ob
     bpy.ops.object.mode_set(mode="EDIT")
-    for bone, (parent, tail) in BONES.items():
+    for bone, (parent, tail) in dict(BONES, **(more or {})).items():
         b = ob.data.edit_bones.new(bone)
         b.head, b.tail = JOINTS[bone], tail
         if parent:
@@ -155,7 +157,8 @@ def armature(name):
     return ob
 
 
-def strike(ob, controls):
+def strike(ob, controls, solve=solve):
+    """Puts the figure in the pose of `controls`, which `solve` carries every bone by."""
     from mathutils import Matrix
     carried = solve(controls)
     for pb in ob.pose.bones:
@@ -199,14 +202,14 @@ def bind(ob, rig, holds):
     ob.modifiers.new("rig", "ARMATURE").object = rig
 
 
-def record(ob, name, clip, frames):
-    """Keys every bone at every frame of clip(phase in 0..1) -> controls."""
+def record(ob, name, clip, frames, solve=solve):
+    """Keys every bone at every frame of clip(phase in 0..1) -> controls, which `solve` carries every bone by."""
     import bpy
     action = bpy.data.actions.new(name)
     use(ob, action)
     before = {}
     for frame in range(frames + 1):
-        strike(ob, clip(frame / frames))
+        strike(ob, clip(frame / frames), solve)
         for pb in ob.pose.bones:
             q = pb.rotation_quaternion.copy()
             if pb.name in before and before[pb.name].dot(q) < 0:

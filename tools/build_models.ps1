@@ -25,10 +25,10 @@ try {
     '--', '--kind', 'scuttler', '--out', 'assets/models/scuttler.glb')
   Invoke-Step 'folio' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/folio/build_grinner.py',
     '--', '--out', 'assets/models/folio_grinner.glb')
+  Invoke-Step 'f-scuttler' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/folio/build_grinner.py',
+    '--', '--kind', 'scuttler', '--out', 'assets/models/folio_scuttler.glb')
   Invoke-Step 'folio knight' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/folio/build_knight.py',
     '--', '--out', 'assets/models/folio_knight.glb')
-  Invoke-Step 'minion' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/minion/build_minion.py',
-    '--', '--out', 'assets/models/minion.glb')
   Invoke-Step 'tower' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/tower/build_tower.py',
     '--', '--out', 'assets/models/arrow_tower.glb')
   Invoke-Step 'lobber' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/tower/build_tower.py',
@@ -39,8 +39,8 @@ try {
     '--', '--kind', 'lobber', '--out', 'assets/models/folio_lobber_tower.glb')
   Invoke-Step 'grove' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/folio/build_grove.py',
     '--', '--out', 'assets/models/folio_grove.glb')
-  foreach ($model in 'hall', 'knight', 'grinner', 'scuttler', 'folio_grinner', 'folio_knight', 'minion', 'arrow_tower', 'lobber_tower',
-    'folio_arrow_tower', 'folio_lobber_tower', 'folio_grove') {
+  foreach ($model in 'hall', 'knight', 'grinner', 'scuttler', 'folio_grinner', 'folio_scuttler', 'folio_knight', 'arrow_tower',
+    'lobber_tower', 'folio_arrow_tower', 'folio_lobber_tower', 'folio_grove') {
     if (-not (Test-Path "assets\models\$model.glb")) { throw "$model.glb was not written" }
   }
   Invoke-Step 'import' $godot @('--path', '.', '--headless', '--import')

@@ -3,17 +3,18 @@ extends Style
 ## lit and one soft blue-grey shade, and hatched in the shade by a pen whose strokes lie along each surface's own
 ## coordinates (styles/folio/ink.gdshaderinc); over the whole view the lens inks contours, folds and the meetings of
 ## parts in uneven lines (styles/folio/lens.gdshader). One material (styles/folio/figure.gdshader) paints its own
-## grinner, drawn after the realistic one, its knight, a clockwork doll in harness, and its towers, half-timbered
-## follies, and the lumber node's grove, all built by tools/folio, its round trees, arrows and bombs, each finish painted from the palette. The ground
-## is a sage meadow in flat patches, the grass a few pen flicks to a tuft, the sky a wash with rows of inked clouds
-## and far hills, blasts opaque puffs that the lens inks round. The haze of distance is the paper showing through,
-## as thick as HAZES of the fog each scene asks for. A blow spatters blue-black ink for ichor, and flicks brass
-## sparks and chips of wood off the knight, each inked round by the lens.
+## grinner and scuttler, drawn after the realistic ones, its knight, a clockwork doll in harness, and its towers,
+## half-timbered follies, and the lumber node's grove, all built by tools/folio, its round trees, arrows and bombs, each finish painted from the
+## palette. The ground is a sage meadow in flat patches, the grass a few pen flicks to a tuft, the sky a wash with
+## rows of inked clouds and far hills, blasts opaque puffs that the lens inks round. The haze of distance is the
+## paper showing through, as thick as HAZES of the fog each scene asks for. A blow spatters blue-black ink for
+## ichor, and flicks brass sparks and chips of wood off the knight, each inked round by the lens.
 ##
 ## No glow and no sky light: the light is all drawn. Over the screen go only the ink and a faint vignette.
 
 const FOLDER_OWN := "res://styles/folio/"
 const GRINNER := "res://assets/models/folio_grinner.glb"
+const SCUTTLER := "res://assets/models/folio_scuttler.glb"
 const KNIGHT := "res://assets/models/folio_knight.glb"
 ## Its own towers, by the realistic towers' kinds: half-timbered follies built by tools/folio/build_tower.py.
 const TOWERS := {
@@ -87,7 +88,7 @@ func figure(realistic: PackedScene) -> PackedScene:
 ## in every frame, and a scene that nothing holds is loaded afresh from the disk each time.
 func _own(kind: StringName) -> PackedScene:
 	if not _figures.has(kind):
-		var path: String = {&"knight": KNIGHT, &"grinner": GRINNER}.get(kind, TOWERS.get(kind, ""))
+		var path: String = {&"knight": KNIGHT, &"grinner": GRINNER, &"scuttler": SCUTTLER}.get(kind, TOWERS.get(kind, ""))
 		_figures[kind] = load(path) if ResourceLoader.exists(path) else null
 	return _figures[kind]
 
@@ -186,7 +187,7 @@ func dress(made: Node3D, kind: StringName) -> void:
 		_built(made)
 		return
 	match kind:
-		&"grinner":
+		&"grinner", &"scuttler":
 			if not _own(kind):
 				for mesh: MeshInstance3D in made.find_children("*", "MeshInstance3D", true, false):
 					_repaint(mesh)

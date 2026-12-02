@@ -21,7 +21,7 @@ The dev's design is in `DESIGN.md`, changed only with the dev's permission.
 - Knight: `blender --background --python tools/knight/build_knight.py -- --out assets/models/knight.glb` (80 s), then `godot --path . --headless --import`. `--seat culet|armour` replaces her tabard. Folio's: `tools/folio/build_knight.py` (30 s).
 - Grinner: `blender --background --python tools/grinner/build_grinner.py -- --out assets/models/grinner.glb` (seven minutes), then import; `--kind scuttler` for `scuttler.glb`. `--shots dir` adds turnarounds; `--clay a.png` alone previews the bare mesh.
 - A style's own figures: `tools/<style>/build_*.py`, each run by `build_models.ps1`.
-- Minion, towers (`tools/tower/build_tower.py`, `--kind lobber`): likewise (ten, fifteen seconds), dressed by `minion.gd`, `*_tower.gd`; `--detail 0.5` halves a tower's triangles.
+- Towers (`tools/tower/build_tower.py`, `--kind lobber`): likewise (fifteen seconds), dressed by `*_tower.gd`; `--detail 0.5` halves a tower's triangles.
 - Never combine `--only` with `--out`: it overwrites the full model.
 - Run: `godot --path .`. Playtest picker to pin: `tools\playtest\install.ps1` in the main checkout; `playtest.ps1 -DryRun` tests it.
 - Scripted play: `dev/drive.tscn` with `--fixed-fps 60`; `dev/shot.tscn` photographs a scene. Their headers list arguments.
@@ -43,8 +43,8 @@ The dev's design is in `DESIGN.md`, changed only with the dev's permission.
 - `tools/sculpt/` is the characters' shared toolkit.
 - `tools/knight/` builds the knight, `assets/textures/knight/face_paint.png` and its placement `face_paint.json`; `tools/build_hall.py` and `builders/hall_*.gd` build the hall, which Folio repaints from the bake in `styles/folio/hall.gd`.
 - Only stand-ins such as `KnightShadow` (`tools/knight/shadow.py`) cast figures' shadows.
-- `tools/grinner/` builds the grinner and four-legged scuttler, hand-keyed, and `tools/folio/` Folio's grinner on its design; `import_grinner.gd` adds its AnimationTree; `scripts/grinner.gd` moves both. `dev/stage.tscn` stands models, `dev/waddler.tscn` or `scuttler.tscn` moving.
-- `tools/minion/` builds the unrigged minion; `tools/sculpt/levels.gd` chains detail levels, proven by `dev/detail_check.gd -- <model>`.
+- `tools/grinner/` builds the grinner and four-legged scuttler, hand-keyed, and `tools/folio/` Folio's on their designs, its scuttler moving as the realistic one (`scuttle.py`); `import_grinner.gd` adds its AnimationTree; `scripts/grinner.gd` moves both. `dev/stage.tscn` stands models, `dev/waddler.tscn` or `scuttler.tscn` moving.
+- `tools/sculpt/levels.gd` chains detail levels, proven by `dev/detail_check.gd -- <model>`.
 - Towers: `scripts/tower.gd`, `scenes/*_tower.tscn`; Folio's are `tools/folio/belvedere.py`, `derrick.py`; `arrows.gd`, `bombs.gd`, `blasts.gd` draw missiles.
 - Lumber node: `scripts/lumber_node.gd`, `tools/folio/build_grove.py`.
 
