@@ -14,11 +14,11 @@ Build the scuttler in the game's art style the way its grinner is built, on the 
 
 Started.
 
-## Art style: the knight's proportions and face
+## Art style: the realistic knight, inked
 
 ### Task description
 
-Give the art style's knight the realistic knight's proportions again, in place of her big head and short arms, and fix her face from afar: drawn in the art style, the realistic knight's face read strange at a distance, crowded with black ink lines. Mid-swing her arm must no longer cross her face.
+Return to the realistic knight, her proportions and outfit, painted in the game's art style, in place of the art style's own knight, and work from there. Remove the black ink stitching that crowds her face from afar. Mid-swing her arm must not cross her face.
 
 ### Open questions
 
