@@ -26,7 +26,7 @@ Once the art style draws the knight, towers, grinner, scuttler and hall, delete 
 
 ### Status
 
-Waits on the other art style items.
+Next: starts once the snake, the build menu by site and the metal node have landed, since each edits `styles/folio.gd`.
 
 
 ## Cleanup
