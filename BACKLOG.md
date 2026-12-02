@@ -14,20 +14,33 @@ Build the scuttler in the game's art style the way its grinner is built, on the 
 
 Waits for a free slot.
 
-## Art style: the knight's arm and the last shimmer
+## Art style: the knight's proportions and face
 
 ### Task description
 
-Mid-swing the art style's knight's arm crosses her face: her blade follows the realistic knight's path, which with her big head and short arms holds her hand at face height. Tilting or rising her head only moves the crossing. Lines still step a whole pixel as the camera moves.
+Give the art style's knight the realistic knight's proportions again, in place of her big head and short arms, and fix her face from afar: drawn in the art style, the realistic knight's face read strange at a distance, crowded with black ink lines. Mid-swing her arm must no longer cross her face.
 
 ### Open questions
 
-- May her blade leave the realistic path during the blow, or should her proportions change?
+- None.
+
+### Status
+
+Started. The dev: her blade may leave the realistic path; the swing will change later anyway.
+
+## Art style: the last shimmer
+
+### Task description
+
+Lines still step a whole pixel as the camera moves.
+
+### Open questions
+
 - Take temporal anti-aliasing for the last shimmer? It nearly stills the siege but costs 0.55 ms in the worst mob and makes the hall flicker more.
 
 ### Status
 
-Waits on the open questions.
+Waits on the open question.
 
 ## Retire the realistic look
 
@@ -55,7 +68,7 @@ A group of five to six trees clustered in a radius of darkened earth, which serv
 
 ### Status
 
-Waits for a free slot. The dev: lumber comes only through a lumberyard; the hero can't chop the node.
+Started. The dev: lumber comes only through a lumberyard; the hero can't chop the node.
 
 ## Lumberyard
 
