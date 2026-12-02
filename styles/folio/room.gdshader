@@ -32,9 +32,21 @@ uniform vec3 ember_hot : source_color = vec3(0.99, 0.86, 0.52);
 uniform sampler2DArray baked : source_color, filter_linear, repeat_disable;
 instance uniform vec4 baked_rect = vec4(0.0, 0.0, 1.0, 1.0);
 instance uniform float baked_slice = -1.0;
-// The bake's lightness, as log2 of its luminance, where the shade begins, where it is deepest and where the pool
-// of lamplight begins, and the pool's tone.
-uniform vec3 levels = vec3(-1.9, -5.0, 0.7);
+// The lamps' light with nothing in its way, which styles/folio/lamplight.gdshader draws and hall.gd places: a
+// sheet of the hall's level slices, `lamp_across` to a row, `lamp_cells` cells of `lamp_cell` metres each way
+// from `lamp_from`.
+uniform sampler2D lamplight : hint_default_transparent, filter_linear, repeat_disable;
+uniform vec3 lamp_from;
+uniform vec3 lamp_cell = vec3(1.0);
+uniform vec3 lamp_cells = vec3(1.0);
+uniform float lamp_across = 1.0;
+// That light on a surface, as its log2, where the lit paper begins and where the pool does.
+uniform vec2 lamp_steps = vec2(-2.1, -1.4);
+// The windows' daylight, falling from above on whatever faces up.
+uniform float daylight = 0.3;
+// The bake's lightness, as log2 of its luminance, below which the lamps are shut off, and where the hatching
+// begins and is deepest; then the pool's tone.
+uniform vec3 levels = vec3(-3.2, -1.9, -5.0);
 uniform vec3 pool : source_color = vec3(1.0, 0.95, 0.84);
 uniform float pool_lift = 1.06;
 uniform float deepens = 0.16;
@@ -46,6 +58,7 @@ uniform vec3 hearth : source_color = vec3(1.0, 0.86, 0.66);
 uniform float shadow_gain = 4.0;
 
 varying vec3 world;
+varying vec3 faces;
 varying vec3 painted;
 varying float hatched;
 
@@ -63,8 +76,29 @@ vec3 muted(vec3 srgb) {
 	return mix(vec3(v), srgb, 0.6) * (mix(v, 0.75, 0.6) / max(v, 0.001));
 }
 
+// 0 below `edge`, 1 above it, the step one pixel wide.
+float cut(float edge, float x) {
+	float w = max(fwidth(x), 1e-4);
+	return smoothstep(edge - w, edge + w, x);
+}
+
+// The lamps' light at `p` in the world: its net flow along x, y and z, and the whole of it.
+vec4 lamps_at(vec3 p) {
+	vec3 c = clamp((p - lamp_from) / lamp_cell, vec3(0.5), lamp_cells - 0.5);
+	float level = c.y - 0.5;
+	float below = floor(level);
+	float above = min(below + 1.0, lamp_cells.y - 1.0);
+	vec2 sheet = vec2(textureSize(lamplight, 0));
+	vec4 l = mix(
+		textureLod(lamplight, (vec2(mod(below, lamp_across), floor(below / lamp_across)) * lamp_cells.xz + c.xz) / sheet, 0.0),
+		textureLod(lamplight, (vec2(mod(above, lamp_across), floor(above / lamp_across)) * lamp_cells.xz + c.xz) / sheet, 0.0),
+		level - below);
+	return vec4(2.0 * l.rgb - l.a, l.a);
+}
+
 void vertex() {
 	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	faces = MODEL_NORMAL_MATRIX * NORMAL;
 }
 
 void fragment() {
@@ -89,18 +123,14 @@ void fragment() {
 
 	float lv = -2.0;
 	if (baked_slice >= 0.0) {
-		// a little blurred, so that the steps follow the light's broad shape and not the bake's grain
-		vec3 at = vec3(UV2 * baked_rect.zw + baked_rect.xy, baked_slice);
-		vec2 texel = 1.2 / vec2(textureSize(baked, 0).xy);
-		vec3 light = texture(baked, at).rgb * 0.36;
-		light += (texture(baked, at + vec3(texel.x, texel.y, 0.0)).rgb + texture(baked, at + vec3(-texel.x, -texel.y, 0.0)).rgb
-			+ texture(baked, at + vec3(texel.x, -texel.y, 0.0)).rgb + texture(baked, at + vec3(-texel.x, texel.y, 0.0)).rgb) * 0.16;
+		vec3 light = texture(baked, vec3(UV2 * baked_rect.zw + baked_rect.xy, baked_slice)).rgb;
 		lv = log2(max(dot(light, vec3(0.3, 0.59, 0.11)), 1e-5));
 	}
-	float e = max(fwidth(lv) * 0.6, 0.002);
-	float lit = smoothstep(levels.x - e, levels.x + e, lv);
-	float pooled = smoothstep(levels.z - e, levels.z + e, lv);
-	float dark = clamp((levels.x - lv) / (levels.x - levels.y), 0.0, 1.0) * (1.0 - lit);
+	vec4 lamps = lamps_at(world);
+	float lamp = log2(max(0.25 * lamps.w + 0.5 * dot(normalize(faces), lamps.xyz + vec3(0.0, daylight, 0.0)), 1e-4));
+	float lit = cut(lamp_steps.x, lamp) * cut(levels.x, lv);
+	float pooled = cut(lamp_steps.y, lamp);
+	float dark = clamp((levels.y - lv) / (levels.y - levels.z), 0.0, 1.0) * (1.0 - lit);
 	vec3 tone = mix(shade * (1.0 - deepens * dark), mix(vec3(1.0), pool * pool_lift, pooled), lit);
 	float hatch = inked(dark, strokes);
 
@@ -118,6 +148,15 @@ void fragment() {
 	hatched = hatch;
 	ALBEDO = base * (1.0 - veil);
 	EMISSION += (base * painted * (1.0 + glow) + ink * hatch) * (1.0 - veil) + paper * veil;
+#ifdef BANDS
+	{
+		float v = BANDS;
+		float b = floor(v);
+		vec3 col = b < -4.0 ? vec3(0.0, 0.0, 0.15) : b < -3.0 ? vec3(0.0, 0.0, 0.6) : b < -2.0 ? vec3(0.0, 0.3, 1.0) : b < -1.0 ? vec3(0.0, 0.8, 0.8) : b < 0.0 ? vec3(0.0, 0.7, 0.0) : b < 1.0 ? vec3(0.9, 0.9, 0.0) : b < 2.0 ? vec3(1.0, 0.5, 0.0) : vec3(1.0, 0.0, 0.0);
+		EMISSION = col * (fract(v) < 0.5 ? 0.6 : 1.0);
+		ALBEDO = vec3(0.0);
+	}
+#endif
 	vec3 nx = dFdx(NORMAL);
 	vec3 ny = dFdy(NORMAL);
 	ROUGHNESS = sqrt(max(part * part - min(2.0 * limiter.x * (dot(nx, nx) + dot(ny, ny)), limiter.y), 0.0));
