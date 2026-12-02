@@ -97,3 +97,17 @@ Search the repo for artifacts, tools, code and docs that are no longer used or n
 ### Status
 
 Waits for a free slot.
+
+## Tech debt
+
+### Task description
+
+Identify and resolve more general tech debt across the repo: duplicated code, tangled or oversized scripts, stale workarounds, fragile build steps, slow tools and gaps in the dev tests. Resolve what is safe to fix; list the rest as backlog items.
+
+### Open questions
+
+- None.
+
+### Status
+
+Waits on the cleanup.
