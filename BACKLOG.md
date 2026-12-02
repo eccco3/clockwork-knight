@@ -111,3 +111,17 @@ Identify and resolve more general tech debt across the repo: duplicated code, ta
 ### Status
 
 Waits on the cleanup.
+
+## The snake
+
+### Task description
+
+A third enemy: a snake about three times as long as the grinner is tall, slithering in curves tight enough that it spans only the grinner's height. It has a human woman's face with black eyes and no grin. It attacks by lifting its head and spouting a shadowy bile at a 40-degree angle, more gas than liquid, reaching about three times as far as the grinner's pounce. In the game's art style.
+
+### Open questions
+
+- Does the bile hurt once on contact, or linger as a cloud that hurts while the knight stands in it?
+
+### Status
+
+Waits on the open question.
