@@ -83,7 +83,7 @@ A second resource, metal, which spawns as a node like the lumber node: a shallow
 
 ### Status
 
-Waits for a free slot.
+Started.
 
 ## Mine
 
