@@ -69,7 +69,7 @@ The ability to convert the lumber node into a lumberyard. Lumberyards have small
 
 ### Status
 
-Waits for a free slot. Build on `LumberNode.trees()`, each tree's `form` and `radius`. The dev: the hero converts it through a build menu opened with B near the node; B is free in the input map.
+Started. Build on `LumberNode.trees()`, each tree's `form` and `radius`. The dev: the hero converts it through a build menu opened with B near the node; B is free in the input map.
 
 ## Cleanup
 
