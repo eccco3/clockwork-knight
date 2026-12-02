@@ -16,6 +16,14 @@ uniform vec3 lush : source_color = vec3(0.58, 0.64, 0.48);
 uniform vec3 worn : source_color = vec3(0.77, 0.76, 0.61);
 // Where the land fades wholly into the paper.
 uniform vec2 edge_of_page = vec2(122.0, 150.0);
+// Rounds of darkened earth, as a lumber node's (scripts/lumber_node.gd): each its middle's x and z, its mean
+// radius, and how far its ragged edge wanders, a share of the radius. A trodden fringe rings each.
+const int CLEARINGS = 8;
+uniform vec4 clearings[CLEARINGS];
+uniform int cleared = 0;
+uniform vec3 earth : source_color = vec3(0.45, 0.38, 0.31);
+uniform vec3 earth_deep : source_color = vec3(0.38, 0.32, 0.27);
+uniform float fringe = 1.18;
 
 varying vec3 world;
 
@@ -35,6 +43,14 @@ void fragment() {
 	float moss = texture(moss_map, world.xz / map_size + 0.5).r + (broad.r - 0.5) * 0.3 + (fine.g - 0.5) * 0.07;
 	vec3 base = mix(meadow, lush, cut(moss_edge.y - 0.02, moss));
 	base = mix(base, worn, 1.0 - cut(moss_edge.x - 0.06, moss));
+	for (int k = 0; k < min(cleared, CLEARINGS); k++) {
+		vec4 c = clearings[k];
+		vec2 d = world.xz - c.xy;
+		float wander = (textureLod(grain, vec2(atan(d.y, d.x) * 0.159, c.x * 0.01), 0.0).r - 0.5) * 2.0 + (fine.g - 0.5) * 0.6;
+		float far = length(d) / (c.z * (1.0 + c.w * wander));
+		base = mix(base, worn, 1.0 - cut(fringe, far));
+		base = mix(base, mix(earth, earth_deep, cut(0.55, fine.b + (broad.g - 0.5) * 0.4)), 1.0 - cut(1.0, far));
+	}
 	base *= 1.0 + (broad.b - 0.5) * 0.06;
 	strokes = pen(world.xz, 0.0, VIEWPORT_SIZE);
 	float far = length(VERTEX);

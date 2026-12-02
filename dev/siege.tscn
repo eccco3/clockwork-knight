@@ -1,11 +1,13 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://dev/siege.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/arrow_tower.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/lobber_tower.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/lumber_node.tscn" id="4"]
 
 [node name="Siege" type="Node3D"]
 script = ExtResource("1")
 arrow_tower = ExtResource("2")
 lobber_tower = ExtResource("3")
+lumber_node = ExtResource("4")
 metadata/playable = "Siege"

@@ -25,6 +25,9 @@ const TEX := "res://assets/textures/%s/%s.jpg"
 ## Where the knight starts, along the ground, and the way she faces.
 var start := Vector2.ZERO
 var start_facing := 0.0
+## Rounds left bare of grass, each its middle's x and z and its radius: set before _ready, as dev/siege.gd does
+## under its lumber node.
+var clearings: Array[Vector3] = []
 
 var _relief := FastNoiseLite.new()
 var _swell := FastNoiseLite.new()
@@ -246,7 +249,10 @@ func _build_grass() -> void:
 					var s := lerpf(0.4, 1.45, pow(rng.randf(), 1.5))
 					var b := Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(s, s * rng.randf_range(0.75, 1.3), s))
 					var at := Vector3(x - centre.x, height(x, z) - 0.02, z - centre.y)
-					tufts.append([Transform3D(b, at), Color(rng.randf(), rng.randf(), rng.randf() * (0.95 - 0.5 * m), 0.0)])
+					var colour := Color(rng.randf(), rng.randf(), rng.randf() * (0.95 - 0.5 * m), 0.0)
+					if not clearings.is_empty() and clearings.any(func(c: Vector3) -> bool: return Vector2(x - c.x, z - c.y).length() < c.z):
+						continue
+					tufts.append([Transform3D(b, at), colour])
 			if tufts.is_empty():
 				continue
 			var mm := MultiMesh.new()

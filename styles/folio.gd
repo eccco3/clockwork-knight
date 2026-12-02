@@ -4,7 +4,7 @@ extends Style
 ## coordinates (styles/folio/ink.gdshaderinc); over the whole view the lens inks contours, folds and the meetings of
 ## parts in uneven lines (styles/folio/lens.gdshader). One material (styles/folio/figure.gdshader) paints its own
 ## grinner, drawn after the realistic one, its knight, a clockwork doll in harness, and its towers, half-timbered
-## follies, all built by tools/folio, its round trees, arrows and bombs, each finish painted from the palette. The ground
+## follies, and the lumber node's grove, all built by tools/folio, its round trees, arrows and bombs, each finish painted from the palette. The ground
 ## is a sage meadow in flat patches, the grass a few pen flicks to a tuft, the sky a wash with rows of inked clouds
 ## and far hills, blasts opaque puffs that the lens inks round. The haze of distance is the paper showing through,
 ## as thick as HAZES of the fog each scene asks for. A blow spatters blue-black ink for ichor, and flicks brass
@@ -68,6 +68,7 @@ var _figures := {}
 var _paints := {}
 var _parts := {}
 var _sprays := {}
+var _land: ShaderMaterial
 var _thickens := 0.0055
 var _rng := RandomNumberGenerator.new()
 
@@ -136,6 +137,7 @@ func ground(scanned: ShaderMaterial) -> Material:
 		land.set_shader_parameter(given, scanned.get_shader_parameter(given))
 	land.set_shader_parameter("grain", _noise())
 	land.set_shader_parameter("terminator", GROUND_TERMINATOR)
+	_land = land
 	return land
 
 
@@ -228,6 +230,21 @@ func dress(made: Node3D, kind: StringName) -> void:
 			_plant(made)
 		&"hall":
 			load(FOLDER_OWN + "hall.gd").dress(self, made)
+		&"lumber_node":
+			_built(made)
+			_darken(made as LumberNode)
+
+
+## Darkens the earth round `node` on the ground it stands on, in a ragged round the ground's shader draws.
+func _darken(node: LumberNode) -> void:
+	if _land == null:
+		return
+	var had: Variant = _land.get_shader_parameter("clearings")
+	var rounds: PackedVector4Array = had if had is PackedVector4Array else PackedVector4Array()
+	var at := node.global_position
+	rounds.append(Vector4(at.x, at.z, node.radius, LumberNode.RAGGED))
+	_land.set_shader_parameter("clearings", rounds)
+	_land.set_shader_parameter("cleared", rounds.size())
 
 
 ## The way to the sun, in the world.

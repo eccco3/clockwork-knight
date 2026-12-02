@@ -14,6 +14,9 @@ extends Outdoors
 ## the group SITES, also listed by sites(kind), their metadata `kind` arrow or lobber. Each holds a Tower, an
 ## instance of arrow_tower or lobber_tower, or while that is unset a stand-in.
 ##
+## A lumber node (scripts/lumber_node.gd) stands low on the hill between two towers, at GROVE, its round bare of
+## grass.
+##
 ## dev/drive.tscn: call:spawn:<count>[,<from>,<to>] clears the waddlers and scatters <count> afresh from <from> to
 ## <to> metres round her (by default SCATTER), keeping that many from then on; call:census prints how many
 ## stand, how many near her, how many lie dead, how many are laid by and how many were ever built, and how many
@@ -49,6 +52,8 @@ const LOBBER := &"lobber"
 ## Each site: degrees round the hill from +Z towards +X, the share of the hill's height it stands at, its kind.
 const TOWERS := [[14.0, 0.52, ARROW], [77.0, 0.43, LOBBER], [128.0, 0.57, ARROW], [189.0, 0.46, ARROW],
 	[236.0, 0.55, LOBBER], [297.0, 0.4, ARROW], [333.0, 0.6, LOBBER]]
+## The lumber node's place: degrees round the hill, as the towers', and the share of the hill's height.
+const GROVE := [158.0, 0.22]
 ## A terrace's level radius, and how far beyond it the ground blends back into the slope.
 const TERRACE := 2.0
 const TERRACE_BLEND := 2.5
@@ -92,6 +97,7 @@ const RING_FAR := Color(0.2, 0.7, 1.0)
 @export var mortal := false
 @export var arrow_tower: PackedScene
 @export var lobber_tower: PackedScene
+@export var lumber_node: PackedScene
 
 var _rim := FastNoiseLite.new()
 var _hummocks := FastNoiseLite.new()
@@ -306,8 +312,11 @@ func _knight() -> Player:
 func _raise() -> void:
 	_terraces.clear()
 	var sites := _place_sites()
+	var grove := _place_grove()
 	super._ready()
 	add_child(sites)
+	if grove:
+		add_child(grove)
 	_raise_towers()
 	_spares.clear()
 	_pack = Node3D.new()
@@ -346,6 +355,19 @@ func _place_sites() -> Node3D:
 		site.add_to_group(SITES)
 		holder.add_child(site)
 	return holder
+
+
+## The lumber node at GROVE on the hill, not yet in the scene, its round kept clear of grass; none while
+## lumber_node is unset.
+func _place_grove() -> LumberNode:
+	if not lumber_node:
+		return null
+	var grove: LumberNode = lumber_node.instantiate()
+	var way := Vector3(sin(deg_to_rad(GROVE[0])), 0.0, cos(deg_to_rad(GROVE[0])))
+	grove.position = way * acos(2.0 * GROVE[1] - 1.0) / PI * _foot(way.x, way.z)
+	grove.position.y = height(grove.position.x, grove.position.z)
+	clearings.append(LumberNode.bare(grove.position, grove.radius))
+	return grove
 
 
 func _raise_towers() -> void:
