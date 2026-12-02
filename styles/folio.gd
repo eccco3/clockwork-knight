@@ -3,12 +3,13 @@ extends Style
 ## lit and one soft blue-grey shade, and hatched in the shade by a pen whose strokes lie along each surface's own
 ## coordinates (styles/folio/ink.gdshaderinc); over the whole view the lens inks contours, folds and the meetings of
 ## parts in uneven lines (styles/folio/lens.gdshader). One material (styles/folio/figure.gdshader) paints its own
-## grinner and scuttler, drawn after the realistic ones, its knight, a clockwork doll in harness, and its towers,
-## half-timbered follies, and the lumber node's grove, all built by tools/folio, its round trees, arrows and bombs, each finish painted from the
-## palette. The ground is a sage meadow in flat patches, the grass a few pen flicks to a tuft, the sky a wash with
-## rows of inked clouds and far hills, blasts opaque puffs that the lens inks round. The haze of distance is the
-## paper showing through, as thick as HAZES of the fog each scene asks for. A blow spatters blue-black ink for
-## ichor, and flicks brass sparks and chips of wood off the knight, each inked round by the lens.
+## grinner and scuttler, drawn after the realistic ones, its knight, a clockwork doll in harness, and its towers, half-timbered
+## follies, the lumber node's grove, a lumberyard's woodshed and its clockwork lumberjacks, all built by tools/folio,
+## its round trees, arrows and bombs, each finish painted from the palette. The ground is a sage meadow in flat
+## patches, the grass a few pen flicks to a tuft, the sky a wash with rows of inked clouds and far hills, blasts
+## opaque puffs that the lens inks round. The haze of distance is the paper showing through, as thick as HAZES of
+## the fog each scene asks for. A blow spatters blue-black ink for ichor, and flicks brass sparks and chips of wood
+## off the knight, each inked round by the lens.
 ##
 ## No glow and no sky light: the light is all drawn. Over the screen go only the ink and a faint vignette.
 
@@ -233,17 +234,21 @@ func dress(made: Node3D, kind: StringName) -> void:
 			load(FOLDER_OWN + "hall.gd").dress(self, made)
 		&"lumber_node":
 			_built(made)
-			_darken(made as LumberNode)
+			_darken(made.global_position, (made as LumberNode).radius)
+		&"lumberyard":
+			_built(made)
+			_darken((made.get_parent() as LumberNode).yard_at(), LumberNode.YARD_BARE * 0.95)
+		&"lumberjack":
+			_built(made)
 
 
-## Darkens the earth round `node` on the ground it stands on, in a ragged round the ground's shader draws.
-func _darken(node: LumberNode) -> void:
+## Darkens the earth `radius` round `at` on the ground, in a ragged round the ground's shader draws.
+func _darken(at: Vector3, radius: float) -> void:
 	if _land == null:
 		return
 	var had: Variant = _land.get_shader_parameter("clearings")
 	var rounds: PackedVector4Array = had if had is PackedVector4Array else PackedVector4Array()
-	var at := node.global_position
-	rounds.append(Vector4(at.x, at.z, node.radius, LumberNode.RAGGED))
+	rounds.append(Vector4(at.x, at.z, radius, LumberNode.RAGGED))
 	_land.set_shader_parameter("clearings", rounds)
 	_land.set_shader_parameter("cleared", rounds.size())
 

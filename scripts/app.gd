@@ -11,7 +11,7 @@ const PLAYABLE := &"playable"
 const T_DOES := &"t_does"
 const FADE_OUT := 1.6
 const FADE_IN := 0.9
-const HINT := "WASD  move      Ctrl  walk  (C toggles)      Space  jump      Shift / RMB  dodge-roll      LMB  attack ×3      T  %s\n" \
+const HINT := "WASD  move      Ctrl  walk  (C toggles)      Space  jump      Shift / RMB  dodge-roll      LMB  attack ×3      T  %s      B  build\n" \
 	+ "Mouse  look      Wheel  zoom      R  restart      Esc  free cursor      F11  fullscreen      H  hide this\n" \
 	+ "Gamepad:  stick move · right stick look · A jump · B roll · X attack · Y talk"
 

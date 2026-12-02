@@ -16,7 +16,7 @@ extends Outdoors
 ## instance of arrow_tower or lobber_tower, or while that is unset a stand-in.
 ##
 ## A lumber node (scripts/lumber_node.gd) stands low on the hill between two towers, at GROVE, its round bare of
-## grass.
+## grass, and its yard beside it, where B builds a lumberyard. call:grove puts her by it.
 ##
 ## dev/drive.tscn: call:spawn:<count>[,<from>,<to>] clears the waddlers and scatters <count> afresh from <from> to
 ## <to> metres round her (by default SCATTER), keeping that many from then on; call:census prints how many
@@ -372,8 +372,8 @@ func _place_sites() -> Node3D:
 	return holder
 
 
-## The lumber node at GROVE on the hill, not yet in the scene, its round kept clear of grass; none while
-## lumber_node is unset.
+## The lumber node at GROVE on the hill, not yet in the scene, its rounds kept clear of grass, its yard a quarter
+## turn round the hill from it, along the slope; none while lumber_node is unset.
 func _place_grove() -> LumberNode:
 	if not lumber_node:
 		return null
@@ -381,8 +381,16 @@ func _place_grove() -> LumberNode:
 	var way := Vector3(sin(deg_to_rad(GROVE[0])), 0.0, cos(deg_to_rad(GROVE[0])))
 	grove.position = way * acos(2.0 * GROVE[1] - 1.0) / PI * _foot(way.x, way.z)
 	grove.position.y = height(grove.position.x, grove.position.z)
-	clearings.append(LumberNode.bare(grove.position, grove.radius))
+	grove.yard = GROVE[0] - 90.0
+	clearings.append_array(grove.bare())
 	return grove
+
+
+## call:grove puts her just uphill of the lumber node's edge.
+func grove() -> void:
+	var node := get_tree().get_first_node_in_group(LumberNode.GROUP) as LumberNode
+	var at := node.position - Vector3(node.position.x, 0.0, node.position.z).normalized() * (node.radius + 1.2)
+	_knight().global_position = Vector3(at.x, height(at.x, at.z) + 0.05, at.z)
 
 
 func _raise_towers() -> void:

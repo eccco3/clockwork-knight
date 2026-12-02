@@ -43,20 +43,6 @@ Once the art style draws the knight, towers, grinner, scuttler and hall, delete 
 Waits on the other art style items.
 
 
-## Lumberyard
-
-### Task description
-
-The ability to convert the lumber node into a lumberyard. Lumberyards have small clockwork lumberjacks, trees that fall and slowly disappear, and regrowing trees where stumps were. In the game's art style.
-
-### Open questions
-
-- None.
-
-### Status
-
-Started. Build on `LumberNode.trees()`, each tree's `form` and `radius`. The dev: the hero converts it through a build menu opened with B near the node; B is free in the input map.
-
 ## Cleanup
 
 ### Task description
@@ -125,7 +111,7 @@ The knight builds a mine on the metal node through the build menu opened with B.
 
 ### Status
 
-Waits on the metal node and the lumberyard's build menu.
+Waits on the metal node. Build on `scripts/build_menu.gd`'s `build_sites` group.
 
 ## Build menu by site
 
@@ -139,7 +125,7 @@ B opens a build menu for the node or site the hero faces, offering only what fit
 
 ### Status
 
-Waits on the lumberyard's build menu. The dev: the siege's towers start as empty sites; a site offers any tower type.
+Waits for a free slot. `scripts/build_menu.gd` opens near a site; make it the one faced. The dev: the siege's towers start as empty sites; a site offers any tower type.
 
 ## Camps and a dotted landscape
 
@@ -154,3 +140,18 @@ Enemies form camps round the landscape's perimeter and wait there, not drawn to 
 ### Status
 
 Waits on the build menu by site. The dev: camps replace the siege's endless spawning; the hero coming near a camp or attacking one of its members wakes it.
+
+## Spending lumber
+
+### Task description
+
+The lumberyard gathers about five lumber a minute into a count on the HUD, and nothing spends it yet. Decide and build what lumber is for, and give build and the menu's picks a gamepad binding (the pad's B already rolls).
+
+### Open questions
+
+- What does lumber buy, and at what cost: towers, the yard itself (free now), something else?
+- Should grinners attack the lumberjacks or the yard?
+
+### Status
+
+Waits on the open questions.

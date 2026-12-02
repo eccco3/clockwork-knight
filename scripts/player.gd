@@ -133,6 +133,7 @@ func _ready() -> void:
 	_strike.shove = SWORD_SHOVE
 	_strike.stop = SWORD_STOP
 	add_child(Hud.new(health, stamina))
+	add_child(BuildMenu.new(self))
 
 
 func _dir(yaw: float) -> Vector3:

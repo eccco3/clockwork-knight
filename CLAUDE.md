@@ -34,7 +34,7 @@ The dev's design is in `DESIGN.md`, changed only with the dev's permission.
 - The playtest picker shows `metadata/playable` scenes and `metadata/dev_tool` tools. `scenes/main.tscn` is the hall.
 - `project.godot` holds the input map and layer names, which `scripts/layers.gd` gives code.
 - The `App` autoload, `scripts/app.gd`: keys Esc, F11, H, cursor capture, playable scenes' controls hint; `metadata/t_does` renames its T.
-- `scripts/outdoors.gd` builds the siege's ground, grass and light on load.
+- `scripts/outdoors.gd` builds the siege's ground, grass and light.
 - `dev/` tests the game; `builders/` builds in Godot; `tools/`, hidden from Godot, builds and fetches assets.
 - `scripts/`: player controller, animator, camera rig; `looks.gd` makes figures' wood, metal and eye materials; fighters carry `Health`, `Hurtbox`, `Strike`.
 - `scripts/style.gd`: the game's look, Folio (`styles/folio.gd`), replaces figures, air, ground, grass, sprays and screen passes; the rest stays as built.
@@ -46,7 +46,7 @@ The dev's design is in `DESIGN.md`, changed only with the dev's permission.
 - `tools/grinner/` builds the grinner and four-legged scuttler, hand-keyed, and `tools/folio/` Folio's on their designs, its scuttler moving as the realistic one (`scuttle.py`); `import_grinner.gd` adds its AnimationTree; `scripts/grinner.gd` moves both. `dev/stage.tscn` stands models, `dev/waddler.tscn` or `scuttler.tscn` moving.
 - `tools/sculpt/levels.gd` chains detail levels, proven by `dev/detail_check.gd -- <model>`.
 - Towers: `scripts/tower.gd`, `scenes/*_tower.tscn`; Folio's are `tools/folio/belvedere.py`, `derrick.py`; `arrows.gd`, `bombs.gd`, `blasts.gd` draw missiles.
-- Lumber node: `scripts/lumber_node.gd`, `tools/folio/build_grove.py`.
+- Lumber: `scripts/lumber_node.gd`, `lumberyard.gd`, `lumberjack.gd`, `build_menu.gd`; `tools/folio/build_grove.py`.
 
 ## Repository
 
