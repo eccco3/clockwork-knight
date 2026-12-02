@@ -64,6 +64,7 @@ const ICHOR := Color(0.13, 0.15, 0.29)
 
 static var _grain: ImageTexture
 
+var _figures := {}
 var _paints := {}
 var _parts := {}
 var _sprays := {}
@@ -77,11 +78,17 @@ func _init() -> void:
 
 
 func figure(realistic: PackedScene) -> PackedScene:
-	if Style.kind(realistic) == &"knight" and ResourceLoader.exists(KNIGHT):
-		return load(KNIGHT)
-	if ResourceLoader.exists(TOWERS.get(Style.kind(realistic), "")):
-		return load(TOWERS[Style.kind(realistic)])
-	return load(GRINNER) if Style.kind(realistic) == &"grinner" and ResourceLoader.exists(GRINNER) else realistic
+	var own := _own(Style.kind(realistic))
+	return own if own else realistic
+
+
+## Its own scene of a figure of `kind`, if tools/folio has built one, held once looked up: a siege brings a grinner
+## in every frame, and a scene that nothing holds is loaded afresh from the disk each time.
+func _own(kind: StringName) -> PackedScene:
+	if not _figures.has(kind):
+		var path: String = {&"knight": KNIGHT, &"grinner": GRINNER}.get(kind, TOWERS.get(kind, ""))
+		_figures[kind] = load(path) if ResourceLoader.exists(path) else null
+	return _figures[kind]
 
 
 func air(env: Environment, sun: DirectionalLight3D) -> void:
@@ -173,12 +180,12 @@ func overlay() -> ShaderMaterial:
 
 
 func dress(made: Node3D, kind: StringName) -> void:
-	if ResourceLoader.exists(TOWERS.get(kind, "")):
+	if kind in TOWERS and _own(kind):
 		_built(made)
 		return
 	match kind:
 		&"grinner":
-			if not ResourceLoader.exists(GRINNER):
+			if not _own(kind):
 				for mesh: MeshInstance3D in made.find_children("*", "MeshInstance3D", true, false):
 					_repaint(mesh)
 				return
@@ -186,7 +193,7 @@ func dress(made: Node3D, kind: StringName) -> void:
 			for mesh: MeshInstance3D in made.find_children("*", "MeshInstance3D", true, false):
 				mesh.material_override = _paint()
 				mesh.set_instance_shader_parameter(&"tint", tint)
-		&"knight" when ResourceLoader.exists(KNIGHT):
+		&"knight" when _own(kind):
 			for mesh: MeshInstance3D in made.find_children("*", "MeshInstance3D", true, false):
 				mesh.material_override = _paint()
 		&"knight", &"arrow_tower", &"lobber_tower":
