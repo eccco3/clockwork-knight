@@ -163,8 +163,8 @@ Enemies form camps round the landscape's perimeter and wait there, not drawn to 
 
 ### Open questions
 
-- What wakes a camp: the hero coming within some distance, an attack on one of its members, or both?
+- None.
 
 ### Status
 
-Waits on the open question and the build menu by site. The dev: camps replace the siege's endless spawning.
+Waits on the build menu by site. The dev: camps replace the siege's endless spawning; the hero coming near a camp or attacking one of its members wakes it.
