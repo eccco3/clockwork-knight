@@ -54,8 +54,9 @@ const SHORT := 0.9
 ## Degrees its cradle kicks up at a shot, and the seconds the kick takes to die away.
 @export var kick := 1.0
 @export var settles := 0.12
-## Its body, for blocking: an upright column of this radius and height.
-@export var girth := 0.9
+## Its body, for blocking: an upright block this many metres either side of its middle, square to the way it
+## faces, and this tall.
+@export var span := 0.82
 @export var tall := 2.5
 ## The foe it shoots at, a Health.
 var target: Health
@@ -110,11 +111,10 @@ func _ready() -> void:
 	_body.name = "Body"
 	_body.collision_layer = Layers.SCENERY | Layers.CHARACTERS
 	_body.collision_mask = 0
-	var column := CylinderShape3D.new()
-	column.radius = girth
-	column.height = tall
+	var block := BoxShape3D.new()
+	block.size = Vector3(span * 2.0, tall, span * 2.0)
 	var shape := CollisionShape3D.new()
-	shape.shape = column
+	shape.shape = block
 	shape.position.y = tall * 0.5
 	_body.add_child(shape)
 	add_child(_body)
