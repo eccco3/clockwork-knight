@@ -162,5 +162,6 @@ def record(ob, name, frames, fps, pose):
             pb.rotation_quaternion = before[pb.name] = q
             pb.keyframe_insert("rotation_quaternion", frame=frame)
             pb.keyframe_insert("location", frame=frame)
+            pb.keyframe_insert("scale", frame=frame)
     print("CLIP %-6s %d frames  %.2f s" % (name, frames, frames / fps))
     return action

@@ -12,7 +12,9 @@ extends Node3D
 ## The model (tools/tower/import_tower.gd) has the bones `turret`, turned about the upright, `cradle`, tipped
 ## about its left from the elevation it is made at, and `muzzle`, where missiles leave along its y; the clips
 ## Loose and Idle; and a mesh `missile`. The Style in use may bring its own scene of the kind, which has those
-## too, on any rig.
+## too, on any rig. A model whose cradle takes the tip only as it shoots, as a trebuchet's arm swings through the
+## lob and lies back cocked between throws, marks its Loose with `tips`, where the tip begins to come in,
+## `tipped`, where all of it has, and `untipped`, where it has gone again; its cradle stays as made while Idle.
 
 const TURRET := &"turret"
 const CRADLE := &"cradle"
@@ -21,6 +23,7 @@ const MISSILE := "missile"
 const LOOSE := &"Loose"
 const IDLE := &"Idle"
 const LOOSED := &"loose"
+const TIPS: Array[StringName] = [&"tips", &"tipped", &"untipped"]
 ## Seconds between looks round for a nearer foe.
 const LOOK_EVERY := 0.4
 ## Radians off its aim within which it shoots.
@@ -72,6 +75,7 @@ var _was := -1.0
 var _stood := Vector3.ZERO
 var _drift := Vector3.ZERO
 var _bearing := false
+var _tips := PackedFloat32Array()  ## the seconds of Loose's markers TIPS, if it has them
 var _body := StaticBody3D.new()
 var _sight := PhysicsRayQueryParameters3D.new()
 ## Every tower's body: missiles fly between their timbers.
@@ -98,6 +102,10 @@ func _ready() -> void:
 	_axes[CRADLE] = (_skel.get_bone_global_rest(_bones[CRADLE]).basis.inverse() * Vector3.RIGHT).normalized()
 	_made = asin(clampf(_skel.get_bone_global_rest(_bones[MUZZLE]).basis.y.normalized().y, -1.0, 1.0))
 	_pitch = clampf(_made, deg_to_rad(elevation.x), deg_to_rad(elevation.y))
+	var loose := _clips.get_animation(LOOSE)
+	if loose.has_marker(TIPS[0]):
+		for mark in TIPS:
+			_tips.append(loose.get_marker_time(mark))
 	_look = randf() * LOOK_EVERY
 	_body.name = "Body"
 	_body.collision_layer = Layers.SCENERY | Layers.CHARACTERS
@@ -164,7 +172,18 @@ func _process(dt: float) -> void:
 	_kicked = maxf(_kicked - dt * kick / settles, 0.0)
 	_play(dt)
 	_skel.set_bone_pose_rotation(_bones[TURRET], _rests[TURRET] * Quaternion(_axes[TURRET], _yaw))
-	_skel.set_bone_pose_rotation(_bones[CRADLE], _rests[CRADLE] * Quaternion(_axes[CRADLE], _made - _pitch - deg_to_rad(_kicked)))
+	var tip := (_made - _pitch) * _tipping()
+	_skel.set_bone_pose_rotation(_bones[CRADLE], _rests[CRADLE] * Quaternion(_axes[CRADLE], tip - deg_to_rad(_kicked)))
+
+
+## The share of its tip that its cradle takes now: all of it, unless Loose marks TIPS.
+func _tipping() -> float:
+	if _tips.is_empty():
+		return 1.0
+	if _clips.current_animation != LOOSE:
+		return 0.0
+	var now := _clips.current_animation_position
+	return smoothstep(_tips[0], _tips[1], now) - smoothstep(_tips[1], _tips[2], now)
 
 
 func _choose_target() -> void:
