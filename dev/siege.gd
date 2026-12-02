@@ -16,7 +16,8 @@ extends Outdoors
 ## instance of arrow_tower or lobber_tower, or while that is unset a stand-in.
 ##
 ## A lumber node (scripts/lumber_node.gd) stands low on the hill between two towers, at GROVE, its round bare of
-## grass, and its yard beside it, where B builds a lumberyard. call:grove puts her by it.
+## grass, and its yard beside it, where B builds a lumberyard. call:grove puts her by it. A metal node
+## (scripts/metal_node.gd), its pit dug into a shelf of the hill, stands at VEIN; call:vein puts her by it.
 ##
 ## dev/drive.tscn: call:spawn:<count>[,<from>,<to>] clears the waddlers and scatters <count> afresh from <from> to
 ## <to> metres round her (by default SCATTER), keeping that many from then on; call:census prints how many
@@ -55,6 +56,8 @@ const TOWERS := [[14.0, 0.52, ARROW], [77.0, 0.43, LOBBER], [128.0, 0.57, ARROW]
 	[236.0, 0.55, LOBBER], [297.0, 0.4, ARROW], [333.0, 0.6, LOBBER]]
 ## The lumber node's place: degrees round the hill, as the towers', and the share of the hill's height.
 const GROVE := [158.0, 0.22]
+## The metal node's place, as the lumber node's, and the degrees its boards' lane turns from straight uphill.
+const VEIN := [266.0, 0.2, 90.0]
 ## A terrace's level radius, and how far beyond it the ground blends back into the slope.
 const TERRACE := 2.0
 const TERRACE_BLEND := 2.5
@@ -103,10 +106,12 @@ const RING_FAR := Color(0.2, 0.7, 1.0)
 @export var arrow_tower: PackedScene
 @export var lobber_tower: PackedScene
 @export var lumber_node: PackedScene
+@export var metal_node: PackedScene
 
 var _rim := FastNoiseLite.new()
 var _hummocks := FastNoiseLite.new()
 var _terraces: Array[Vector3] = []
+var _vein: MetalNode
 var _pack: Node3D
 var _meter := Meter.new()
 var _up := 0
@@ -146,7 +151,11 @@ func height(x: float, z: float) -> float:
 		+ _hummocks.get_noise_2d(x, z) * HUMMOCKS * sin(PI * t)
 	for at in _terraces:
 		h = lerpf(h, at.y, 1.0 - smoothstep(TERRACE, TERRACE + TERRACE_BLEND, Vector2(x - at.x, z - at.z).length()))
-	return h
+	return _vein.shape(x, z, h) if _vein else h
+
+
+func laid(x: float, z: float) -> float:
+	return height(x, z) - (_vein.under(x, z) if _vein else 0.0)
 
 
 ## The tower sites, all or of one kind.
@@ -327,10 +336,13 @@ func _raise() -> void:
 	_terraces.clear()
 	var sites := _place_sites()
 	var grove := _place_grove()
+	var vein := _place_vein()
 	super._ready()
 	add_child(sites)
 	if grove:
 		add_child(grove)
+	if vein:
+		add_child(vein)
 	_raise_towers()
 	_spares.clear()
 	_spare_scuttlers.clear()
@@ -390,6 +402,28 @@ func _place_grove() -> LumberNode:
 func grove() -> void:
 	var node := get_tree().get_first_node_in_group(LumberNode.GROUP) as LumberNode
 	var at := node.position - Vector3(node.position.x, 0.0, node.position.z).normalized() * (node.radius + 1.2)
+	_knight().global_position = Vector3(at.x, height(at.x, at.z) + 0.05, at.z)
+
+
+## The metal node at VEIN on the hill, not yet in the scene, its round kept clear of grass; none while metal_node
+## is unset. Once placed it shapes height().
+func _place_vein() -> MetalNode:
+	_vein = null
+	if not metal_node:
+		return null
+	var vein: MetalNode = metal_node.instantiate()
+	var way := Vector3(sin(deg_to_rad(VEIN[0])), 0.0, cos(deg_to_rad(VEIN[0])))
+	vein.position = way * acos(2.0 * VEIN[1] - 1.0) / PI * _foot(way.x, way.z)
+	vein.position.y = height(vein.position.x, vein.position.z)
+	vein.rotation.y = atan2(-way.x, -way.z) + deg_to_rad(VEIN[2])
+	clearings.append_array(vein.bare())
+	_vein = vein
+	return vein
+
+
+## call:vein puts her on the metal node's lip, on the side the hill falls away.
+func vein() -> void:
+	var at := _vein.position + Vector3(_vein.position.x, 0.0, _vein.position.z).normalized() * (_vein.radius + 0.5)
 	_knight().global_position = Vector3(at.x, height(at.x, at.z) + 0.05, at.z)
 
 

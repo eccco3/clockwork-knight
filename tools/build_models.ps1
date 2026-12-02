@@ -39,10 +39,12 @@ try {
     '--', '--kind', 'lobber', '--out', 'assets/models/folio_lobber_tower.glb')
   Invoke-Step 'grove' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/folio/build_grove.py',
     '--', '--out', 'assets/models/folio_grove.glb')
+  Invoke-Step 'vein' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/folio/build_vein.py',
+    '--', '--out', 'assets/models/folio_vein.glb')
   Invoke-Step 'jack' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/folio/build_lumberjack.py',
     '--', '--out', 'assets/models/folio_lumberjack.glb')
   foreach ($model in 'hall', 'knight', 'grinner', 'scuttler', 'folio_grinner', 'folio_scuttler', 'folio_knight', 'arrow_tower',
-    'lobber_tower', 'folio_arrow_tower', 'folio_lobber_tower', 'folio_grove',
+    'lobber_tower', 'folio_arrow_tower', 'folio_lobber_tower', 'folio_grove', 'folio_vein',
     'folio_lumberjack') {
     if (-not (Test-Path "assets\models\$model.glb")) { throw "$model.glb was not written" }
   }

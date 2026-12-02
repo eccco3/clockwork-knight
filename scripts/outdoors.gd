@@ -66,6 +66,11 @@ func height(x: float, z: float) -> float:
 	return _relief.get_noise_2d(x, z) * 2.8 + _swell.get_noise_2d(x, z) * 0.15
 
 
+## The height its ground's mesh and body are laid at: height(), unless something draws finer ground of its own over it.
+func laid(x: float, z: float) -> float:
+	return height(x, z)
+
+
 func moss(x: float, z: float) -> float:
 	var size := int(HALF * 2.0)
 	var i := clampi(int(x + HALF), 0, size - 1)
@@ -169,7 +174,7 @@ func _build_ground() -> void:
 	hs.resize(w * w)
 	for j in w:
 		for i in w:
-			hs[j * w + i] = height(i - 1 - HALF, j - 1 - HALF)
+			hs[j * w + i] = laid(i - 1 - HALF, j - 1 - HALF)
 	for cz in range(0, n, CHUNK):
 		for cx in range(0, n, CHUNK):
 			var mesh := _ground_chunk(hs, w, cx, cz, look)

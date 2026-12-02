@@ -1,5 +1,5 @@
 class_name LumberNode
-extends Node3D
+extends ResourceNode
 ## A lumber node: a grove of six trees (tools/folio/build_grove.py) packed close in a ragged round of darkened earth
 ## `radius` metres across its middle, twice a tower's base across its diagonal (Tower's span 0.82: 2 x 0.82 x
 ## sqrt 2), which the Style draws on the ground (Folio: styles/folio/ground.gdshader). It stands where it is put,
@@ -25,8 +25,6 @@ enum { STANDING, FALLING, LYING, STUMP, GROWING }
 
 const MODEL := preload("res://assets/models/folio_grove.glb")
 const GROUP := &"lumber_nodes"
-## How far the earth's edge wanders in and out, as a share of its radius.
-const RAGGED := 0.16
 ## Each tree: its place across the round from the middle, x and z, and its turn in degrees, which leans it outward;
 ## the k-th is the model's tree k.
 const STANDS := [[Vector2(0.08, 0.04), 0.0], [Vector2(0.39, 1.45), -75.0], [Vector2(1.42, 0.07), -3.0],
@@ -54,7 +52,6 @@ const STUMP_SINK := 0.9
 ## Degrees round from +Z toward +X where a lumberyard built here puts its woodshed: along the slope, off the fall
 ## of the ground, clear of the trees and of whatever stands near.
 @export var yard := 90.0
-@export var radius := 2.32
 
 
 class Stand:
@@ -100,9 +97,12 @@ func yard_at(middle := Vector3.INF) -> Vector3:
 	return middle + Vector3(sin(a), 0.0, cos(a)) * YARD
 
 
+func _init() -> void:
+	radius = 2.32
+
+
 func _ready() -> void:
 	add_to_group(GROUP)
-	add_to_group(BuildMenu.SITES)
 	var model := MODEL.instantiate()
 	for k in STANDS.size():
 		var tree := Node3D.new()
@@ -177,14 +177,6 @@ func _levels(parent: Node3D, named: String, fine: Mesh, coarse: Mesh) -> Node3D:
 	caster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	holder.add_child(caster)
 	return holder
-
-
-## The height of the ground under `at`: its parent's, or its own level.
-func ground(at: Vector3) -> float:
-	var parent := get_parent()
-	if parent and parent.has_method(&"height"):
-		return parent.call(&"height", at.x, at.z)
-	return global_position.y
 
 
 # ---------------------------------------------------------------- the build site

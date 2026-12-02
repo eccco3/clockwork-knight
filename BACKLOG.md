@@ -71,20 +71,6 @@ A third enemy: a snake about three times as long as the grinner is tall, slither
 
 Started.
 
-## Metal node
-
-### Task description
-
-A second resource, metal, which spawns as a node like the lumber node: a shallow pit holding tannish and grey metal ores. Built in the game's art style, placed on the siege's hill. Like lumber, metal comes only through a building on the node.
-
-### Open questions
-
-- None.
-
-### Status
-
-Started.
-
 ## Mine
 
 ### Task description
@@ -97,7 +83,7 @@ The knight builds a mine on the metal node through the build menu opened with B.
 
 ### Status
 
-Waits on the metal node. Build on `scripts/build_menu.gd`'s `build_sites` group. The dev: the boards and boxes are only an idea; the mine may look however works best.
+Waits for a free slot after retiring the realistic look. Build on `scripts/metal_node.gd`: `ores()`, `take()`, `middle()`, `rim_at()`, `lane()`; and on `scripts/build_menu.gd`. The dev: the boards and boxes are only an idea; the mine may look however works best.
 
 ## Build menu by site
 

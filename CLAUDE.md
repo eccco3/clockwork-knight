@@ -24,7 +24,7 @@ The dev's design is in `DESIGN.md`, changed only with the dev's permission.
 - Towers (`tools/tower/build_tower.py`, `--kind lobber`): likewise (fifteen seconds), dressed by `*_tower.gd`; `--detail 0.5` halves a tower's triangles.
 - Never combine `--only` with `--out`: it overwrites the full model.
 - Run: `godot --path .`. Playtest picker to pin: `tools\playtest\install.ps1` in the main checkout; `playtest.ps1 -DryRun` tests it.
-- Scripted play: `dev/drive.tscn` with `--fixed-fps 60`; `dev/shot.tscn` photographs a scene. Their headers list arguments.
+- Scripted play: `dev/drive.tscn` with `--fixed-fps 60`; `dev/shot.tscn` photographs a scene; headers list arguments.
 - Never open Godot windows on the dev's screen unless he is playtesting: replace `godot` with `toolchain\blender\4.5\python\bin\python.exe -I dev\quiet.py`; `--timing` first for GPU timing waits until nothing else runs.
 - Clips: `tools\clip.py out.mp4 <drive arguments>` (that Python) records `dev/drive.tscn` hidden.
 - Capped at 60 fps. Frame times: `dev/drive.tscn` perf events; siege, `BUDGET`, `call:tally`: `dev/siege.gd`.
@@ -43,10 +43,10 @@ The dev's design is in `DESIGN.md`, changed only with the dev's permission.
 - `tools/sculpt/` is the characters' shared toolkit.
 - `tools/knight/` builds the knight, `assets/textures/knight/face_paint.png` and its placement `face_paint.json`; `tools/build_hall.py` and `builders/hall_*.gd` build the hall, which Folio repaints from the bake in `styles/folio/hall.gd`.
 - Only stand-ins such as `KnightShadow` (`tools/knight/shadow.py`) cast figures' shadows.
-- `tools/grinner/` builds the grinner and four-legged scuttler, hand-keyed, and `tools/folio/` Folio's on their designs, its scuttler moving as the realistic one (`scuttle.py`); `import_grinner.gd` adds its AnimationTree; `scripts/grinner.gd` moves both. `dev/stage.tscn` stands models, `dev/waddler.tscn` or `scuttler.tscn` moving.
+- `tools/grinner/` builds the grinner and four-legged scuttler, and `tools/folio/` Folio's on their designs, its scuttler moving as the realistic one (`scuttle.py`); `import_grinner.gd` adds its AnimationTree; `scripts/grinner.gd` moves both. `dev/stage.tscn` stands models, `dev/waddler.tscn` or `scuttler.tscn` moving.
 - `tools/sculpt/levels.gd` chains detail levels, proven by `dev/detail_check.gd -- <model>`.
 - Towers: `scripts/tower.gd`, `scenes/*_tower.tscn`; Folio's are `tools/folio/belvedere.py`, `derrick.py`; `arrows.gd`, `bombs.gd`, `blasts.gd` draw missiles.
-- Lumber: `scripts/lumber_node.gd`, `lumberyard.gd`, `lumberjack.gd`, `build_menu.gd`; `tools/folio/build_grove.py`.
+- Resource nodes, `scripts/resource_node.gd`: lumber, `lumber_node.gd`, `lumberyard.gd`, `lumberjack.gd`, `build_menu.gd`, `tools/folio/build_grove.py`; metal, `metal_node.gd`'s pit, `build_vein.py`.
 
 ## Repository
 
