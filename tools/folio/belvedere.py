@@ -9,9 +9,11 @@ ticks beside it; a winding key turns on its right. The gull-winged bow is short 
 two bones; the string is stretched from their tips to the bone `string` at its middle, and never changes length.
 
 The game turns `turret` about the upright and tips `cradle` about the trunnions, and looses along the y of
-`muzzle` from its head (scripts/tower.gd). The trunnions stand where the realistic arbalest's did and the muzzle
-too, so the tower shoots from the same place. Places are metres in Blender's space: +X the tower's left, -Y the
-way it faces, +Z up. The pieces are made as the crossbow rests braced, its magazine forward on the string.
+`muzzle` from its head (scripts/tower.gd). The trunnions stand higher than the realistic arbalest's, and the
+balustrade lower than a rail is wont to, so that the steepest bolt it looses clears the top rail at any turn short
+of the corner posts: the tower shoots from that much higher. Places are metres in Blender's space: +X the tower's
+left, -Y the way it faces, +Z up. The pieces are made as the crossbow rests braced, its magazine forward on the
+string.
 """
 import numpy as np
 from sculpt.keys import Curve
@@ -30,21 +32,24 @@ CLIPS = {"Idle": round(WAIT * FPS), "Loose": round(CYCLE * FPS)}
 
 V = lambda *a: np.array(a, dtype=np.float64)
 ONE = lambda bone: {bone: 1.0}
-PIVOT = V(0.0, 0.0, 3.28)                      # the trunnions: where the cradle tips
+TRUNNIONS = 3.50                               # their height: 0.22 above the realistic arbalest's
+PIVOT = V(0.0, 0.0, TRUNNIONS)                 # the trunnions: where the cradle tips
 BOLT_Z = PIVOT[2] + 0.0635                     # the bolts' axis in the groove
 MUZZLE = V(0.0, -0.695, BOLT_Z)                # where the bolt's head lies, drawn
 BRACE, DRAWN = -0.47, -0.175                   # where the string's middle lies, at rest and drawn
 RISE = 0.025                                   # a bolt's rise from the groove to its place in the magazine
 LENGTH = 0.52                                  # a bolt's
-STOCK = (-0.76, 0.50), 0.042, 3.335            # the stock: front and butt, half width, top
-MAGAZINE = 0.44, 0.03, 0.04, 3.337, 3.475      # ahead of its notch, behind it, half width, bottom, top
-CRANK = V(0.145, 0.26, 3.42)                   # the crank wheel's middle
+STOCK = (-0.76, 0.50), 0.042, TRUNNIONS + 0.055                       # the stock: front and butt, half width, top
+MAGAZINE = 0.44, 0.03, 0.04, TRUNNIONS + 0.057, TRUNNIONS + 0.195     # ahead of its notch, behind it, half width, bottom, top
+CRANK = V(0.145, 0.26, TRUNNIONS + 0.14)                              # the crank wheel's middle
 THROW = 0.5 * (DRAWN - BRACE)                  # the crank pin's radius: half the stroke
 ROD_X = 0.125                                  # the rod's plane
 PIN0 = V(ROD_X, CRANK[1] - THROW, CRANK[2])    # the crank pin as made, at the front
 LINK = PIN0[1] - (BRACE - 0.01)                # the rod, from the pin to the magazine's lug
-FLY, BALANCE, KEY = V(0.0, 0.16, 3.542), V(0.0, 0.37, 3.542), V(-0.08, 0.30, 3.44)
+FLY, BALANCE, KEY = V(0.0, 0.16, TRUNNIONS + 0.262), V(0.0, 0.37, TRUNNIONS + 0.262), V(-0.08, 0.30, TRUNNIONS + 0.16)
 POSTS = 0.765, 0.06                            # the belvedere's posts: from the middle, half their width
+RAILS = (2.54, 2.60), (2.72, 2.78)             # the balustrade's bottom and top rails, low under the steepest bolt
+KNEE = 3.62                                    # where the knee braces leave the posts, over the level bolt
 PLATE = 3.88, 3.98
 EAVES, PITCH, THICK = 1.18, 0.75, 0.07         # the roof: half width at the eaves, rise to run, thickness
 APEX = PLATE[1] + THICK + (POSTS[0] + POSTS[1]) * PITCH
@@ -56,7 +61,7 @@ RING, DIES, RINGS = 0.18, 0.045, 1.0 / 15.0    # the bow ringing once loosed: it
 def limb_line(s, sign=1.0):
     """The middle of a limb from its root (0) to its tip (1): out, swept back, and curled forward at the tip."""
     y = -0.55 + 0.11 * s ** 1.6 - 0.03 * max(0.0, (s - 0.78) / 0.22) ** 2
-    return V(sign * (0.075 + 0.475 * s), y, 3.31 + 0.0335 * s)
+    return V(sign * (0.075 + 0.475 * s), y, TRUNNIONS + 0.03 + 0.0335 * s)
 
 
 ROOT, MID, TIP = limb_line(0.0), limb_line(0.5), limb_line(1.0)
@@ -197,17 +202,18 @@ def belvedere(w, lod, hold):
         span = d + h if k % 2 == 0 else d - h
         face_box(w, out, way, -span, span, PLATE[0], PLATE[1], d - h, d + h, F.TIMBER, hold)
         inner = d - h
-        face_box(w, out, way, -inner, inner, 2.54, 2.60, d - 0.03, d + 0.03, F.TIMBER, hold, skip=((0, -1), (0, 1)))
-        face_box(w, out, way, -inner, inner, 2.84, 2.92, d - 0.04, d + 0.04, F.TIMBER, hold, skip=((0, -1), (0, 1)))
+        (b0, b1), (t0, t1) = RAILS
+        face_box(w, out, way, -inner, inner, b0, b1, d - 0.03, d + 0.03, F.TIMBER, hold, skip=((0, -1), (0, 1)))
+        face_box(w, out, way, -inner, inner, t0, t1, d - 0.04, d + 0.04, F.TIMBER, hold, skip=((0, -1), (0, 1)))
         if lod < 3:
-            face_box(w, out, way, -0.035, 0.035, 2.60, 2.84, d - 0.028, d + 0.028, F.TIMBER, hold, skip=((2, -1), (2, 1)))
+            face_box(w, out, way, -0.035, 0.035, b1, t0, d - 0.028, d + 0.028, F.TIMBER, hold, skip=((2, -1), (2, 1)))
         if lod < 2:
             for s in (-1.0, 1.0):
-                face_beam(w, out, way, (s * (inner - 0.015), 2.615), (s * 0.05, 2.825), d + 0.022, (0.05, 0.03), F.TIMBER, hold)
-                face_beam(w, out, way, (s * (inner - 0.015), 2.825), (s * 0.05, 2.615), d + 0.006, (0.05, 0.03), F.TIMBER, hold)
+                face_beam(w, out, way, (s * (inner - 0.015), b1 + 0.015), (s * 0.05, t0 - 0.015), d + 0.022, (0.04, 0.03), F.TIMBER, hold)
+                face_beam(w, out, way, (s * (inner - 0.015), t0 - 0.015), (s * 0.05, b1 + 0.015), d + 0.006, (0.04, 0.03), F.TIMBER, hold)
         if lod < 3:
             for s in (-1.0, 1.0):
-                face_beam(w, out, way, (s * (inner - 0.01), 3.50), (s * 0.40, PLATE[0] + 0.01), d + 0.03, (0.07, 0.06), F.TIMBER, hold)
+                face_beam(w, out, way, (s * (inner - 0.01), KNEE), (s * 0.40, PLATE[0] + 0.01), d + 0.03, (0.07, 0.06), F.TIMBER, hold)
     # the roof: courses of slate, every other one another part, hips capped, a fascia round the eaves
     top = lambda half: APEX - half * PITCH
     courses = 4 if lod < 2 else 1
@@ -247,14 +253,15 @@ def vane(w, lod, hold):
 def swivel(w, lod, hold_root, hold_turret, hold_cradle):
     n = [1.0, 0.6, 0.4, 0.25][lod]
     w.box(V(-0.15, -0.15, DECK), V(0.15, 0.15, DECK + 0.05), p(F.IRON), hold_root, skip=((2, -1),))
-    profile = [(0.0, 0.0), (0.0, 0.10), (0.04, 0.10), (0.05, 0.075), (0.08, 0.06), (0.36, 0.06), (0.37, 0.075), (0.41, 0.075),
-               (0.42, 0.06), (0.45, 0.06), (0.45, 0.0)]
-    w.lathe(profile if lod < 2 else [(0.0, 0.0), (0.0, 0.09), (0.45, 0.06), (0.45, 0.0)], detail(14, n), V(0, 0, DECK + 0.05), Z,
+    tall = TRUNNIONS - 0.28 - (DECK + 0.05)    # the post, from its foot's iron to the cheeks' plate
+    profile = [(0.0, 0.0), (0.0, 0.10), (0.04, 0.10), (0.05, 0.075), (0.08, 0.06), (tall - 0.09, 0.06), (tall - 0.08, 0.075),
+               (tall - 0.04, 0.075), (tall - 0.03, 0.06), (tall, 0.06), (tall, 0.0)]
+    w.lathe(profile if lod < 2 else [(0.0, 0.0), (0.0, 0.09), (tall, 0.06), (tall, 0.0)], detail(14, n), V(0, 0, DECK + 0.05), Z,
             p(F.WOOD), hold_turret, sharp=30.0)
-    w.box(V(-0.10, -0.045, 3.00), V(0.10, 0.045, 3.045), p(F.IRON), hold_turret)
+    w.box(V(-0.10, -0.045, TRUNNIONS - 0.28), V(0.10, 0.045, TRUNNIONS - 0.235), p(F.IRON), hold_turret)
     for s in (-1.0, 1.0):
         x0, x1 = sorted((s * 0.062, s * 0.098))
-        w.box(V(x0, -0.045, 3.045), V(x1, 0.045, PIVOT[2]), p(F.IRON), hold_turret, skip=((2, -1), (2, 1)))
+        w.box(V(x0, -0.045, TRUNNIONS - 0.235), V(x1, 0.045, TRUNNIONS), p(F.IRON), hold_turret, skip=((2, -1), (2, 1)))
         w.lathe([(0.0, 0.0), (0.0, 0.05), (0.036, 0.05), (0.036, 0.0)], detail(12, n), V(x0, 0, PIVOT[2]), X, p(F.IRON), hold_turret)
     w.lathe([(0.0, 0.0), (0.0, 0.026), (0.21, 0.026), (0.21, 0.0)], detail(8, n), V(-0.105, 0, PIVOT[2]), X, p(F.BRASS), hold_cradle)
 
@@ -263,13 +270,14 @@ def crossbow(w, lod, hold):
     """The stock and all it carries. `hold(bone)` is the hold of a piece riding whole on that bone."""
     n = [1.0, 0.6, 0.4, 0.25][lod]
     (front, butt), half, top = STOCK
-    outline = [(front, top), (butt, top), (butt, 3.16), (0.30, 3.175), (0.10, 3.225), (-0.12, 3.225), (-0.40, 3.245), (front, 3.26)]
+    keel = [(butt, -0.12), (0.30, -0.105), (0.10, -0.055), (-0.12, -0.055), (-0.40, -0.035), (front, -0.02)]
+    outline = [(front, top), (butt, top)] + [(y, TRUNNIONS + z) for y, z in keel]
     w.board(outline, V(0, 0, 0), Y, Z, -half, half, p(F.WOOD), hold("stock"))
     if lod < 2:
-        w.box(V(-half - 0.003, butt, 3.16), V(half + 0.003, butt + 0.012, top), p(F.BRASS), hold("stock"))
-        w.box(V(-half - 0.004, front - 0.004, 3.255), V(half + 0.004, front + 0.03, top + 0.004), p(F.BRASS), hold("stock"))
+        w.box(V(-half - 0.003, butt, TRUNNIONS - 0.12), V(half + 0.003, butt + 0.012, top), p(F.BRASS), hold("stock"))
+        w.box(V(-half - 0.004, front - 0.004, TRUNNIONS - 0.025), V(half + 0.004, front + 0.03, top + 0.004), p(F.BRASS), hold("stock"))
     # the bow's riser through the stock, its two limbs and the string
-    w.box(V(-0.075, -0.585, 3.285), V(0.075, -0.515, 3.332), p(F.IRON), hold("stock"))
+    w.box(V(-0.075, -0.585, TRUNNIONS + 0.005), V(0.075, -0.515, TRUNNIONS + 0.052), p(F.IRON), hold("stock"))
     stations = [1.0 * k / (8 if lod < 2 else 4 if lod < 3 else 2) for k in range((8 if lod < 2 else 4 if lod < 3 else 2) + 1)]
     for side, sign in (("_l", 1.0), ("_r", -1.0)):
         rings = []
@@ -302,12 +310,13 @@ def crossbow(w, lod, hold):
         w.lathe([(0.0, 0.0), (0.05, 0.013), (0.062, 0.0075), (LENGTH, 0.0075), (LENGTH, 0.0)], 5, V(0, BRACE - LENGTH, BOLT_Z + RISE), Y,
                 shade, hold("bolt"), sharp=30.0)
     # the clockwork box at the butt, its crank wheel and rod, fly, balance and key
-    w.box(V(-0.08, 0.10, top + 0.002), V(0.08, 0.46, 3.53), p(F.BLUE), hold("stock"))
-    w.box(V(-0.086, 0.094, 3.53), V(0.086, 0.466, 3.542), p(F.BRASS), hold("stock"))
+    lid = TRUNNIONS + 0.25
+    w.box(V(-0.08, 0.10, top + 0.002), V(0.08, 0.46, lid), p(F.BLUE), hold("stock"))
+    w.box(V(-0.086, 0.094, lid), V(0.086, 0.466, FLY[2]), p(F.BRASS), hold("stock"))
     if lod < 1:
         for sx in (-1.0, 1.0):
             for y in (0.10, 0.46):
-                w.box(V(sx * 0.08 - 0.006, y - 0.006, top + 0.002), V(sx * 0.08 + 0.006, y + 0.006, 3.53), p(F.BRASS), hold("stock"),
+                w.box(V(sx * 0.08 - 0.006, y - 0.006, top + 0.002), V(sx * 0.08 + 0.006, y + 0.006, lid), p(F.BRASS), hold("stock"),
                       skip=((2, -1), (2, 1)))
     if lod < 3:
         w.lathe([(0.0, 0.0), (0.0, 0.014), (0.055, 0.014), (0.055, 0.0)], detail(6, n), V(0.08, CRANK[1], CRANK[2]), X, p(F.IRON),
@@ -367,10 +376,11 @@ def shadow():
                way, out + Z)
         w.flat([on_face(out, way, EAVES, -EAVES, top(EAVES) - THICK), V(0, 0, APEX - THICK), on_face(out, way, EAVES, EAVES, top(EAVES) - THICK)],
                p(F.ROOF), root, way, -Z)
-    w.box(V(-0.06, -0.06, DECK), V(0.06, 0.06, 3.0), p(F.WOOD), ONE("turret"), skip=((2, -1),))
-    w.box(V(-0.042, -0.76, 3.20), V(0.042, 0.50, 3.335), p(F.WOOD), ONE("stock"))
-    w.box(V(-0.08, 0.10, 3.335), V(0.08, 0.46, 3.54), p(F.BLUE), ONE("stock"))
-    w.box(V(-0.04, BRACE - 0.44, 3.337), V(0.04, BRACE + 0.03, 3.475), p(F.RED), ONE("magazine"))
+    (front, butt), half, top = STOCK
+    w.box(V(-0.06, -0.06, DECK), V(0.06, 0.06, TRUNNIONS - 0.28), p(F.WOOD), ONE("turret"), skip=((2, -1),))
+    w.box(V(-half, front, TRUNNIONS - 0.08), V(half, butt, top), p(F.WOOD), ONE("stock"))
+    w.box(V(-0.08, 0.10, top), V(0.08, 0.46, FLY[2]), p(F.BLUE), ONE("stock"))
+    w.box(V(-0.04, BRACE - 0.44, MAGAZINE[3]), V(0.04, BRACE + 0.03, MAGAZINE[4]), p(F.RED), ONE("magazine"))
     for side, sign in (("_l", 1.0), ("_r", -1.0)):
         w.beam(ROOT * V(sign, 1, 1), MID * V(sign, 1, 1), (0.03, 0.05), p(F.WOOD), ONE("limb" + side), face=Z)
         w.beam(MID * V(sign, 1, 1), TIP * V(sign, 1, 1), (0.025, 0.035), p(F.WOOD), ONE("tip" + side), face=Z)

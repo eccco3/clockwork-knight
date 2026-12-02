@@ -3,8 +3,9 @@
 // hatches strokes laid along the surface's own coordinates, so they hold to the surface as things move: they
 // swell from nothing at the shade's edge to full nibs in the deepest of it, where a second set crosses them,
 // and they break off and taper as a hand's strokes do. Every other stroke drops out wherever they would crowd
-// closer than `spacing` pixels, so that a far surface is hatched as densely on the page as a near one. The haze
-// of distance is the paper showing through.
+// closer than `spacing` pixels, and shorter ones come in between wherever they would part wider than twice that,
+// so that every surface is hatched as densely on the page, a far one without blotting and a near one without
+// thinning to a net. The haze of distance is the paper showing through.
 //
 // A shader sets `strokes` from pen() in fragment(), given the surface's coordinates in metres, `veil` from hazed()
 // for its distance and `blur` from blurred(); light() then calls sunlit() for the sun and lamplit() for any other
@@ -47,24 +48,41 @@ float hash11(float n) {
 	return fract(sin(n * 91.3458) * 47453.5453);
 }
 
-// The nearest of a set of strokes slanting at `turn` through surface coordinates `p` (metres), as
-// (pixels off its middle, how much of it is laid down there). `seed` sets this set's strokes apart.
-vec2 stroke_set(vec2 p, float turn, float seed, float to_px) {
+// How far the hand swerves, `along` it, from the line at whole coordinate `k` across a set of strokes: a lean of
+// its own and a slow waver.
+float swerve(float k, float along, float seed) {
+	float j = hash11(k * 1.618 + seed);
+	return (j - 0.5) * 0.3 + sin(along * (0.09 + 0.05 * j) + j * 6.28) * 0.1;
+}
+
+// The nearest of a set of strokes slanting at `turn` through surface coordinates `p` (metres), which change by `dx`
+// and `dy` across a pixel, as (pixels off its middle, how much of it is laid down there). `seed` sets this set's
+// strokes apart. A stroke runs along a line of the coordinate across the set, warped by the hand's swerves eased
+// from one whole line to the next, so that finer strokes laid between whole ones keep their courses.
+vec2 stroke_set(vec2 p, vec2 dx, vec2 dy, float turn, float seed, float to_px) {
 	vec2 a = vec2(cos(turn), sin(turn));
-	float across = dot(p, vec2(-a.y, a.x)) / pitch;
+	vec2 b = vec2(-a.y, a.x);
 	float along = dot(p, a) / pitch;
-	float per_px = max(length(vec2(dFdx(across), dFdy(across))), 1e-5);
-	float lod = max(log2(per_px * spacing), 0.0);
+	float straight = dot(p, b) / pitch;
+	float i = floor(straight);
+	float t = straight - i;
+	float w0 = swerve(i, along, seed);
+	float w1 = swerve(i + 1.0, along, seed);
+	float across = straight - mix(w0, w1, t * t * (3.0 - 2.0 * t));
+	float per_px = max(length(vec2(dot(dx, b), dot(dy, b))) / pitch, 1e-5);
+	float lod = max(log2(per_px * spacing), -4.0);
 	float level = floor(lod);
 	float step_ = exp2(level);
-	float k = floor(across / step_ + 0.5) * step_;
+	float n = floor(across / step_ + 0.5);
+	float k = n * step_;
 	float j = hash11(k * 1.618 + seed);
-	float wander = (j - 0.5) * 0.3 + sin(along * (0.09 + 0.05 * j) + j * 6.28) * 0.1;
-	float off = abs(across - k - wander) / per_px;
+	float off = abs(across - k) / (per_px * abs(1.0 - (w1 - w0) * 6.0 * t * (1.0 - t)));
 	// strokes that are odd at this level fade out on the way to the next
-	float kept = mod(k / step_, 2.0) > 0.5 ? 1.0 - fract(lod) : 1.0;
-	// a stroke is a run of dashes, each pressed in the middle and lifted at its ends; now and then one is skipped
-	float run = along / (6.0 + 7.0 * j) + j * 13.0;
+	float kept = mod(n, 2.0) > 0.5 ? 1.0 - fract(lod) : 1.0;
+	// a stroke is a run of dashes, each pressed in the middle and lifted at its ends, shorter as the stroke is finer
+	// than the whole ones; now and then one is skipped
+	float born = level < 0.0 && n != 0.0 ? exp2(min(level + float(findLSB(int(n))), 0.0)) : 1.0;
+	float run = along / (born * (6.0 + 7.0 * j)) + j * 13.0;
 	float dash = floor(run);
 	float f = fract(run);
 	float lift = 0.05 + 0.14 * hash11(dash * 3.1 + k);
@@ -75,8 +93,10 @@ vec2 stroke_set(vec2 p, float turn, float seed, float to_px) {
 // The pen's two sets of strokes over surface coordinates `p`, in metres, as `strokes` holds them; `turn` slants
 // them further.
 vec4 pen(vec2 p, float turn, vec2 viewport) {
+	vec2 dx = dFdx(p);
+	vec2 dy = dFdy(p);
 	float to_px = 1080.0 / viewport.y;
-	return vec4(stroke_set(p, slant + turn, 0.0, to_px), stroke_set(p, slant + turn + 1.25, 17.0, to_px));
+	return vec4(stroke_set(p, dx, dy, slant + turn, 0.0, to_px), stroke_set(p, dx, dy, slant + turn + 1.25, 17.0, to_px));
 }
 
 // How much of the haze lies over a thing `far` metres off.

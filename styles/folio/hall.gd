@@ -1,7 +1,8 @@
 extends RefCounted
 ## Folio's great hall, dressed over the realistic one (scenes/hall.tscn) by styles/folio.gd. Every surface is
 ## repainted from PAINTS by the name of its realistic finish in styles/folio/room.gdshader, which reads the baked
-## lamps itself: the renderer's lightmap, reflections, fog, glow and ambient go, and the lamps kept live only to
+## lamps itself, and their light as each throws it from a sheet drawn once by styles/folio/lamplight.gdshader:
+## the renderer's lightmap, reflections, fog, glow and ambient go, and the lamps kept live only to
 ## light figures go with them, since Folio's figures take only its own light. Figures here stand in a drawn key
 ## from where Folio's sun stands outdoors, so the knight is lit and hatched as she is on the hill. The chandeliers'
 ## pairs stay to draw her shadow on the floor, coloured as room.gdshader knows them, and the hearth's light stays
@@ -27,24 +28,32 @@ const PAIRED := Color(0.72, 0.82, 1.0)
 const SPARK := Color(0.98, 0.82, 0.45)
 ## Metres the hearth's live light reaches.
 const FIRE_REACH := 6.5
+## Metres to a cell of the lamps' light, and how many of its slices lie in a row of the sheet.
+const LAMP_CELL := 0.2
+const LAMP_ACROSS := 8
 
 
 static func dress(style, hall: Node3D) -> void:
 	_air(hall.get_node("WorldEnvironment") as WorldEnvironment)
 	for probe in hall.find_children("*", "ReflectionProbe", true, false):
 		probe.queue_free()
+	var meshes := hall.get_node("Geometry").find_children("*", "MeshInstance3D", true, false)
+	var room: AABB = meshes[0].global_transform * meshes[0].get_aabb()
+	for mesh: MeshInstance3D in meshes:
+		room = room.merge(mesh.global_transform * mesh.get_aabb())
+	var light := _lamplight(hall, room)
 	_lamps(hall)
 	_key(style, hall)
-	var bake := _bake(hall.get_node("LightmapGI") as LightmapGI)
+	light.merge(_bake(hall.get_node("LightmapGI") as LightmapGI))
 	var paints := {}
-	for mesh: MeshInstance3D in hall.get_node("Geometry").find_children("*", "MeshInstance3D", true, false):
+	for mesh: MeshInstance3D in meshes:
 		for s in mesh.mesh.get_surface_count():
 			var realistic := mesh.get_active_material(s)
 			if realistic == null:
 				continue
 			var named := realistic.resource_name.trim_prefix("hall_")
 			if not paints.has(named):
-				paints[named] = _room(style, named, realistic, bake)
+				paints[named] = _room(style, named, realistic, light)
 			mesh.set_surface_override_material(s, paints[named])
 	_fire(hall)
 	_windows(hall)
@@ -95,8 +104,49 @@ static func _key(style, hall: Node3D) -> void:
 	hall.add_child(key)
 
 
-## The baked lamps as room.gdshader reads them: the lightmap and, by mesh, where in it each lies. The renderer
-## stops applying it.
+## The baked lamps' own light through `room` with nothing in its way, as room.gdshader's settings: a sheet of the
+## room's level slices that styles/folio/lamplight.gdshader draws once, and where the sheet lies. The lamps are
+## the lights that shine all round, but for the hearth's and the chandeliers' cancelling halves: the windows'
+## daylight is the bake's alone.
+static func _lamplight(hall: Node3D, room: AABB) -> Dictionary:
+	var lamps := PackedVector4Array()
+	var falls := PackedVector2Array()
+	for l: OmniLight3D in hall.find_children("*", "OmniLight3D", true, false):
+		if l.light_negative or l.light_bake_mode == Light3D.BAKE_DYNAMIC:
+			continue
+		var at := l.global_position
+		lamps.append(Vector4(at.x, at.y, at.z, l.light_energy * l.light_color.get_luminance()))
+		falls.append(Vector2(l.omni_range, l.omni_attenuation))
+	var cells := Vector3i((room.size / LAMP_CELL).ceil())
+	var drawn := ShaderMaterial.new()
+	drawn.shader = load(OWN + "lamplight.gdshader")
+	drawn.set_shader_parameter("count", lamps.size())
+	drawn.set_shader_parameter("lamps", lamps)
+	drawn.set_shader_parameter("falls", falls)
+	drawn.set_shader_parameter("from", room.position)
+	drawn.set_shader_parameter("cell", room.size / Vector3(cells))
+	drawn.set_shader_parameter("slice", Vector2(cells.x, cells.z))
+	drawn.set_shader_parameter("across", float(LAMP_ACROSS))
+	var sheet := SubViewport.new()
+	sheet.name = "Lamplight"
+	sheet.size = Vector2i(cells.x * LAMP_ACROSS, cells.z * ceili(float(cells.y) / LAMP_ACROSS))
+	sheet.disable_3d = true
+	sheet.use_hdr_2d = true
+	sheet.transparent_bg = true
+	sheet.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var page := ColorRect.new()
+	page.size = sheet.size
+	page.material = drawn
+	sheet.add_child(page)
+	hall.add_child(sheet)
+	return {
+		&"lamplight": sheet.get_texture(), &"lamp_from": room.position, &"lamp_cell": room.size / Vector3(cells),
+		&"lamp_cells": Vector3(cells), &"lamp_across": float(LAMP_ACROSS),
+	}
+
+
+## The bake as room.gdshader's settings: the lightmap and, by mesh, where in it each lies. The renderer stops
+## applying it.
 static func _bake(lightmap: LightmapGI) -> Dictionary:
 	var bake := {}
 	var data := lightmap.light_data
@@ -105,7 +155,7 @@ static func _bake(lightmap: LightmapGI) -> Dictionary:
 	var textures: Array = data.get("lightmap_textures")
 	if textures.is_empty():
 		return bake
-	bake[&"texture"] = textures[0]
+	bake[&"baked"] = textures[0]
 	var users: Array = data.get("user_data")
 	for i in range(0, users.size(), 4):
 		var mesh := lightmap.get_node_or_null(users[i]) as GeometryInstance3D
@@ -118,13 +168,13 @@ static func _bake(lightmap: LightmapGI) -> Dictionary:
 	return bake
 
 
-## The paint of a realistic finish called `named`.
-static func _room(style, named: String, realistic: Material, bake: Dictionary) -> ShaderMaterial:
+## The paint of a realistic finish called `named`, in the hall's `light`: room.gdshader's settings.
+static func _room(style, named: String, realistic: Material, light: Dictionary) -> ShaderMaterial:
 	var look: ShaderMaterial = style._shaded("room.gdshader")
 	look.set_shader_parameter("part", style._part("hall_" + named))
 	look.set_shader_parameter("limiter", style._limiter())
-	if bake.has(&"texture"):
-		look.set_shader_parameter("baked", bake[&"texture"])
+	for given: StringName in light:
+		look.set_shader_parameter(given, light[given])
 	var paint: Variant = PAINTS.get(named)
 	if paint is Color:
 		look.set_shader_parameter("colour", paint)

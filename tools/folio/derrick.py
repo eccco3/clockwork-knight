@@ -10,11 +10,14 @@ a fly on its pinion. Meanwhile the next bomb rolls down a chute from the hopper 
 sling. The empty sling and the counterweight swing as pendulums hung from the moving arm, worked out step by step.
 A red pennant flies from a mast on the right frame.
 
-The game turns `turret` about the upright and tips `cradle`, which carries only the pointer that shows the lob,
-about the axle. Bombs leave from `muzzle`'s head, on the turret where the bomb is as arm and sling stand in line,
-whatever the lob: the game aims each bomb from there itself. The `bomb` thrown is the one first in the chute the
-frame after it leaves, and the rest of them, `stack`, a place further up: SNAPS names those two bones, whose keys
-the game never blends.
+The game turns `turret` about the upright and tips `cradle` about the axle, and the cradle carries the arm with
+its sling and counterweight, the pointer that shows the lob over its quadrant, and `muzzle`, where the bomb is as
+arm and sling stand in line. It takes the tip only as the arm throws, coming in from the catch's letting go to the
+release and going again as the arm swings on (MARKS, scripts/tower.gd): so the arm lies cocked on its catch
+between throws, and lets each bomb go along its lob, which the game aims from the muzzle's head itself. The bomb
+thrown rides in the sling on `loaded`; the next, `bomb`, waits at the chute's bottom, rolls down and drops into the
+sling, where `loaded` takes it over; the rest, `stack`, wait a place further up. SNAPS names those three, whose
+keys the game never blends, and of `loaded` and `bomb` the one not in use is shrunk to nothing.
 
 Places are metres in Blender's space: +X the tower's left, -Y the way it faces, +Z up. Angles about the axle are
 rigging.spoke's: 0 straight ahead, 90 up, 180 straight back. The pieces are made as it stands cocked and loaded.
@@ -30,9 +33,9 @@ FPS = 60
 CYCLE = 2.40                                   # seconds a throw takes, as the realistic sling's
 WAIT = 2.0
 LOOSED = 9.0 / FPS                             # when the bomb leaves, as the realistic sling's
-MARKS = {"Loose": {"loose": LOOSED}}
+MARKS = {"Loose": {"loose": LOOSED, "tips": 0.03, "tipped": LOOSED - 1.0 / FPS, "untipped": 0.50}}
 LOOPS = ["Idle"]
-SNAPS = ["bomb", "stack"]
+SNAPS = ["loaded", "bomb", "stack"]
 CLIPS = {"Idle": round(WAIT * FPS), "Loose": round(CYCLE * FPS)}
 
 V = lambda *a: np.array(a, dtype=np.float64)
@@ -71,10 +74,11 @@ BONES = [
     ("root", None, V(0, 0, 0), V(0, 0, 0.3)),
     ("turret", "root", V(0, 0, DECK), V(0, 0, DECK + 0.3)),
     ("cradle", "turret", PIVOT, PIVOT + V(0, -0.3, 0)),
-    ("muzzle", "turret", MUZZLE, MUZZLE + spoke(LOFT, 0.2)),
-    ("arm", "turret", PIVOT, PIVOT + spoke(COCKED, 0.4)),
+    ("muzzle", "cradle", MUZZLE, MUZZLE + spoke(LOFT, 0.2)),
+    ("arm", "cradle", PIVOT, PIVOT + spoke(COCKED, 0.4)),
     ("weight", "arm", HINGE0, HINGE0 - V(0, 0, WEIGHT)),
     ("sling", "arm", TIP0, POUCH0),
+    ("loaded", "sling", POUCH0, POUCH0 + V(0, 0, 0.12)),
     ("bomb", "turret", POUCH0, POUCH0 + V(0, 0, 0.12)),
     ("stack", "turret", slot(0), slot(0) + V(0, -0.2, 0)),
     ("catch", "turret", CATCH, CATCH + V(0, 0, 0.1)),
@@ -150,15 +154,21 @@ def weight_angle(t):
     return free + (_rest_near(free) - free) * ease(2.12, CYCLE, t)
 
 
+def gone(carried, centre):
+    """A carrying that first shrinks its piece to nothing about `centre`, where the piece is made: out of sight."""
+    return carried @ about(centre, np.diag((1e-3, 1e-3, 1e-3, 1.0)))
+
+
 def _flutter(t):
     return [a * np.sin(2 * np.pi * t / 0.4 - 0.9 * k) for k, a in enumerate((6.0, 10.0, 14.0))]
 
 
-def _carry(arm, sling, weight, latch, rolled, t, bomb=None, stack=0.0):
+def _carry(arm, sling, weight, latch, rolled, t, stack=0.0):
     c = {"arm": about(PIVOT, rx(COCKED - arm))}
     c["weight"] = shift(PIVOT + spoke(arm + 180.0, SHORT)) @ rx(270.0 - weight) @ shift(-HINGE0)
     c["sling"] = shift(PIVOT + spoke(arm, LONG) + V(SIDE, 0, 0)) @ rx(270.0 - sling) @ shift(-TIP0)
-    c["bomb"] = c["sling"] if bomb is None else bomb
+    c["loaded"] = c["sling"]
+    c["bomb"] = gone(c["sling"], POUCH0)
     c["stack"] = shift((slot(1) - slot(0)) * stack)
     c["catch"] = about(CATCH, ry(latch))
     c["fly"] = about(PINION, rx(-4.0 * (COCKED - arm)))
@@ -178,7 +188,8 @@ def idle(t):
 def loose(t):
     arm, sling = ARM(t), sling_angle(t)
     c = _carry(arm, sling, weight_angle(t), CATCHES(t), 0.0, t)
-    if t > LOOSED + 1e-6:
+    if LOOSED + 1e-6 < t < LANDS:
+        c["loaded"] = gone(c["sling"], POUCH0)
         if t < WAITS:
             place = slot(0)
         elif t < ROLLS:
@@ -191,12 +202,13 @@ def loose(t):
             place = None
         if place is not None:
             c["bomb"] = shift(place - POUCH0)
-        elif t < LANDS:
+        else:
             u = (t - ROLLS) / (LANDS - ROLLS)
             pouch = at(c["sling"], POUCH0)
             place = END + (pouch - END) * V(u, u, u * u)
             c["bomb"] = blend(shift(place - POUCH0), c["sling"], u)
             c["bomb"][:3, 3] = place - c["bomb"][:3, :3] @ POUCH0
+    if t > LOOSED + 1e-6:
         c["stack"] = shift((slot(1) - slot(0)) * FOLLOWS(t)) if t < 2.16 else np.eye(4)
     return c
 
@@ -419,7 +431,8 @@ def build(lod):
     arm(w, lod, ONE("arm"))
     counterweight(w, lod, ONE("weight"))
     sling(w, lod, ONE("sling"))
-    bomb(w, glow, lod, POUCH0, ONE("bomb"))
+    for hold in ("loaded", "bomb"):
+        bomb(w, glow, lod, POUCH0, ONE(hold))
     for k in range(3):
         bomb(w, glow, lod, slot(k), ONE("stack"))
     chute(w, lod, turret)
@@ -444,7 +457,7 @@ def shadow():
     w.tapered(PIVOT - d * (SHORT + 0.07), PIVOT + d * (LONG + 0.04), (0.07, 0.09), (0.045, 0.05), p(F.WOOD), ONE("arm"), face=up)
     c = HINGE0 - V(0, 0, WEIGHT)
     w.box(c - V(0.16, 0.15, 0.125), c + V(0.16, 0.15, 0.125), p(F.CAP), ONE("weight"))
-    w.box(POUCH0 - V(0.10, 0.10, 0.12), POUCH0 + V(0.10, 0.10, 0.12), p(F.ELIXIR), ONE("bomb"))
+    w.box(POUCH0 - V(0.10, 0.10, 0.12), POUCH0 + V(0.10, 0.10, 0.12), p(F.ELIXIR), ONE("loaded"))
     w.box(V(*HOPPER[0]), V(*HOPPER[1]), p(F.WOOD), turret, skip=((2, -1),))
     w.lathe([(0.0, 0.03), (1.12, 0.03), (1.12, 0.0)], 4, MAST, Z, p(F.WOOD), turret)
     w.flat([V(-FRAME_X, FLAG[0], 4.38), V(-FRAME_X, FLAG[4], 4.43), V(-FRAME_X, FLAG[4], 4.51), V(-FRAME_X, FLAG[0], 4.56)], p(F.RED),

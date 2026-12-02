@@ -15,7 +15,8 @@ from .form import Form, srgb
 
 X, Y, Z = np.array((1.0, 0.0, 0.0)), np.array((0.0, 1.0, 0.0)), np.array((0.0, 0.0, 1.0))
 AHEAD = -Y
-PARTS = ("skin", "teeth", "button", "shirt", "placket", "collar", "braces", "shorts", "claw", "eye", "hair", "maw")
+PARTS = ("skin", "teeth", "button", "shirt", "placket", "collar", "braces", "shorts", "claw", "eye", "hair", "lock",
+         "maw")
 
 
 def _paint(colour, part):
@@ -32,7 +33,9 @@ PAL = dict(skin=_paint((0.78, 0.72, 0.78), "skin"), low=_paint((0.70, 0.63, 0.72
            collar=_paint((0.85, 0.82, 0.72), "collar"), braces=_paint((0.32, 0.23, 0.20), "braces"),
            shorts=_paint((0.33, 0.31, 0.32), "shorts"), hem=_paint((0.24, 0.22, 0.24), "shorts"),
            claw=_paint((0.21, 0.19, 0.24), "claw"), eye=_paint((0.09, 0.09, 0.14), "eye"),
-           hair=_paint((0.25, 0.22, 0.23), "hair"), maw=_paint((0.20, 0.09, 0.14), "maw"))
+           hair=_paint((0.25, 0.22, 0.23), "hair"), under=_paint((0.17, 0.15, 0.17), "hair"),
+           streak=_paint((0.35, 0.30, 0.30), "hair"), lock=_paint((0.35, 0.30, 0.30), "lock"),
+           maw=_paint((0.20, 0.09, 0.14), "maw"))
 
 # Each detail level: the sides of the head's rings, of the body's and of the limbs', the metres between rings, its
 # teeth in a row, and how many of the small things it keeps: at 2 fingers, toes, buttons and the locks of its fringe,
@@ -121,21 +124,114 @@ def _hairline(turn):
     return FACE[2] + np.interp(az, real_head.HAIRLINE_AZ, real_head.HAIRLINE_Z)
 
 
-def _hair(form, head, sides, step, small):
-    """The bowl cut: a dome over the skull from the crown to its cut edge, which rolls under onto the skin; at the
-    front the edge hangs in uneven locks."""
-    turns = (np.arange(sides) + 0.5) / sides
-    front = np.clip(1.0 - np.abs(turns - 0.75) / 0.2, 0.0, 1.0) ** 0.5
-    locks = 0.004 * np.sin(np.arange(sides) * 2.4 + 0.7) if small else 0.0
-    lines = np.array([_hairline(turn) for turn in turns]) - front * (0.006 + locks)
-    (_, cy, cz), (_, _, rz) = DOME
-    ends = np.arccos(np.clip((lines - cz) / rz, -1.0, 1.0))
+# The bowl cut is combed out of a whorl behind the crown: the way to the whorl from the dome's middle, the turns
+# the hair has still to go round it as it leaves it, and its locks. Lock k lies from PARTED[k] to PARTED[k + 1],
+# in turns round the whorl from the front toward the figure's left, and its cut hangs HANGS[k] metres below the
+# hairline. Before each lock of NOTCHED the cut is notched, (half as wide in turns, metres deep). Over each lock of
+# STRANDS lies a strand of another paint, which comes to a point that share of the way from the whorl to the cut.
+WHORL = np.array((0.10, 0.60, 0.80)) / np.linalg.norm((0.10, 0.60, 0.80))
+SWIRL = 0.09
+LOCKS = 16
+PARTED = (np.arange(LOCKS) + np.random.default_rng(7).uniform(-0.22, 0.22, LOCKS)) / LOCKS
+HANGS = np.random.default_rng(8).uniform(-0.003, 0.004, LOCKS)
+NOTCHED, NOTCH = (1, 4, 8, 11, 14), (0.007, 0.013)
+STRANDS = {0: 0.45, 2: 0.62, 5: 0.38, 7: 0.55, 10: 0.40, 12: 0.60, 14: 0.36}
+
+
+def _ease(x):
+    x = np.clip(x, 0.0, 1.0)
+    return x * x * (3.0 - 2.0 * x)
+
+
+def _combed(about, down, lifted=0.0):
+    """The point of the hair's dome `down` radians from its whorl, `about` of the way round the whorl from the
+    front toward the figure's left, raised `lifted` off the dome; and its turn round the head."""
+    centre, radii = DOME
+    ahead = AHEAD - np.dot(AHEAD, WHORL) * WHORL
+    ahead /= np.linalg.norm(ahead)
+    a = about * 2.0 * np.pi
+    way = np.cos(down) * WHORL + np.sin(down) * (np.cos(a) * ahead + np.sin(a) * np.cross(WHORL, ahead))
+    out = way / radii
+    return centre + way * radii + out / np.linalg.norm(out) * lifted, np.arctan2(way[1], way[0]) / (2.0 * np.pi)
+
+
+def _fringe(turn):
+    """How much the hair at `turn` round the head is of the fringe over the brow."""
+    return np.clip(1.0 - abs(turn % 1.0 - 0.75) / 0.2, 0.0, 1.0) ** 0.5
+
+
+def _cut(about, hangs):
+    """How far down from the whorl, in radians, the hair combed `about` of the way round it is cut: at the
+    hairline, lower over the brow, and `hangs` metres lower still."""
+    def above(down):
+        p, turn = _combed(about, down)
+        return p[2] - (_hairline(turn) - 0.006 * _fringe(turn) - hangs)
+    hi = next(down for down in np.arange(0.4, np.pi, 0.1) if above(down) < 0.0)
+    lo = hi - 0.1
+    for _ in range(30):
+        mid = 0.5 * (lo + hi)
+        lo, hi = (mid, hi) if above(mid) > 0.0 else (lo, mid)
+    return 0.5 * (lo + hi)
+
+
+def _hung(about, cut, raised, f, over=0.0):
+    """The hair combed `about` of the way round the whorl and cut `cut` radians from it, `f` of the way to its cut:
+    it leaves the whorl turning, fills out as it falls, `raised` (0 to 1) into a lock's ridge, and stands off
+    the head at its cut, most over the brow; `over` metres more lie over it."""
+    stands = 0.003 + 0.004 * _fringe(_combed(about, cut)[1])
+    lifted = 0.0025 * f + 0.0035 * raised * _ease(f / 0.4) + stands * _ease((f - 0.7) / 0.3) + over
+    return _combed(about + SWIRL * (1.0 - f) ** 2, cut * f, lifted)[0]
+
+
+def _under(head, about, cut):
+    """The skin under the cut of the hair combed `about` of the way round the whorl."""
+    p, turn = _combed(about, cut)
+    return head.at(turn, p[2] + 0.003, 0.0004)
+
+
+def _hair(form, head, sides, step, fine):
+    """The bowl cut, heavy and low over the brows: locks combed out of the whorl, each raised into a ridge, to an
+    uneven cut that stands off the head, is notched here and there, and rolls under onto the skin; and over some
+    locks a strand of paler hair, drawn round by the lens as another part. Far off the locks are fewer, their
+    ridges and notches go, and the strands are paint on the locks."""
     count = max(2, int(np.ceil(0.2 / step)))
-    rings = [np.array((0.0, cy, cz + rz))]
-    for k in range(1, count + 1):
-        rings.append([_dome(turn, cz + rz * np.cos(end * k / count)) for turn, end in zip(turns, ends)])
-    rings.append([head.at(turn, line + 0.003, 0.0004) for turn, line in zip(turns, lines)])
-    form.loft(rings, PAL["hair"], [HELD["head"]] * len(rings), inside=INSIDE)
+    within = INSIDE + Z * 0.03
+    kept = list(range(0, LOCKS, 1 if 2 * sides > LOCKS else 2))
+    columns = []
+    for k in kept:
+        a, b = PARTED[k], PARTED[(k + 1) % LOCKS] + (k + 1) // LOCKS
+        if fine and k in NOTCHED:
+            columns += [(a - NOTCH[0], HANGS[k - 1], 0.5), (a, min(HANGS[k - 1], HANGS[k]) - NOTCH[1], 0.0), (a + NOTCH[0], HANGS[k], 0.5)]
+        elif fine == 2:
+            columns.append((a, min(HANGS[k - 1], HANGS[k]) - 0.003, 0.0))
+        columns.append((0.5 * (a + b), HANGS[k], 1.0))
+    columns = [(about, _cut(about, hangs), raised) for about, hangs, raised in columns]
+    rings = [_combed(0.0, 0.0, 0.0015)[0]]
+    rings += [[_hung(about, cut, raised, j / count) for about, cut, raised in columns] for j in range(1, count + 1)]
+    rings.append([_under(head, about, cut) for about, cut, _ in columns])
+
+    def paint(t, turn, where):
+        if t > count:
+            return PAL["under"]
+        return PAL["streak"] if not fine and kept[int(turn * len(kept))] in STRANDS else PAL["hair"]
+    form.loft(rings, paint, [HELD["head"]] * len(rings), phase=0.0, inside=within)
+    if not fine:
+        return
+    for k, starts in STRANDS.items():
+        a, b = PARTED[k], PARTED[(k + 1) % LOCKS] + (k + 1) // LOCKS
+        middle, half = 0.5 * (a + b), 0.45 * (b - a)
+        cuts = [_cut(middle + side * half, HANGS[k] + 0.003) for side in (-1.0, 0.0, 1.0)]
+        shares = np.linspace(0.0, 1.0, max(3, int(np.ceil((1.0 - starts) * 0.2 / step)) + 1))
+        lines = []
+        for side, cut in zip((-1.0, 0.0, 1.0), cuts):
+            line = []
+            for share in shares:
+                wide = max(0.05, min(1.0, share / 0.4) ** 0.8)
+                over = 0.0006 + 0.003 * _ease(share / 0.3) if side == 0.0 else -0.0015
+                line.append(_hung(middle + side * half * wide, cuts[1] + (cut - cuts[1]) * wide, 1.0 - 0.9 * wide * abs(side),
+                                  starts + (1.0 - starts) * share, over))
+            lines.append(line + [_under(head, middle + side * half, cut)])
+        form.sheet(lines, PAL["lock"], HELD["head"], within)
 
 
 def _eyes(side, head, n):
@@ -212,7 +308,7 @@ def _ear(side, head, sides, step, bowl):
 
 def _head(form, side, sides, step, teeth, fine):
     head = form.stack([(z, m, r, HELD["head"]) for z, m, r in SKULL], PAL["skin"], sides, step)
-    _hair(form, head, sides, step, fine == 2)
+    _hair(form, head, sides, step, fine)
     _eyes(side, head, (6, 8, 12)[fine])
     _mouth(form, head, teeth, (9, 15, 23)[fine])
     _nose(form, head, max(4, sides // 4), step)
@@ -332,28 +428,36 @@ def _trouser_leg(form, sides, step):
 
 # ---------------------------------------------------------------- arms and hands
 
+SLEEVE_HEAD = 0.044                              # the radius of the sleeve's head, a ball round the shoulder
+
+
 def _arm(form, sides, step, fine):
-    """The sleeve, from the neck over the shoulder in a yoke that rounds down into the arm, cut for a shorter arm so
-    that it ends half way down the forearm; the forearm and the hand. Returns where the sleeve's skin lies."""
+    """The shirt's yoke, from the neck out along the shoulder, and the sleeve, cut for a shorter arm so that it ends
+    half way down the forearm; the forearm and the hand. The sleeve's head is a ball round the shoulder's joint,
+    which the yoke ends inside: the arm turns in it as a doll's does in its socket, and however high it is raised
+    nothing of the shoulder is drawn in or folded. Returns where the yoke's skin lies."""
     fore = (WRIST - ELBOW) / np.linalg.norm(WRIST - ELBOW)
     down = (ELBOW - SHOULDER) / np.linalg.norm(ELBOW - SHOULDER)
     chest, upper, lower, hand = HELD["chest"], {"upperarm_l": 1.0}, {"forearm_l": 1.0}, {"hand_l": 1.0}
     # rings (front to back, up, down) while the yoke runs out along the shoulder
-    sleeve = form.tube([((0.030, 0.0, 0.995), 0.0, chest), ((0.060, 0.002, 0.995), 0.040, chest),
-                        ((0.095, 0.003, 0.991), (0.046, 0.042, 0.042), chest),
-                        ((0.122, 0.003, 0.983), (0.048, 0.044, 0.044), _both("chest", "upperarm_l", 0.4)),
-                        (SHOULDER + down * 0.03, (0.042, 0.040, 0.040), _both("chest", "upperarm_l", 0.8)),
-                        (_on(SHOULDER, ELBOW, 0.35), 0.036, upper), (_on(SHOULDER, ELBOW, 0.72), 0.0345, upper),
-                        (ELBOW, 0.0335, _both("upperarm_l", "forearm_l", 0.5)), (_on(ELBOW, CUFF, 0.5), 0.034, lower),
-                        (CUFF - fore * 0.016, 0.0355, lower), (CUFF, 0.036, lower), (CUFF + fore * 0.004, 0.030, lower),
-                        (CUFF + fore * 0.006, 0.0, lower)],
-                       lambda t, turn, where: PAL["shirt"] if t < 9.0 else PAL["cuff"], sides, step, across=Y)
+    inner = np.array((0.095, 0.003, 0.991))
+    out = (SHOULDER - inner) / np.linalg.norm(SHOULDER - inner)
+    yoke = form.tube([((0.030, 0.0, 0.995), 0.0, chest), ((0.060, 0.002, 0.995), 0.040, chest), (inner, (0.046, 0.042, 0.042), chest),
+                      (SHOULDER - out * 0.008, (0.040, 0.038, 0.038), chest), (SHOULDER + out * 0.012, 0.0, chest)],
+                     PAL["shirt"], sides, step, across=Y)
+    head = [(SHOULDER - down * SLEEVE_HEAD * far, SLEEVE_HEAD * np.sqrt(1.0 - far * far), upper) for far in (1.0, 0.8, 0.45, 0.0)]
+    form.tube(head + [(SHOULDER + down * 0.034, 0.0405, upper),
+                      (_on(SHOULDER, ELBOW, 0.35), 0.036, upper), (_on(SHOULDER, ELBOW, 0.72), 0.0345, upper),
+                      (ELBOW, 0.0335, _both("upperarm_l", "forearm_l", 0.5)), (_on(ELBOW, CUFF, 0.5), 0.034, lower),
+                      (CUFF - fore * 0.016, 0.0355, lower), (CUFF, 0.036, lower), (CUFF + fore * 0.004, 0.030, lower),
+                      (CUFF + fore * 0.006, 0.0, lower)],
+              lambda t, turn, where: PAL["shirt"] if t < 9.0 else PAL["cuff"], sides, min(step, 0.07), across=Y)
     form.tube([(_on(ELBOW, WRIST, 0.25), 0.0235, lower), (_on(ELBOW, WRIST, 0.45), 0.0232, lower),
                (_on(ELBOW, WRIST, 0.7), 0.0196, lower), (_on(ELBOW, WRIST, 0.9), 0.0180, lower),
                (WRIST, 0.0178, _both("forearm_l", "hand_l", 0.4)), (HAND.w((0.0, 0.0, 0.016)), 0.015, hand),
                (HAND.w((0.0, 0.0, 0.024)), 0.0, hand)], PAL["skin"], sides, step, across=-X)
     _hand(form, sides, step, fine)
-    return sleeve
+    return yoke
 
 
 def _digit(form, digit, sides, step, holds, fine):

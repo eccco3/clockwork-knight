@@ -14,19 +14,20 @@ Build the scuttler in the game's art style the way its grinner is built, on the 
 
 Waits for a free slot.
 
-## Art style: weak points
+## Art style: the knight's arm and the last shimmer
 
 ### Task description
 
-Fix the art style's known faults: the lobber's hatched haze pools float off slopes; cross-hatching reads as netting up close; the distant round trees all look alike; steep lobs kink away from the trebuchet's sling, which neither tips with the aim; steep crossbow shots pass through its rail; tower plinths stand outside their collision; the grinner's hair reads as a cap and its shoulders pinch when raised; the knight's arm crosses her face mid-swing; the hall's lamp patches are blotchy; ink lines and hatching shimmer as the camera moves; spawning grinners hitch frames. Keep the GPU time. Deliver before-and-after shots.
+Mid-swing the art style's knight's arm crosses her face: her blade follows the realistic knight's path, which with her big head and short arms holds her hand at face height. Tilting or rising her head only moves the crossing. Lines still step a whole pixel as the camera moves.
 
 ### Open questions
 
-- None.
+- May her blade leave the realistic path during the blow, or should her proportions change?
+- Take temporal anti-aliasing for the last shimmer? It nearly stills the siege but costs 0.55 ms in the worst mob and makes the hall flicker more.
 
 ### Status
 
-Waits for a free slot.
+Waits on the open questions.
 
 ## Retire the realistic look
 

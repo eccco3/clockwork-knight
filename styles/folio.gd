@@ -40,7 +40,19 @@ const GLOWING := {"glow": 0.65}
 ## Round trees stand from just outside the walls to where the page fades.
 const TREES := 110
 const BEYOND := Vector2(94.0, 120.0)
-const CROWN := Color(0.50, 0.58, 0.42)
+## The forms they come in, each a metre tall: the lobes of its crown, each a middle and its half width and half
+## height, and its trunk's height, and the green of its leaves. A round crown, a poplar's tall oval, an oak's broad
+## clump of lobes, a crown with a smaller one on it, and a young tree's small crown high on its trunk.
+const FORMS := [
+	{"lobes": [[Vector3(0.0, 0.62, 0.0), Vector2(0.36, 0.34)]], "trunk": 0.4, "green": Color(0.50, 0.58, 0.42)},
+	{"lobes": [[Vector3(0.0, 0.6, 0.0), Vector2(0.19, 0.4)]], "trunk": 0.32, "green": Color(0.45, 0.54, 0.40)},
+	{"lobes": [[Vector3(0.0, 0.52, 0.0), Vector2(0.31, 0.26)], [Vector3(-0.23, 0.46, 0.06), Vector2(0.19, 0.16)],
+			[Vector3(0.22, 0.48, -0.07), Vector2(0.21, 0.18)], [Vector3(0.04, 0.68, 0.08), Vector2(0.21, 0.16)]], "trunk": 0.34,
+			"green": Color(0.53, 0.60, 0.40)},
+	{"lobes": [[Vector3(0.0, 0.5, 0.0), Vector2(0.31, 0.29)], [Vector3(0.08, 0.74, -0.04), Vector2(0.2, 0.2)]], "trunk": 0.3,
+			"green": Color(0.48, 0.57, 0.45)},
+	{"lobes": [[Vector3(0.0, 0.79, 0.0), Vector2(0.21, 0.2)]], "trunk": 0.64, "green": Color(0.55, 0.61, 0.44)},
+]
 const TRUNK := Color(0.48, 0.38, 0.30)
 const SHAFT := Color(0.83, 0.71, 0.52)
 const HEAD := Color(0.62, 0.67, 0.76)
@@ -52,6 +64,7 @@ const ICHOR := Color(0.13, 0.15, 0.29)
 
 static var _grain: ImageTexture
 
+var _figures := {}
 var _paints := {}
 var _parts := {}
 var _sprays := {}
@@ -65,11 +78,17 @@ func _init() -> void:
 
 
 func figure(realistic: PackedScene) -> PackedScene:
-	if Style.kind(realistic) == &"knight" and ResourceLoader.exists(KNIGHT):
-		return load(KNIGHT)
-	if ResourceLoader.exists(TOWERS.get(Style.kind(realistic), "")):
-		return load(TOWERS[Style.kind(realistic)])
-	return load(GRINNER) if Style.kind(realistic) == &"grinner" and ResourceLoader.exists(GRINNER) else realistic
+	var own := _own(Style.kind(realistic))
+	return own if own else realistic
+
+
+## Its own scene of a figure of `kind`, if tools/folio has built one, held once looked up: a siege brings a grinner
+## in every frame, and a scene that nothing holds is loaded afresh from the disk each time.
+func _own(kind: StringName) -> PackedScene:
+	if not _figures.has(kind):
+		var path: String = {&"knight": KNIGHT, &"grinner": GRINNER}.get(kind, TOWERS.get(kind, ""))
+		_figures[kind] = load(path) if ResourceLoader.exists(path) else null
+	return _figures[kind]
 
 
 func air(env: Environment, sun: DirectionalLight3D) -> void:
@@ -161,12 +180,12 @@ func overlay() -> ShaderMaterial:
 
 
 func dress(made: Node3D, kind: StringName) -> void:
-	if ResourceLoader.exists(TOWERS.get(kind, "")):
+	if kind in TOWERS and _own(kind):
 		_built(made)
 		return
 	match kind:
 		&"grinner":
-			if not ResourceLoader.exists(GRINNER):
+			if not _own(kind):
 				for mesh: MeshInstance3D in made.find_children("*", "MeshInstance3D", true, false):
 					_repaint(mesh)
 				return
@@ -174,7 +193,7 @@ func dress(made: Node3D, kind: StringName) -> void:
 			for mesh: MeshInstance3D in made.find_children("*", "MeshInstance3D", true, false):
 				mesh.material_override = _paint()
 				mesh.set_instance_shader_parameter(&"tint", tint)
-		&"knight" when ResourceLoader.exists(KNIGHT):
+		&"knight" when _own(kind):
 			for mesh: MeshInstance3D in made.find_children("*", "MeshInstance3D", true, false):
 				mesh.material_override = _paint()
 		&"knight", &"arrow_tower", &"lobber_tower":
@@ -194,7 +213,13 @@ func dress(made: Node3D, kind: StringName) -> void:
 			bombs.multimesh.mesh = flask
 			bombs.material_override = _flat(ELIXIR, 0.5, _part("bomb"))
 		&"blasts":
-			(made as Blasts).material_override = _shaded("blast.gdshader")
+			var blasts := made as Blasts
+			blasts.multimesh.mesh = BoxMesh.new()  # a puff on its front face, a pool of haze within it
+			var pools := _shaded("haze.gdshader")
+			pools.render_priority = Material.RENDER_PRIORITY_MIN  # on the ground, under anything else seen through
+			var look := _shaded("blast.gdshader")
+			look.next_pass = pools
+			blasts.material_override = look
 		&"ichor", &"sparks", &"splinters":
 			_spray(made as Burst, kind)
 		&"outdoors":
@@ -368,72 +393,88 @@ func _noise() -> ImageTexture:
 	return _grain
 
 
-## Stands round trees beyond the scene's walls, each a lumpy crown on a short trunk.
+## Stands round trees beyond the scene's walls, each of one of the FORMS, turned, leant and sized its own way, the
+## trees of each form drawn in one call.
 func _plant(scene: Node3D) -> void:
 	if not scene.has_method(&"height"):
 		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 78
-	var stand := MultiMesh.new()
-	stand.transform_format = MultiMesh.TRANSFORM_3D
-	stand.use_colors = true
-	stand.mesh = _tree()
-	stand.instance_count = TREES
+	var stands: Array[MultiMesh] = []
+	var places: Array[Array] = []
+	for form in FORMS.size():
+		var stand := MultiMesh.new()
+		stand.transform_format = MultiMesh.TRANSFORM_3D
+		stand.use_colors = true
+		stand.mesh = _tree(form)
+		stands.append(stand)
+		places.append([])
 	for k in TREES:
 		var far := sqrt(lerpf(BEYOND.x * BEYOND.x, BEYOND.y * BEYOND.y, rng.randf()))
 		var a := rng.randf() * TAU
 		var at := Vector3(sin(a) * far, 0.0, cos(a) * far)
 		at.y = scene.call(&"height", at.x, at.z) - 0.2
-		var tall := rng.randf_range(7.0, 12.0)
-		var wide := tall * rng.randf_range(0.8, 1.1)
-		stand.set_instance_transform(k, Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3(wide, tall, wide)), at))
-		stand.set_instance_color(k, Color(rng.randf_range(0.92, 1.06), rng.randf_range(0.95, 1.05), rng.randf_range(0.9, 1.04)))
-	var shown := MultiMeshInstance3D.new()
-	shown.name = "Trees"
-	shown.multimesh = stand
-	shown.material_override = _paint()
-	shown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	scene.add_child(shown)
+		var tall := rng.randf_range(6.5, 12.5)
+		var wide := tall * rng.randf_range(0.8, 1.15)
+		var stands_as := Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-0.06, 0.06))
+		var tint := Color(rng.randf_range(0.92, 1.06), rng.randf_range(0.95, 1.05), rng.randf_range(0.9, 1.04))
+		places[rng.randi() % FORMS.size()].append([Transform3D(stands_as.scaled_local(Vector3(wide, tall, wide)), at), tint])
+	var trees := Node3D.new()
+	trees.name = "Trees"
+	for form in FORMS.size():
+		stands[form].instance_count = places[form].size()
+		for k in places[form].size():
+			stands[form].set_instance_transform(k, places[form][k][0])
+			stands[form].set_instance_color(k, places[form][k][1])
+		var shown := MultiMeshInstance3D.new()
+		shown.multimesh = stands[form]
+		shown.material_override = _paint()
+		shown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		trees.add_child(shown)
+	scene.add_child(trees)
 
 
-## A tree one metre tall: a short trunk under a round crown with lumps, painted on its points.
-func _tree() -> ArrayMesh:
+## A tree of FORMS[`form`], one metre tall: a short trunk under its crown's lumpy lobes, painted on its points.
+func _tree(form: int) -> ArrayMesh:
 	const SIDES := 12
 	const RINGS := 8
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var crown := CROWN.srgb_to_linear()
+	var crown: Color = FORMS[form]["green"].srgb_to_linear()
 	crown.a = _part("crown")
 	var trunk := TRUNK.srgb_to_linear()
 	trunk.a = _part("trunk")
 	var lumps := FastNoiseLite.new()
-	lumps.seed = 5
+	lumps.seed = 5 + form
 	lumps.frequency = 2.2
-	var centre := Vector3(0.0, 0.62, 0.0)
-	var rows := []
-	for r in RINGS + 1:
-		var up := PI * float(r) / RINGS
-		var row := []
-		for s in SIDES:
-			var round_ := TAU * float(s) / SIDES
-			var way := Vector3(sin(up) * cos(round_), cos(up), sin(up) * sin(round_))
-			var bulge := 0.36 * (1.0 + 0.16 * lumps.get_noise_3dv(way * 1.3))
-			row.append(centre + way * bulge * Vector3(1.0, 0.95, 1.0))
-		rows.append(row)
-	for r in RINGS:
-		for s in SIDES:
-			var t := (s + 1) % SIDES
-			for corner: Vector3 in [rows[r][s], rows[r][t], rows[r + 1][t], rows[r][s], rows[r + 1][t], rows[r + 1][s]]:
-				st.set_color(crown)
-				st.set_normal((corner - centre).normalized())
-				st.set_uv(Vector2(corner.x + corner.z, corner.y) * 1.4)
-				st.add_vertex(corner)
+	for lobe: Array in FORMS[form]["lobes"]:
+		var centre: Vector3 = lobe[0]
+		var size: Vector2 = lobe[1]
+		var rows := []
+		for r in RINGS + 1:
+			var up := PI * float(r) / RINGS
+			var row := []
+			for s in SIDES:
+				var round_ := TAU * float(s) / SIDES
+				var way := Vector3(sin(up) * cos(round_), cos(up), sin(up) * sin(round_))
+				var bulge := 1.0 + 0.16 * lumps.get_noise_3dv(way * 1.3 + centre * 3.0)
+				row.append(centre + way * bulge * Vector3(size.x, size.y, size.x))
+			rows.append(row)
+		for r in RINGS:
+			for s in SIDES:
+				var t := (s + 1) % SIDES
+				for corner: Vector3 in [rows[r][s], rows[r][t], rows[r + 1][t], rows[r][s], rows[r + 1][t], rows[r + 1][s]]:
+					st.set_color(crown)
+					st.set_normal(((corner - centre) / Vector3(size.x, size.y, size.x)).normalized())
+					st.set_uv(Vector2(corner.x + corner.z, corner.y) * 1.4)
+					st.add_vertex(corner)
+	var high: float = FORMS[form]["trunk"]
 	for s in 6:
 		var a := TAU * s / 6.0
 		var b := TAU * (s + 1) / 6.0
 		var pa := Vector3(cos(a), 0.0, sin(a)) * 0.05
 		var pb := Vector3(cos(b), 0.0, sin(b)) * 0.05
-		for corner: Vector3 in [pa, pb, pb * 0.7 + Vector3.UP * 0.4, pa, pb * 0.7 + Vector3.UP * 0.4, pa * 0.7 + Vector3.UP * 0.4]:
+		for corner: Vector3 in [pa, pb, pb * 0.7 + Vector3.UP * high, pa, pb * 0.7 + Vector3.UP * high, pa * 0.7 + Vector3.UP * high]:
 			st.set_color(trunk)
 			st.set_normal(Vector3(corner.x, 0.0, corner.z).normalized())
 			st.set_uv(Vector2(corner.x + corner.z, corner.y) * 1.4)
