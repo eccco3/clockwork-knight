@@ -4,7 +4,7 @@
 
 ### Task description
 
-Build the scuttler in the game's art style the way its grinner is built, on the realistic scuttler's design, after the grinner item lands. Delete the minion: `tools/minion/`, `scripts/minion.gd`, its model, its step in `tools/build_models.ps1` and its lines in CLAUDE.md. Deliver turnarounds, clip sheets and a clip.
+Build the scuttler in the game's art style the way its grinner is built, on the realistic scuttler's design, after the grinner item lands, and spawn a few in the siege. Delete the minion: `tools/minion/`, `scripts/minion.gd`, its model, its step in `tools/build_models.ps1` and its lines in CLAUDE.md. Deliver turnarounds, clip sheets and a clip.
 
 ### Open questions
 
