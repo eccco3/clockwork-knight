@@ -21,7 +21,7 @@ from sculpt.bl import opt
 from sculpt.sdf import V
 from sculpt.gen import Frame
 from sculpt.num import smoothstep
-from knight import collar, follow, gaps, hang, head, roll, shadow
+from knight import clear, collar, follow, gaps, hang, head, roll, shadow
 
 DL = os.path.join(os.path.dirname(HERE), "downloads")
 REF_RIG = os.path.join(DL, "ual2", "Universal Animation Library 2[Standard]", "Female Mannequin", "Unreal-Godot", "Mannequin_F.glb")
@@ -1102,6 +1102,13 @@ def settle_shoulders(arm, J):
         collar.settle(arm, bpy.data.actions[name], {"l": points, "r": points * MIRROR}, bodies)
 
 
+def clear_face(arm):
+    """Keeps her arms from crossing before her face in every swing; she rolls with them tucked before it."""
+    for name in CLIPS:
+        if name.startswith("Sword_") and name not in ("Sword_Idle", "Sword_Block"):
+            clear.keep(arm, bpy.data.actions[name], to_head)
+
+
 def float_pauldrons(arm, J):
     """Keys her pauldrons' turns and lifts into the clips."""
     solid, points, chest = sleeved_arm(J), carried("pauldron_l"), chest_shape(J)
@@ -1176,6 +1183,7 @@ def main():
     torso(J)
     arms(J, T)
     settle_shoulders(arm, J)
+    clear_face(arm)
     float_pauldrons(arm, J)
     hands(J, T)
     legs(J, T)

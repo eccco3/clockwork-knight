@@ -1,19 +1,5 @@
 # Backlog
 
-## Art style: the realistic knight, inked
-
-### Task description
-
-Return to the realistic knight, her proportions and outfit, painted in the game's art style, in place of the art style's own knight, and work from there. Remove the black ink stitching that crowds her face from afar. Mid-swing her arm must not cross her face.
-
-### Open questions
-
-- None.
-
-### Status
-
-Started. The dev: her blade may leave the realistic path; the swing will change later anyway.
-
 ## Art style: the last shimmer
 
 ### Task description
@@ -32,7 +18,7 @@ Waits on the open question.
 
 ### Task description
 
-Once the art style draws the knight, towers, grinner, scuttler and hall, delete the realistic builds and code it no longer wears, fold `styles/folio.gd` and the Style hooks into the game as its one art style, and stop calling it Folio: rename files, folders and docs to plain names. Keep the realistic grinner's design, which the art style's grinner now carries: `tools/folio/figure.py` imports `tools/grinner/body.py` and `head.py`.
+Once the art style draws the knight, towers, grinner, scuttler and hall, delete the realistic builds and code it no longer wears (it paints the realistic knight, so keep hers), fold `styles/folio.gd` and the Style hooks into the game as its one art style, and stop calling it Folio: rename files, folders and docs to plain names. Keep the realistic grinner's design, which the art style's grinner now carries: `tools/folio/figure.py` imports `tools/grinner/body.py` and `head.py`.
 
 ### Open questions
 
@@ -47,7 +33,7 @@ Waits on the other art style items.
 
 ### Task description
 
-Search the repo for artifacts, tools, code and docs that are no longer used or needed, and delete them, along with their mentions in CLAUDE.md and the build scripts. Known: `Grinner.fights` is unused since the heavy-fog scene was cut. Leave the realistic look's builds to "Retire the realistic look".
+Search the repo for artifacts, tools, code and docs that are no longer used or needed, and delete them, along with their mentions in CLAUDE.md and the build scripts. Known: `Grinner.fights` is unused since the heavy-fog scene was cut. Leave the realistic look's builds to "Retire the realistic look". The art style's own knight, `tools/folio/knight/` and `folio_knight.glb`, is unused.
 
 ### Open questions
 

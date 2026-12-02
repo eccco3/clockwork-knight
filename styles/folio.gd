@@ -3,20 +3,20 @@ extends Style
 ## lit and one soft blue-grey shade, and hatched in the shade by a pen whose strokes lie along each surface's own
 ## coordinates (styles/folio/ink.gdshaderinc); over the whole view the lens inks contours, folds and the meetings of
 ## parts in uneven lines (styles/folio/lens.gdshader). One material (styles/folio/figure.gdshader) paints its own
-## grinner and scuttler, drawn after the realistic ones, its knight, a clockwork doll in harness, and its towers, half-timbered
-## follies, the lumber node's grove, a lumberyard's woodshed and its clockwork lumberjacks, all built by tools/folio,
-## its round trees, arrows and bombs, each finish painted from the palette. The ground is a sage meadow in flat
-## patches, the grass a few pen flicks to a tuft, the sky a wash with rows of inked clouds and far hills, blasts
-## opaque puffs that the lens inks round. The haze of distance is the paper showing through, as thick as HAZES of
-## the fog each scene asks for. A blow spatters blue-black ink for ichor, and flicks brass sparks and chips of wood
-## off the knight, each inked round by the lens.
+## grinner and scuttler, drawn after the realistic ones, and its towers, half-timbered follies, the lumber node's
+## grove, a lumberyard's woodshed and its clockwork lumberjacks, all built by tools/folio, its round trees, arrows
+## and bombs, and the realistic knight, which keeps her model, each finish repainted from the palette and her face
+## and eyes by its variant styles/folio/face.gdshader, which lights her face as one smooth egg. The ground is a sage
+## meadow in flat patches, the grass a few pen flicks to a tuft, the sky a wash with rows of inked clouds and far
+## hills, blasts opaque puffs that the lens inks round. The haze of distance is the paper showing through, as thick
+## as HAZES of the fog each scene asks for. A blow spatters blue-black ink for ichor, and flicks brass sparks and
+## chips of wood off the knight, each inked round by the lens.
 ##
 ## No glow and no sky light: the light is all drawn. Over the screen go only the ink and a faint vignette.
 
 const FOLDER_OWN := "res://styles/folio/"
 const GRINNER := "res://assets/models/folio_grinner.glb"
 const SCUTTLER := "res://assets/models/folio_scuttler.glb"
-const KNIGHT := "res://assets/models/folio_knight.glb"
 ## Its own towers, by the realistic towers' kinds: half-timbered follies built by tools/folio/build_tower.py.
 const TOWERS := {
 	&"arrow_tower": "res://assets/models/folio_arrow_tower.glb",
@@ -39,6 +39,12 @@ const PALETTE := {
 	"cord": Color(0.87, 0.81, 0.67), "eye": Color(0.12, 0.13, 0.20), "glow": Color(0.72, 0.92, 0.55),
 }
 const GLOWING := {"glow": 0.65}
+## Finishes drawn as part of another, the lens drawing no line where they meet: the eyes, of the face.
+const JOINED := {"eye": "wood_face"}
+## The realistic knight's face as it is lit, the egg of its broad form: its middle and half axes where her face's
+## paint is placed (x to her left, y back, z up, from between her eyes). Lit as sculpted, her eyelids, nose and
+## lips fold into ink lines and break the shade up, a mask from afar; her paint and her eyes' irises draw them.
+const FACE_FORM: Array[Vector3] = [Vector3(0.0, 0.005, -0.03), Vector3(0.08, 0.088, 0.115)]
 ## Round trees stand from just outside the walls to where the page fades.
 const TREES := 110
 const BEYOND := Vector2(94.0, 120.0)
@@ -89,7 +95,7 @@ func figure(realistic: PackedScene) -> PackedScene:
 ## in every frame, and a scene that nothing holds is loaded afresh from the disk each time.
 func _own(kind: StringName) -> PackedScene:
 	if not _figures.has(kind):
-		var path: String = {&"knight": KNIGHT, &"grinner": GRINNER, &"scuttler": SCUTTLER}.get(kind, TOWERS.get(kind, ""))
+		var path: String = {&"grinner": GRINNER, &"scuttler": SCUTTLER}.get(kind, TOWERS.get(kind, ""))
 		_figures[kind] = load(path) if ResourceLoader.exists(path) else null
 	return _figures[kind]
 
@@ -197,9 +203,6 @@ func dress(made: Node3D, kind: StringName) -> void:
 			for mesh: MeshInstance3D in made.find_children("*", "MeshInstance3D", true, false):
 				mesh.material_override = _paint()
 				mesh.set_instance_shader_parameter(&"tint", tint)
-		&"knight" when _own(kind):
-			for mesh: MeshInstance3D in made.find_children("*", "MeshInstance3D", true, false):
-				mesh.material_override = _paint()
 		&"knight", &"arrow_tower", &"lobber_tower":
 			for mesh: MeshInstance3D in made.find_children("*", "MeshInstance3D", true, false):
 				_repaint(mesh)
@@ -304,20 +307,26 @@ func _part(named: String) -> float:
 
 
 ## Paint of one `colour`, lit from within by `glow`, of the part numbered `part`, laid along a realistic figure's
-## grain; `face` is a realistic face's material, whose paint it keeps.
-func _flat(colour: Color, glow: float, part: float, face: ShaderMaterial = null) -> ShaderMaterial:
-	var key := [colour, glow, part, face]
+## grain; `face` is a realistic face's material, whose paint it keeps and which is lit as FACE_FORM, and `eye` a
+## realistic eye's angles round its gaze, its iris's, painted in `colour` on white, and its upper lid's. Faces and
+## eyes are drawn by face.gdshader, which only they pay for.
+func _flat(colour: Color, glow: float, part: float, face: ShaderMaterial = null, eye := Vector2.ZERO) -> ShaderMaterial:
+	var key := [colour, glow, part, face, eye]
 	if not _paints.has(key):
-		var look := _shaded("figure.gdshader")
+		var look := _shaded("face.gdshader" if face or eye.x > 0.0 else "figure.gdshader")
 		look.set_shader_parameter("points", false)
 		look.set_shader_parameter("grain", true)
 		look.set_shader_parameter("colour", colour)
 		look.set_shader_parameter("glow", glow)
 		look.set_shader_parameter("part", part)
 		look.set_shader_parameter("limiter", _limiter())
+		if eye.x > 0.0:
+			look.set_shader_parameter("eye", eye)
 		if face:
 			for given: String in ["paint_tex", "paint_origin", "paint_size"]:
 				look.set_shader_parameter(given, face.get_shader_parameter(given))
+			look.set_shader_parameter("form_middle", FACE_FORM[0])
+			look.set_shader_parameter("form_size", FACE_FORM[1])
 		_paints[key] = look
 	return _paints[key]
 
@@ -374,6 +383,9 @@ func _repaint(mesh: MeshInstance3D) -> void:
 		if worn is ShaderMaterial and worn.shader == Looks.WOOD:
 			var size: Variant = worn.get_shader_parameter("paint_size")
 			face = worn if size is Vector3 and size.x > 0.0 else null
+		var eye := Vector2.ZERO
+		if worn is ShaderMaterial and worn.shader == Looks.EYE:
+			eye = Vector2(worn.get_shader_parameter("iris_size"), worn.get_shader_parameter("lid_height"))
 		var colour := Color.WHITE
 		if PALETTE.has(name):
 			colour = PALETTE[name]
@@ -385,7 +397,7 @@ func _repaint(mesh: MeshInstance3D) -> void:
 			colour = _muted(worn.albedo_color)
 		elif worn == null:
 			continue
-		mesh.set_surface_override_material(s, _flat(colour, GLOWING.get(name, 0.0), _part(name), face))
+		mesh.set_surface_override_material(s, _flat(colour, GLOWING.get(name, 0.0), _part(JOINED.get(name, name)), face, eye))
 
 
 ## A realistic colour drawn toward the style's muted middle.
