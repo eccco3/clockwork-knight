@@ -97,7 +97,7 @@ A third enemy: a snake about three times as long as the grinner is tall, slither
 
 ### Status
 
-Waits for a free slot.
+Started.
 
 ## Metal node
 
