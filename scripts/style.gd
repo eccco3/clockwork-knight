@@ -101,10 +101,14 @@ func dress(_made: Node3D, _kind: StringName) -> void:
 	pass
 
 
-## Finishes `scene`, of `kind`, once it is built: draws the lens and the overlay over it and dress()es it.
+## Finishes `scene`, of `kind`, once it is built: draws the lens and the overlay over it and dress()es it. Under a
+## lens the view takes one sample to a pixel, its edges left to the screen-space anti-aliasing: multisampled, the
+## depth and normals the lens reads are resolved from samples either side of an edge, and its lines flicker as
+## the view moves.
 func stage(scene: Node3D, kind: StringName) -> void:
 	var glass := lens()
 	if glass:
+		scene.get_viewport().msaa_3d = Viewport.MSAA_DISABLED
 		var quad := QuadMesh.new()
 		quad.size = Vector2(2.0, 2.0)
 		quad.flip_faces = true
