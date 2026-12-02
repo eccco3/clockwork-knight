@@ -149,9 +149,23 @@ B opens a build menu for the node or site the hero faces, offering only what fit
 
 ### Open questions
 
-- Do the siege's seven towers stay built, or start as empty sites the hero builds on?
 - Does a site offer both the arrow tower and the lobber?
 
 ### Status
 
-Waits on the lumberyard's build menu and the open questions.
+Waits on the lumberyard's build menu and the open question. The dev: the siege's towers start as empty sites.
+
+## Camps and a dotted landscape
+
+### Task description
+
+Enemies form camps round the landscape's perimeter and wait there, not drawn to the hero at once. Camps, resource nodes and tower sites are dotted about the landscape rather than gathered on the siege's hill.
+
+### Open questions
+
+- Do camps replace the siege's endless spawning, or do waves still come?
+- What wakes a camp: the hero coming within some distance, an attack on one of its members, or both?
+
+### Status
+
+Waits on the open questions and the build menu by site.
