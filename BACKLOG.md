@@ -83,3 +83,17 @@ The ability to convert the lumber node into a lumberyard. Lumberyards have small
 ### Status
 
 Waits on the lumber node. The dev: the hero converts it through a build menu opened with B near the node; B is free in the input map.
+
+## Cleanup
+
+### Task description
+
+Search the repo for artifacts, tools, code and docs that are no longer used or needed, and delete them, along with their mentions in CLAUDE.md and the build scripts. Known: `Grinner.fights` is unused since the heavy-fog scene was cut. Leave the realistic look's builds to "Retire the realistic look".
+
+### Open questions
+
+- None.
+
+### Status
+
+Waits for a free slot.
