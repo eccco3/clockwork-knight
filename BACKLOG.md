@@ -140,3 +140,18 @@ The knight builds a mine on the metal node through the build menu opened with B.
 ### Status
 
 Waits on the metal node and the lumberyard's build menu.
+
+## Build menu by site
+
+### Task description
+
+B opens a build menu for the node or site the hero faces, offering only what fits it: for now a lumber node offers only a lumberyard, and the metal node (the vein) only a mine. Add tower sites, drawn as cleared sandy ground in the game's art style, on which the hero builds towers through the same menu.
+
+### Open questions
+
+- Do the siege's seven towers stay built, or start as empty sites the hero builds on?
+- Does a site offer both the arrow tower and the lobber?
+
+### Status
+
+Waits on the lumberyard's build menu and the open questions.
