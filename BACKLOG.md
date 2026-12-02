@@ -55,3 +55,31 @@ Once the art style draws the knight, towers, grinner, scuttler and hall, delete 
 ### Status
 
 Waits on the other art style items.
+
+## Lumber node
+
+### Task description
+
+A group of five to six trees clustered in a radius of darkened earth, which serves as a node to harvest lumber from. Built in the game's art style, placed on the siege's hill.
+
+### Open questions
+
+- Can the hero harvest the node directly, such as by chopping, or only through a lumberyard? No resource or inventory system exists yet.
+
+### Status
+
+Waits on the open question.
+
+## Lumberyard
+
+### Task description
+
+The ability to convert the lumber node into a lumberyard. Lumberyards have small clockwork lumberjacks, trees that fall and slowly disappear, and regrowing trees where stumps were. In the game's art style.
+
+### Open questions
+
+- No building system exists yet: how does the hero convert the node (a key near it, a build menu, a cost in resources)?
+
+### Status
+
+Waits on the lumber node and the open question.
