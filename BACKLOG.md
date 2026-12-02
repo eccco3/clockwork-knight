@@ -69,7 +69,7 @@ A third enemy: a snake about three times as long as the grinner is tall, slither
 
 ### Status
 
-Started.
+Stopped partway to save usage; its unfinished work is in `.claude/worktrees/agent-a814b2936336e7bd3`.
 
 ## Mine
 
@@ -97,7 +97,7 @@ B opens a build menu for the node or site the hero faces, offering only what fit
 
 ### Status
 
-Started. `scripts/build_menu.gd` opens near a site; make it the one faced. The dev: the siege's towers start as empty sites; a site offers any tower type.
+Stopped partway to save usage; its unfinished work is in `.claude/worktrees/agent-a11bcf9580666043d`. `scripts/build_menu.gd` opens near a site; make it the one faced. The dev: the siege's towers start as empty sites; a site offers any tower type.
 
 ## Camps and a dotted landscape
 
