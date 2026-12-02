@@ -78,8 +78,8 @@ The ability to convert the lumber node into a lumberyard. Lumberyards have small
 
 ### Open questions
 
-- No building system exists yet: how does the hero convert the node (a key near it, a build menu, a cost in resources)?
+- None.
 
 ### Status
 
-Waits on the lumber node and the open question.
+Waits on the lumber node. The dev: the hero converts it through a build menu opened with B near the node; B is free in the input map.
