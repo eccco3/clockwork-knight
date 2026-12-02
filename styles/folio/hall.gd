@@ -1,7 +1,8 @@
 extends RefCounted
 ## Folio's great hall, dressed over the realistic one (scenes/hall.tscn) by styles/folio.gd. Every surface is
 ## repainted from PAINTS by the name of its realistic finish in styles/folio/room.gdshader, which reads the baked
-## lamps itself: the renderer's lightmap, reflections, fog, glow and ambient go, and the lamps kept live only to
+## lamps itself, and their light as each throws it from a sheet drawn once by styles/folio/lamplight.gdshader:
+## the renderer's lightmap, reflections, fog, glow and ambient go, and the lamps kept live only to
 ## light figures go with them, since Folio's figures take only its own light. Figures here stand in a drawn key
 ## from where Folio's sun stands outdoors, so the knight is lit and hatched as she is on the hill. The chandeliers'
 ## pairs stay to draw her shadow on the floor, coloured as room.gdshader knows them, and the hearth's light stays

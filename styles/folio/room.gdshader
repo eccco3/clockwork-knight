@@ -1,8 +1,10 @@
-// Folio's great hall: every surface flat paint, its tone drawn from the hall's baked lamps. The shader reads the
-// bake itself (styles/folio/hall.gd hands it the lightmap and each mesh its place in it; the renderer's own use of
-// it is off) and steps it, as a painter would, into a warm pool under the lamps, the lit paper, and one soft
-// blue shade the pen hatches deeper as the bake darkens, crossing in the darkest corners. The strokes lie along
-// the world's planes, chosen by the way the surface faces. Only two live lights reach the paint: the hearth's,
+// Folio's great hall: every surface flat paint, its tone stepped from the hall's lamps as a painter would, into a
+// warm pool round each, the lit paper as far as they reach, and one soft blue shade the pen hatches deeper as the
+// room darkens, crossing in the darkest corners. How far each lamp throws comes from where it stands, as
+// styles/folio/lamplight.gdshader draws it, so that its pool is round and smooth; what shuts it off, and how dark
+// the shade falls, from the bake, which the shader reads itself (styles/folio/hall.gd hands it the lightmap and
+// each mesh its place in it; the renderer's own use of it is off). The strokes lie along the world's planes,
+// chosen by the way the surface faces. Only two live lights reach the paint: the hearth's,
 // in two flat warm steps that swell and shrink as it flickers and stop at whatever shadows it, and each
 // chandelier's cancelling pair (scripts/hall.gd), coloured blue by the dresser, whose difference is a figure's
 // shadow on the floor, drawn as shade and hatched. Parts go to the lens in the roughness as figure.gdshader says.
@@ -148,15 +150,6 @@ void fragment() {
 	hatched = hatch;
 	ALBEDO = base * (1.0 - veil);
 	EMISSION += (base * painted * (1.0 + glow) + ink * hatch) * (1.0 - veil) + paper * veil;
-#ifdef BANDS
-	{
-		float v = BANDS;
-		float b = floor(v);
-		vec3 col = b < -4.0 ? vec3(0.0, 0.0, 0.15) : b < -3.0 ? vec3(0.0, 0.0, 0.6) : b < -2.0 ? vec3(0.0, 0.3, 1.0) : b < -1.0 ? vec3(0.0, 0.8, 0.8) : b < 0.0 ? vec3(0.0, 0.7, 0.0) : b < 1.0 ? vec3(0.9, 0.9, 0.0) : b < 2.0 ? vec3(1.0, 0.5, 0.0) : vec3(1.0, 0.0, 0.0);
-		EMISSION = col * (fract(v) < 0.5 ? 0.6 : 1.0);
-		ALBEDO = vec3(0.0);
-	}
-#endif
 	vec3 nx = dFdx(NORMAL);
 	vec3 ny = dFdy(NORMAL);
 	ROUGHNESS = sqrt(max(part * part - min(2.0 * limiter.x * (dot(nx, nx) + dot(ny, ny)), limiter.y), 0.0));
