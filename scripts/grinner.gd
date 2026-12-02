@@ -83,7 +83,7 @@ const FALL_TURN := 12.0
 		gait = value
 		if _tree:
 			_tree[GAIT] = gait
-## Whether it seeks out foes and fights them. dev/crowd.gd turns it off to steer its crowd itself.
+## Whether it seeks out foes and fights them.
 @export var fights := true
 ## How far off it sees foes. dev/siege.gd's waddlers see the knight from anywhere on the hill.
 @export var sight := SIGHT

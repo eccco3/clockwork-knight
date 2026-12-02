@@ -1,10 +1,9 @@
 class_name Outdoors
 extends Node3D
-## Open rolling ground in heavy daytime fog, where the grinners live: scanned earth with mossy
-## patches, sparse grass that thins out with distance, and the flat white daylight the hall's
-## windows show. Everything is built on load, as the Style in use has it. The knight spawns in the
-## middle and invisible walls keep her where there is ground to see. Once her grinners are all dead,
-## it starts over.
+## Open rolling ground in light daytime fog: scanned earth with mossy patches, sparse grass that thins
+## out with distance, and the flat white daylight the hall's windows show. Everything is built on load,
+## as the Style in use has it. The knight spawns in the middle and invisible walls keep her where there
+## is ground to see. It places nothing else: dev/siege.gd extends it with a hill, towers and grinners.
 
 const HALF := 160.0
 const CHUNK := 32
@@ -14,7 +13,7 @@ const GRASS_CHUNK := 16.0
 const GRASS_CELL := 0.8
 const GRASS_RANGE := 46.0
 const MOSS_EDGE := Vector2(0.42, 0.72)
-const FOG_DENSITY := 0.055
+const FOG_DENSITY := 0.01
 const FOG_HIGH := Color(0.86, 0.9, 0.96)
 const FOG_LOW := Color(0.6, 0.65, 0.71)
 const DAYLIGHT := Color(0.8, 0.87, 1.0)
@@ -23,15 +22,6 @@ const MUD := "brown_mud_02"
 const MOSS := "forrest_ground_01"
 const TEX := "res://assets/textures/%s/%s.jpg"
 
-## The grinners waiting for her: [position, facing].
-const GRINNERS := [[Vector3(4, 0, 11), PI + 0.4], [Vector3(-0.5, 0, 8), 0.0], [Vector3(-5, 0, 12), PI - 0.9]]
-const CLEARED := 3.0  ## seconds from the last grinner's death to starting over
-
-## Whether it places its own grinners; dev/crowd.gd places a crowd instead.
-@export var grinners := true
-## How thickly the fog lies, as its density, before the Style's haze(): a scene shaping its own ground
-## (dev/siege.gd) may thin it before it is built.
-var haze := FOG_DENSITY
 ## Where the knight starts, along the ground, and the way she faces.
 var start := Vector2.ZERO
 var start_facing := 0.0
@@ -41,7 +31,6 @@ var _swell := FastNoiseLite.new()
 var _moss: PackedByteArray
 var _moss_tex: ImageTexture
 var _noise_tex: ImageTexture
-var _standing := 0  ## of the grinners it placed
 
 
 ## The relief is ready before _ready, so that a scene shaping its own ground (dev/siege.gd) can read it first.
@@ -62,35 +51,12 @@ func _ready() -> void:
 	_build_ground()
 	_build_grass()
 	_build_walls()
-	if grinners:
-		_place_grinners()
 	var p := Player.new()
 	p.name = "Player"
 	p.position = Vector3(start.x, height(start.x, start.y) + 0.02, start.y)
 	p.rotation.y = start_facing
 	add_child(p)
 	Style.now().stage(self, &"outdoors")
-
-
-func _place_grinners() -> void:
-	for spec in GRINNERS:
-		var g := Grinner.new()
-		g.position = spec[0] + Vector3.UP * height(spec[0].x, spec[0].z)
-		g.rotation.y = spec[1]
-		g.health.died.connect(_on_grinner_died.unbind(1))
-		_standing += 1
-		add_child(g)
-
-
-func _on_grinner_died() -> void:
-	_standing -= 1
-	if _standing == 0:
-		var wait := Timer.new()
-		wait.wait_time = CLEARED
-		wait.one_shot = true
-		wait.autostart = true
-		wait.timeout.connect(App.restart)
-		add_child(wait)
 
 
 func height(x: float, z: float) -> float:
@@ -145,7 +111,7 @@ func _build_light() -> void:
 	env.glow_hdr_threshold = 1.2
 	env.fog_enabled = true
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-	env.fog_density = haze
+	env.fog_density = FOG_DENSITY
 	env.fog_light_color = FOG_LOW
 	env.fog_light_energy = BRIGHTNESS
 	env.fog_sky_affect = 1.0
@@ -174,7 +140,7 @@ func _build_light() -> void:
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 	sun.directional_shadow_max_distance = 40.0
 	Style.now().air(env, sun)
-	env.fog_density = Style.now().haze(haze)
+	env.fog_density = Style.now().haze(FOG_DENSITY)
 	Style.now().glow(env)
 	add_child(sun)
 

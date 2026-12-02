@@ -42,7 +42,6 @@ const FOOT_WOBBLE := 0.2
 const HUMMOCKS := 0.35
 ## The share of the outdoors' rolling relief kept under and around the hill.
 const RELIEF := 0.5
-const HAZE := 0.01
 
 const SITES := &"tower_sites"
 const ARROW := &"arrow"
@@ -109,7 +108,6 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
-	grinners = false
 	_rim.seed = 23
 	_rim.frequency = 0.4
 	_rim.fractal_type = FastNoiseLite.FRACTAL_NONE
@@ -308,7 +306,6 @@ func _knight() -> Player:
 func _raise() -> void:
 	_terraces.clear()
 	var sites := _place_sites()
-	haze = HAZE
 	super._ready()
 	add_child(sites)
 	_raise_towers()
