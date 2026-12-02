@@ -163,9 +163,8 @@ Enemies form camps round the landscape's perimeter and wait there, not drawn to 
 
 ### Open questions
 
-- Do camps replace the siege's endless spawning, or do waves still come?
 - What wakes a camp: the hero coming within some distance, an attack on one of its members, or both?
 
 ### Status
 
-Waits on the open questions and the build menu by site.
+Waits on the open question and the build menu by site. The dev: camps replace the siege's endless spawning.
