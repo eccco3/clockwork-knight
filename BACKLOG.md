@@ -97,7 +97,7 @@ The knight builds a mine on the metal node through the build menu opened with B.
 
 ### Status
 
-Waits on the metal node. Build on `scripts/build_menu.gd`'s `build_sites` group.
+Waits on the metal node. Build on `scripts/build_menu.gd`'s `build_sites` group. The dev: the boards and boxes are only an idea; the mine may look however works best.
 
 ## Build menu by site
 
