@@ -112,3 +112,31 @@ A third enemy: a snake about three times as long as the grinner is tall, slither
 ### Status
 
 Waits for a free slot.
+
+## Metal node
+
+### Task description
+
+A second resource, metal, which spawns as a node like the lumber node: a shallow pit holding tannish and grey metal ores. Built in the game's art style, placed on the siege's hill. Like lumber, metal comes only through a building on the node.
+
+### Open questions
+
+- None.
+
+### Status
+
+Waits for a free slot.
+
+## Mine
+
+### Task description
+
+The knight builds a mine on the metal node through the build menu opened with B. Boards reach from the rim into the middle of the pit; small automata descend them to mine the metal, carry it back up and stack it into partially filled boxes round the mine's perimeter. In the game's art style.
+
+### Open questions
+
+- None.
+
+### Status
+
+Waits on the metal node and the lumberyard's build menu.
