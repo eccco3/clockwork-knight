@@ -149,11 +149,11 @@ B opens a build menu for the node or site the hero faces, offering only what fit
 
 ### Open questions
 
-- Does a site offer both the arrow tower and the lobber?
+- None.
 
 ### Status
 
-Waits on the lumberyard's build menu and the open question. The dev: the siege's towers start as empty sites.
+Waits on the lumberyard's build menu. The dev: the siege's towers start as empty sites; a site offers any tower type.
 
 ## Camps and a dotted landscape
 
