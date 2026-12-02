@@ -64,11 +64,11 @@ A group of five to six trees clustered in a radius of darkened earth, which serv
 
 ### Open questions
 
-- Can the hero harvest the node directly, such as by chopping, or only through a lumberyard? No resource or inventory system exists yet.
+- None.
 
 ### Status
 
-Waits on the open question.
+Waits for a free slot. The dev: lumber comes only through a lumberyard; the hero can't chop the node.
 
 ## Lumberyard
 
