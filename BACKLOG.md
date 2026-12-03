@@ -138,9 +138,9 @@ A sprint for the knight: it starts at her current run speed and accelerates to t
 
 ### Open questions
 
-- Does she sprint while a key or button is held, or does a long run build into a sprint on its own?
+- Shift rolls today: which key takes the roll?
 - Is the sprint limited, by stamina or time, or free?
 
 ### Status
 
-Waits on the open questions.
+Waits on the open questions. The dev: she sprints on Shift.
