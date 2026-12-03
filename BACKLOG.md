@@ -138,8 +138,8 @@ A sprint for the knight: it starts at her current run speed and accelerates to t
 
 ### Open questions
 
-- Is the sprint limited, by stamina or time, or free?
+- None.
 
 ### Status
 
-Waits on the open question. The dev: she sprints on Shift, which leaves the roll; she rolls by right click (and Q, K and the pad's B).
+Waits for a free slot. The dev: she sprints on Shift, which leaves the roll, and it consumes stamina (`scripts/stamina.gd`); she rolls by right click (and Q, K and the pad's B).
