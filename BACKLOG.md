@@ -97,7 +97,7 @@ Enemies form camps round the landscape's perimeter and wait there, not drawn to 
 
 ### Status
 
-Waits for a free slot after retiring the realistic look; reuse `TowerSite` and `_lay`. The dev: camps replace the siege's endless spawning; the hero coming near a camp or attacking one of its members wakes it.
+Started, ahead of retiring the realistic look, as the dev asked; reuse `TowerSite` and `_lay`. The dev: camps replace the siege's endless spawning; the hero coming near a camp or attacking one of its members wakes it.
 
 ## Spending lumber
 
@@ -113,3 +113,17 @@ The lumberyard gathers about five lumber a minute into a count on the HUD, and n
 ### Status
 
 Waits on the open questions.
+
+## Lumberyard within the node
+
+### Task description
+
+Build the lumberyard within the lumber node itself instead of beside it: the woodshed, lumberjacks, felling, logs and regrowth all inside the grove's round. This may mean rethinking the lumberyard's design, for example a smaller shed among the trees or none at all.
+
+### Open questions
+
+- None.
+
+### Status
+
+Waits for a free slot.
