@@ -13,7 +13,8 @@ extends Node3D
 ## turn behind other grinners. While an attack's hit window is open, the paths of its ATTACKS edges land the blow
 ## on whichever foe they cross. A blow makes it flinch, or, while it shrugs blows off or flinches already, only
 ## jolts its upper body. It keeps clear of other figures' bodies and stands on the ground beneath it. Once it
-## lies dead and still it stops altogether.
+## lies dead and still it stops altogether. While resting, as a camp's members do (scripts/camp.gd), it seeks no
+## foe but ambles about its home and stands about there, until woken.
 ##
 ## The Style in use may bring its own scene of the kind, on any rig. This script asks of it the AnimationTree
 ## described above with its clips' markers and root motion, and one Skeleton3D; where its bones are not the
@@ -74,6 +75,11 @@ const FLESH := {&"hips": Vector2(0.13, 0.15), &"spine": Vector2(0.13, 0.16), &"c
 	&"upperarm_r": Vector2(0.30, 0.045), &"forearm_l": Vector2(0.30, 0.04), &"forearm_r": Vector2(0.30, 0.04)}
 ## Radians a second it turns, as it falls, to face the blow that felled it.
 const FALL_TURN := 12.0
+## Resting, it ambles at this share of its gait to a spot about its home, then stands there facing home for
+## MILL_STANDS seconds, giving up on a spot it has not reached in MILL_GIVES_UP seconds.
+const MILL_GAIT := 0.45
+const MILL_STANDS := Vector2(3.0, 10.0)
+const MILL_GIVES_UP := 6.0
 
 ## Its kind: the walking grinner, or the scuttler on all fours.
 @export var model: PackedScene = preload("res://assets/models/grinner.glb")
@@ -85,8 +91,10 @@ const FALL_TURN := 12.0
 			_tree[GAIT] = gait
 ## Whether it seeks out foes and fights them.
 @export var fights := true
-## How far off it sees foes. dev/siege.gd's waddlers see the knight from anywhere on the hill.
+## How far off it sees foes. dev/siege.gd's waddlers, once awake, see the knight from across the land.
 @export var sight := SIGHT
+## While true it seeks no foe but mills about its home, as rest() has it, until wake().
+var resting := false
 ## Whom it fights, a foe's Health. When it has none or that one dies, it takes the nearest foe within `sight`.
 var target: Health
 var health := Health.new()
@@ -117,6 +125,10 @@ var _clear := PhysicsShapeQueryParameters3D.new()
 var _ground := PhysicsRayQueryParameters3D.new()
 var _edges_of := {}
 var _jolted := JOLTED
+var _home := Vector3.ZERO
+var _roam := 0.0
+var _mill_to := Vector3.INF
+var _mill_left := 0.0
 
 
 func _ready() -> void:
@@ -183,6 +195,8 @@ func _process(dt: float) -> void:
 	if not health.alive():
 		if not is_nan(_fall_yaw):
 			rotation.y = rotate_toward(rotation.y, _fall_yaw, FALL_TURN * step)
+	elif resting:
+		_mill(step)
 	elif fights:
 		_fight(step)
 	_tree.advance(step)
@@ -228,6 +242,7 @@ func revive() -> void:
 	_fall_yaw = NAN
 	_jolt = Vector2.ZERO
 	_jolt_rate = Vector2.ZERO
+	resting = false
 	_body.collision_layer = Layers.CHARACTERS
 	_box.collision_layer = Layers.HURTBOXES
 	gait = 0.0
@@ -235,6 +250,22 @@ func revive() -> void:
 	_tree.advance(0.0)
 	visible = true
 	set_process(true)
+
+
+## Rests it about `home`, in the world, milling within `roam` metres of it and seeking no foe, until wake().
+func rest(home: Vector3, roam: float) -> void:
+	resting = true
+	target = null
+	_home = home
+	_roam = roam
+	_mill_to = Vector3.INF
+	_mill_left = _rng.randf_range(0.0, MILL_STANDS.y)
+
+
+## Ends its rest: it looks for a foe at once.
+func wake() -> void:
+	resting = false
+	_look = 0.0
 
 
 func pounce() -> void:
@@ -325,6 +356,29 @@ func _fight(step: float) -> void:
 		_turn(to, attack.track, step)
 		if attack.lands > 0.0:
 			_warp = clampf((to.length() - attack.lands) / _travelled(now), 0.5, 1.25)
+
+
+## One step of milling about its home: it stands a while turned to home, ambles to another spot within its roam,
+## and stands again.
+func _mill(step: float) -> void:
+	_mill_left -= step
+	if _mill_to == Vector3.INF:
+		gait = move_toward(gait, 0.0, step * 2.0)
+		var home := (_home - global_position) * Vector3(1, 0, 1)
+		if home.length() > 0.5:
+			_turn(home, TURN * 0.3, step)
+		if _mill_left <= 0.0:
+			var a := _rng.randf() * TAU
+			_mill_to = _home + Vector3(sin(a), 0.0, cos(a)) * _roam * sqrt(_rng.randf_range(0.25, 1.0))
+			_mill_left = MILL_GIVES_UP
+		return
+	var to := (_mill_to - global_position) * Vector3(1, 0, 1)
+	if to.length() < 0.45 or _mill_left <= 0.0:
+		_mill_to = Vector3.INF
+		_mill_left = _rng.randf_range(MILL_STANDS.x, MILL_STANDS.y)
+		return
+	gait = move_toward(gait, MILL_GAIT, step * 2.0)
+	_turn(to, TURN * (0.35 + 0.65 * gait), step)
 
 
 func _choose_target() -> void:

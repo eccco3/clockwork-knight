@@ -25,7 +25,7 @@ The dev's design is in `DESIGN.md`, changed only with the dev's permission.
 - Never combine `--only` with `--out`: it overwrites the full model.
 - Run: `godot --path .`. Playtest picker to pin: `tools\playtest\install.ps1` in the main checkout; `playtest.ps1 -DryRun` tests it.
 - Scripted play: `dev/drive.tscn` with `--fixed-fps 60`; `dev/shot.tscn` photographs a scene; headers list arguments.
-- Never open Godot windows on the dev's screen unless he is playtesting: replace `godot` with `toolchain\blender\4.5\python\bin\python.exe -I dev\quiet.py`; `--timing` first for GPU timing waits until nothing else runs.
+- Never open Godot windows on the dev's screen unless he is playtesting: replace `godot` with `toolchain\blender\4.5\python\bin\python.exe -I dev\quiet.py`; `--timing` first times the GPU alone.
 - Clips: `tools\clip.py out.mp4 <drive arguments>` (that Python) records `dev/drive.tscn` hidden.
 - Capped at 60 fps. Frame times: `dev/drive.tscn` perf events; siege, `BUDGET`, `call:tally`: `dev/siege.gd`.
 
@@ -37,16 +37,17 @@ The dev's design is in `DESIGN.md`, changed only with the dev's permission.
 - `scripts/outdoors.gd` builds the siege's ground, grass and light.
 - `dev/` tests the game; `builders/` builds in Godot; `tools/`, hidden from Godot, builds and fetches assets.
 - `scripts/`: player controller, animator, camera rig; `looks.gd` makes figures' wood, metal and eye materials; fighters carry `Health`, `Hurtbox`, `Strike`.
-- `scripts/style.gd`: the game's look, Folio (`styles/folio.gd`), replaces figures, air, ground, grass, sprays and screen passes; the rest stays as built.
+- `scripts/style.gd`: the game's look, Folio (`styles/folio.gd`), replaces what it overrides; the rest stays as built.
 - Lamps are baked; only the fire is live. `scripts/hall.gd` makes those marked `lights_characters` light the Characters layer only, and `shadows_characters` cancelling pairs that leave character shadows on the baked floor.
 - `addons/lightmap_bake` presses the editor's bake button.
 - `tools/sculpt/` is the characters' shared toolkit.
 - `tools/knight/` builds the knight, `assets/textures/knight/face_paint.png` and its placement `face_paint.json`; `tools/build_hall.py` and `builders/hall_*.gd` build the hall, which Folio repaints from the bake in `styles/folio/hall.gd`.
 - Only stand-ins such as `KnightShadow` (`tools/knight/shadow.py`) cast figures' shadows.
-- `tools/grinner/` builds the grinner and four-legged scuttler, and `tools/folio/` Folio's on their designs, its scuttler moving as the realistic one (`scuttle.py`); `import_grinner.gd` adds its AnimationTree; `scripts/grinner.gd` moves both. `dev/stage.tscn` stands models, `dev/waddler.tscn` or `scuttler.tscn` moving.
+- `tools/grinner/` builds the grinner and four-legged scuttler, and `tools/folio/` Folio's on their designs; `import_grinner.gd` adds its AnimationTree; `scripts/grinner.gd` moves both. `dev/stage.tscn` stands models, `dev/waddler.tscn` or `scuttler.tscn` moving.
 - `tools/sculpt/levels.gd` chains detail levels, proven by `dev/detail_check.gd -- <model>`.
 - Towers: `scripts/tower.gd`, `tower_site.gd`, `scenes/*_tower.tscn`; Folio's: `tools/folio/belvedere.py`, `derrick.py`; `arrows.gd`, `bombs.gd`, `blasts.gd` draw missiles.
 - Resource nodes, `scripts/resource_node.gd`: lumber, `lumber_node.gd`, `lumberyard.gd`, `lumberjack.gd`, `build_menu.gd`, `tools/folio/build_grove.py`; metal, `metal_node.gd`'s pit, `build_vein.py`.
+- Camps, `scripts/camp.gd`: grinners rest until she nears or strikes one; `dev/siege.gd` places camps, nodes, sites.
 
 ## Repository
 

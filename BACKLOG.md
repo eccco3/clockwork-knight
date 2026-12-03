@@ -85,20 +85,6 @@ The knight builds a mine on the metal node through the build menu opened with B.
 
 Waits for a free slot after retiring the realistic look. Build on `scripts/metal_node.gd`: `ores()`, `take()`, `middle()`, `rim_at()`, `lane()`; and on `scripts/build_menu.gd`, giving `MetalNode` a `title`. The dev: the boards and boxes are only an idea; the mine may look however works best.
 
-## Camps and a dotted landscape
-
-### Task description
-
-Enemies form camps round the landscape's perimeter and wait there, not drawn to the hero at once. Camps, resource nodes and tower sites are dotted about the landscape rather than gathered on the siege's hill.
-
-### Open questions
-
-- None.
-
-### Status
-
-Started, ahead of retiring the realistic look, as the dev asked; reuse `TowerSite` and `_lay`. The dev: camps replace the siege's endless spawning; the hero coming near a camp or attacking one of its members wakes it.
-
 ## Spending lumber
 
 ### Task description
@@ -127,3 +113,19 @@ Build the lumberyard within the lumber node itself instead of beside it: the woo
 ### Status
 
 Waits for a free slot.
+
+## Camps: the charge and the end
+
+### Task description
+
+Camps (`scripts/camp.gd`) wake at 18 m, and woken grinners walk about 1.3 m/s, so they take 8 to 10 s to reach her; they chase her to the end and never go home. Campers stand and mill, with no sitting clip. The siege never ends once every camp falls. Camp props have no collision.
+
+### Open questions
+
+- Shorten the wake distance, or speed woken grinners up?
+- Should a woken camp give up and go home when she flees far enough?
+- Should the siege end in a win once every camp falls?
+
+### Status
+
+Waits on the open questions.

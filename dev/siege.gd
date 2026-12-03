@@ -1,36 +1,37 @@
 class_name Siege
 extends Outdoors
 ## Siege test, for what a crowd of grinners under tower fire costs: a grassy hill thrice the knight's height on the
-## outdoors' scanned ground and grass, hazed lightly so it shows whole. She starts on the summit and may walk
-## anywhere on it. Unless `mortal`, she heals after every blow, which still staggers her.
+## outdoors' scanned ground and grass, hazed lightly so it shows whole, and the plain about it. She starts on the
+## summit and may walk anywhere within the walls. Unless `mortal`, she heals after every blow, which still staggers
+## her. R starts the siege over.
 ##
-## `waddlers` grinners come up at her from all sides, scattered at first from below the towers to past the foot:
-## `scuttlers` of them, spread evenly among the rest, are scuttlers on all fours, the others waddle. Each that falls
-## lies a while, sinks away and is laid by, and one more of its kind comes in at the foot, no more than one a frame:
-## one laid by stands up again there as new, or while none is, a new one is built. R starts the siege over.
+## The grinners wait in CAMPS (scripts/camp.gd) round the land's edge, CAMPERS to a camp, milling about each, its
+## ground levelled: `scuttlers` of them in all, spread among the camps, are scuttlers on all fours, the others
+## waddle. A camp wakes when she comes within its `wake` of it or a blow lands on one of its members, and they all
+## come for her. None come after them: each that falls lies a while, sinks away and is laid by.
 ##
 ## Frame time shows at the top right (dev/meter.gd).
 ##
-## Seven tower sites (scripts/tower_site.gd) stand about halfway up, each on a small terrace and facing down the
-## slope along its +Z, its sand bare of grass, listed by sites(); they stand empty until she builds on them with B.
-## call:towers builds on each the kind TOWERS gives it, as the siege stood before she built: four arrow towers and
-## three lobbers. call:site:<n> puts her by the n-th, from 1.
+## Seven tower sites (scripts/tower_site.gd) stand about the land, three on the hill's flanks near her start and
+## four out on the plain, each on a small terrace and facing away from the summit along its +Z, its sand bare of
+## grass, listed by sites(); they stand empty until she builds on them with B. call:towers builds on each the kind
+## TOWERS gives it: four arrow towers and three lobbers. call:site:<n> puts her by the n-th, from 1.
 ##
-## A lumber node (scripts/lumber_node.gd) stands low on the hill between two sites, at GROVE, its round bare of
-## grass, and its yard beside it, where B builds a lumberyard. call:grove puts her by it. A metal node
-## (scripts/metal_node.gd), its pit dug into a shelf of the hill, stands at VEIN; call:vein puts her by it.
-## call:site and call:grove stand her just uphill of the round's edge, the camera behind her turned to it, so that
-## a step forward turns her to it.
+## Between the sites and the camps stand a lumber node (scripts/lumber_node.gd) at GROVE, on a terrace with its
+## yard beside it, where B builds a lumberyard, and a metal node (scripts/metal_node.gd), its pit dug into its own
+## shelf, at VEIN. call:grove and call:vein put her by them, call:camp:<n> by the n-th camp just beyond its wake,
+## and call:wake wakes every camp. call:site, call:grove and call:camp stand her on the summit's side of the round,
+## the camera behind her turned to it, so that a step forward turns her to it.
 ##
-## dev/drive.tscn: call:spawn:<count>[,<from>,<to>] clears the waddlers and scatters <count> afresh from <from> to
-## <to> metres round her (by default SCATTER), keeping that many from then on; call:census prints how many
-## stand and how many of those scuttle, how many near her, how many lie dead, how many are laid by and how many
-## were ever built, and how many figures have animated a frame since the last; call:blast:<count>[,<metres>]
-## bursts that many harmless blasts at once, evenly round her and <metres> from her (by default BLAST), the first
-## straight along +Z; call:cadence:<near>,<far> sets the distances of Cadence's rates for comparing them, and
-## call:rings marks them; call:tally prints what the view holds of each kind of figure; call:meter prints the
-## frame times on screen. Timed with perf:start and perf:stop, the siege as it comes and then the worst of it, all
-## sixty mobbing her under every tower's fire:
+## dev/drive.tscn: call:spawn:<count>[,<from>,<to>] takes the grinners from the camps and scatters <count> awake
+## afresh from <from> to <to> metres round her (by default SCATTER), for the worst of it; call:census prints how
+## many stand and how many of those scuttle, how many near her, how many lie dead, how many are laid by, how many
+## were ever built and how many camps are awake, and how many figures have animated a frame since the last;
+## call:blast:<count>[,<metres>] bursts that many harmless blasts at once, evenly round her and <metres> from her
+## (by default BLAST), the first straight along +Z; call:cadence:<near>,<far> sets the distances of Cadence's rates
+## for comparing them, and call:rings marks them; call:tally prints what the view holds of each kind of figure;
+## call:meter prints the frame times on screen. Timed with perf:start and perf:stop, the siege at rest and then
+## the worst of it, sixty mobbing her under every tower's fire:
 ##
 ##   python -I dev/quiet.py --timing --path . res://dev/drive.tscn --fixed-fps 60 --disable-vsync --max-fps 0
 ##       --resolution 1920x1080 -- scene=res://dev/siege.tscn do="0.1:call:towers;3:perf:start;13:perf:stop;13.1:quit"
@@ -53,35 +54,35 @@ const RELIEF := 0.5
 
 const ARROW := &"arrow"
 const LOBBER := &"lobber"
-## Each site: degrees round the hill from +Z towards +X, the share of the hill's height it stands at, and the kind
-## of tower (TowerSite.KINDS) call:towers builds on it.
-const TOWERS := [[14.0, 0.52, ARROW], [77.0, 0.43, LOBBER], [128.0, 0.57, ARROW], [189.0, 0.46, ARROW],
-	[228.0, 0.55, LOBBER], [304.0, 0.4, ARROW], [333.0, 0.6, LOBBER]]
-## The lumber node's place: degrees round the hill, as the towers', and the share of the hill's height.
-const GROVE := [158.0, 0.22]
-## The metal node's place, as the lumber node's, and the degrees its boards' lane turns from straight uphill.
-const VEIN := [266.0, 0.2, 90.0]
-## A terrace's level radius, and how far beyond it the ground blends back into the slope.
+## Each site: degrees round the summit from +Z towards +X, metres from it, and the kind of tower
+## (TowerSite.KINDS) call:towers builds on it. The first three stand on the hill's flanks.
+const TOWERS := [[20.0, 10.0, ARROW], [140.0, 10.5, LOBBER], [260.0, 10.0, ARROW], [82.0, 28.0, LOBBER],
+	[226.0, 30.0, ARROW], [298.0, 28.0, LOBBER], [345.0, 34.0, ARROW]]
+## The lumber node's place: degrees round the summit, as the towers', and metres from it.
+const GROVE := [190.0, 40.0]
+## The metal node's place, as the lumber node's, and the degrees its boards' lane turns from the way to the summit.
+const VEIN := [46.0, 42.0, 90.0]
+## Each camp's place, as the lumber node's: round the land's edge, within the walls, between the nodes.
+const CAMPS := [[10.0, 68.0], [82.0, 70.0], [154.0, 68.0], [226.0, 70.0], [298.0, 68.0]]
+const CAMPERS := 12
+## A terrace's level radius, and how far beyond it the ground blends back into the slope; a camp's ground's.
 const TERRACE := 2.0
 const TERRACE_BLEND := 2.5
+const CAMP_LEVEL := 6.5
+const CAMP_BLEND := 4.0
 
 const WADDLERS := 60
-## How many of them are scuttlers, each that falls replaced by another.
+## How many of them are scuttlers.
 const SCUTTLERS := 4
 const SCUTTLER := preload("res://assets/models/scuttler.glb")
-## The waddlers see her this far off, from anywhere on the hill.
+## Awake, the waddlers see her this far off, from anywhere on the land.
 const SIGHT := 80.0
-## How far from her they are scattered at first, from below the towers to past the foot, and how far beyond the
-## foot newcomers enter.
+## How far from her call:spawn scatters them by default.
 const SCATTER := Vector2(14.0, 28.0)
-const ENTER := Vector2(1.0, 4.0)
 ## Seconds a fallen waddler lies, then seconds it takes to sink SINK metres out of sight.
 const LIES := 5.0
 const SINKS := 3.0
 const SINK := 1.4
-## The share of waddlers built with the siege and laid by, for newcomers to take up until the first of the fallen
-## have sunk: in the worst of it about this many fall within the time one lies and sinks.
-const RESERVE := 0.6
 const NEAR := 12.0  ## metres from her that census() counts as near
 const BLAST := 6.0  ## metres from her that blast() bursts its blasts, each as wide as a lobber's
 ## The budget of each kind of figure in any Style, whatever its skeleton or shapes: for `each` figure at its
@@ -111,17 +112,14 @@ const RING_FAR := Color(0.2, 0.7, 1.0)
 
 var _rim := FastNoiseLite.new()
 var _hummocks := FastNoiseLite.new()
-var _terraces: Array[Vector3] = []
+## Each levelled round: its middle at its level, and its level radius and blend.
+var _terraces: Array[Array] = []
 var _vein: MetalNode
 var _pack: Node3D
 var _meter := Meter.new()
 var _up := 0
-var _scuttling := 0  ## of those standing, the scuttlers
 var _down := 0
-## The waddlers laid by in the pack for newcomers to take up, the walking grinners and the scuttlers, and how many
-## waddlers were ever built.
-var _spares: Array[Grinner] = []
-var _spare_scuttlers: Array[Grinner] = []
+var _gone := 0  ## fallen and laid by
 var _built := 0
 var _counted := Vector2i.ZERO  ## the frame of the last census, and Cadence's steps by then
 var _rng := RandomNumberGenerator.new()
@@ -138,20 +136,17 @@ func _ready() -> void:
 	seed(41)  # every run of a drive script plays out alike
 	add_child(_meter)
 	_raise()
-	spawn(str(waddlers))
-
-
-func _process(_dt: float) -> void:
-	if _up < waddlers:
-		_enter()
+	_muster()
 
 
 func height(x: float, z: float) -> float:
 	var t := minf(Vector2(x, z).length() / _foot(x, z), 1.0)
 	var h := super.height(x, z) * RELIEF + HILL * (0.5 + 0.5 * cos(PI * t)) \
 		+ _hummocks.get_noise_2d(x, z) * HUMMOCKS * sin(PI * t)
-	for at in _terraces:
-		h = lerpf(h, at.y, 1.0 - smoothstep(TERRACE, TERRACE + TERRACE_BLEND, Vector2(x - at.x, z - at.z).length()))
+	for flat in _terraces:
+		var at: Vector3 = flat[0]
+		var level: Vector2 = flat[1]
+		h = lerpf(h, at.y, 1.0 - smoothstep(level.x, level.x + level.y, Vector2(x - at.x, z - at.z).length()))
 	return _vein.shape(x, z, h) if _vein else h
 
 
@@ -166,6 +161,13 @@ func sites() -> Array[TowerSite]:
 	return found
 
 
+## The camps, in CAMPS' order.
+func camps() -> Array[Camp]:
+	var found: Array[Camp] = []
+	found.assign(get_node("Camps").get_children())
+	return found
+
+
 ## Builds on every empty site the tower TOWERS gives it.
 func towers() -> void:
 	var all := sites()
@@ -173,19 +175,19 @@ func towers() -> void:
 		all[k].build(TOWERS[k][2])
 
 
+## Wakes every camp at once.
+func wake() -> void:
+	for c in camps():
+		c.rouse()
+
+
+## Takes every grinner away, the camps' too, and scatters `spec`'s count afresh round her, awake.
 func spawn(spec: String) -> void:
 	var p := spec.split(",")
 	waddlers = int(p[0])
 	var from := float(p[1]) if p.size() > 1 else SCATTER.x
 	var to := float(p[2]) if p.size() > 2 else SCATTER.y
-	for n in _pack.get_children():
-		_pack.remove_child(n)
-		n.queue_free()
-	_spares.clear()
-	_spare_scuttlers.clear()
-	_up = 0
-	_scuttling = 0
-	_down = 0
+	_clear()
 	var centre := _knight().position
 	var few := _few()
 	for k in waddlers:
@@ -193,13 +195,12 @@ func spawn(spec: String) -> void:
 		var r := sqrt(lerpf(from * from, to * to, (k + 0.5) / waddlers))
 		var a := k * GOLDEN + _rng.randf_range(-0.3, 0.3)
 		_add_waddler(centre + Vector3(sin(a), 0.0, cos(a)) * r, (k + 1) * few / waddlers > k * few / waddlers)
-	_reserve()
 	print("siege: %d waddlers, %d of them scuttlers, from %.1f to %.1f m" % [waddlers, few, from, to])
 
 
 func census() -> void:
 	var near := 0
-	var scuttling := 0  # counted from the figures themselves, so that a slip in _scuttling shows
+	var scuttling := 0
 	var at := _knight().position
 	for g in _pack.get_children():
 		if g is Grinner and g.health.alive():
@@ -207,8 +208,9 @@ func census() -> void:
 			scuttling += int(g.model == SCUTTLER)
 	var now := Vector2i(Engine.get_process_frames(), Cadence.steps)
 	var animated := float(now.y - _counted.y) / maxi(now.x - _counted.x, 1)
-	print("siege: %d standing, %d of them scuttlers, %d within %.0f m of her, %d fallen, %d laid by, %d ever built; %.1f figures animated a frame"
-			% [_up, scuttling, near, NEAR, _down, _spares.size() + _spare_scuttlers.size(), _built, animated])
+	print("siege: %d standing, %d of them scuttlers, %d within %.0f m of her, %d fallen, %d laid by, %d ever built, %d of %d camps awake; %.1f figures animated a frame"
+			% [_up, scuttling, near, NEAR, _down, _gone, _built, camps().filter(func(c: Camp) -> bool: return c.awake).size(),
+			camps().size(), animated])
 	_counted = now
 
 
@@ -341,20 +343,22 @@ func _knight() -> Player:
 	return get_node("Player")
 
 
-## Builds the hill, its tower sites, its resource nodes and the knight, where `start` puts her, in the game's Style.
+## Builds the land, its tower sites, its resource nodes, its camps and the knight, where `start` puts her, in the
+## game's Style.
 func _raise() -> void:
 	_terraces.clear()
 	var sites := _place_sites()
 	var grove := _place_grove()
+	var camps := _place_camps()
 	var vein := _place_vein()
+	_check_apart()
 	super._ready()
 	add_child(sites)
+	add_child(camps)
 	if grove:
 		add_child(grove)
 	if vein:
 		add_child(vein)
-	_spares.clear()
-	_spare_scuttlers.clear()
 	_pack = Node3D.new()
 	_pack.name = "Waddlers"
 	add_child(_pack)
@@ -370,36 +374,68 @@ func _foot(x: float, z: float) -> float:
 	return FOOT * (1.0 + FOOT_WOBBLE * _rim.get_noise_2d(way.x, way.y))
 
 
-## Finds each site's spot on the bare hill, then levels a terrace there; the sites are not yet in the scene, their
+## Where `place` puts a thing, degrees round the summit and metres from it, on the ground as it stands so far.
+func _at(place: Array) -> Vector3:
+	var at: Vector3 = Vector3(sin(deg_to_rad(place[0])), 0.0, cos(deg_to_rad(place[0]))) * place[1]
+	at.y = height(at.x, at.z)
+	return at
+
+
+## Finds each site's spot on the bare land, then levels a terrace there; the sites are not yet in the scene, their
 ## sand kept clear of grass.
 func _place_sites() -> Node3D:
 	var holder := Node3D.new()
 	holder.name = "Sites"
 	for k in TOWERS.size():
-		var way := Vector3(sin(deg_to_rad(TOWERS[k][0])), 0.0, cos(deg_to_rad(TOWERS[k][0])))
-		# where the hill's cosine profile stands at that share of its height
-		var r := acos(2.0 * TOWERS[k][1] - 1.0) / PI * _foot(way.x, way.z)
-		var at := way * r
-		at.y = height(at.x, at.z)
-		_terraces.append(at)
+		var at := _at(TOWERS[k])
+		_terraces.append([at, Vector2(TERRACE, TERRACE_BLEND)])
 		var site := TowerSite.new()
 		site.name = "Site%d" % (k + 1)
 		site.position = at
-		site.rotation.y = atan2(way.x, way.z)
+		site.rotation.y = atan2(at.x, at.z)
 		clearings.append_array(site.bare())
 		holder.add_child(site)
 	return holder
 
 
-## The lumber node at GROVE on the hill, not yet in the scene, its rounds kept clear of grass, its yard a quarter
-## turn round the hill from it, along the slope; none while lumber_node is unset.
+## The camps at CAMPS, each on its levelled ground, not yet in the scene, their earth kept clear of grass.
+func _place_camps() -> Node3D:
+	var holder := Node3D.new()
+	holder.name = "Camps"
+	for k in CAMPS.size():
+		var at := _at(CAMPS[k])
+		_terraces.append([at, Vector2(CAMP_LEVEL, CAMP_BLEND)])
+		var camp := Camp.new()
+		camp.name = "Camp%d" % (k + 1)
+		camp.position = at
+		clearings.append_array(camp.bare())
+		holder.add_child(camp)
+	return holder
+
+
+## Fills each camp with CAMPERS grinners resting about it, `scuttlers` of them in all spread among the camps.
+func _muster() -> void:
+	var all := camps()
+	var few := _few()
+	for k in all.size():
+		var camp := all[k]
+		var scuttling := (k + 1) * few / all.size() - k * few / all.size()
+		for j in CAMPERS:
+			var at := camp.spot(j, CAMPERS)
+			var g := _add_waddler(at, j < scuttling, _rng.randf() * TAU)
+			camp.enlist(g)
+	waddlers = _up
+	print("siege: %d camps of %d, %d of them scuttlers" % [all.size(), CAMPERS, few])
+
+
+## The lumber node at GROVE on its terrace, wide enough for its yard, not yet in the scene, its rounds kept clear
+## of grass, its yard a quarter turn round the summit from it; none while lumber_node is unset.
 func _place_grove() -> LumberNode:
 	if not lumber_node:
 		return null
 	var grove: LumberNode = lumber_node.instantiate()
-	var way := Vector3(sin(deg_to_rad(GROVE[0])), 0.0, cos(deg_to_rad(GROVE[0])))
-	grove.position = way * acos(2.0 * GROVE[1] - 1.0) / PI * _foot(way.x, way.z)
-	grove.position.y = height(grove.position.x, grove.position.z)
+	grove.position = _at(GROVE)
+	_terraces.append([grove.position, Vector2(LumberNode.YARD + 1.0, TERRACE_BLEND)])
 	grove.yard = GROVE[0] - 90.0
 	clearings.append_array(grove.bare())
 	return grove
@@ -415,29 +451,48 @@ func site(n: String) -> void:
 	_stand_by(at.position, at.radius)
 
 
-## The metal node at VEIN on the hill, not yet in the scene, its round kept clear of grass; none while metal_node
-## is unset. Once placed it shapes height().
+func camp(n: String) -> void:
+	var at := camps()[int(n) - 1]
+	_stand_by(at.position, at.wake + 3.0)
+
+
+## The metal node at VEIN, not yet in the scene, its round kept clear of grass; none while metal_node is unset.
+## Once placed it shapes height().
 func _place_vein() -> MetalNode:
 	_vein = null
 	if not metal_node:
 		return null
 	var vein: MetalNode = metal_node.instantiate()
-	var way := Vector3(sin(deg_to_rad(VEIN[0])), 0.0, cos(deg_to_rad(VEIN[0])))
-	vein.position = way * acos(2.0 * VEIN[1] - 1.0) / PI * _foot(way.x, way.z)
-	vein.position.y = height(vein.position.x, vein.position.z)
-	vein.rotation.y = atan2(-way.x, -way.z) + deg_to_rad(VEIN[2])
+	vein.position = _at(VEIN)
+	vein.rotation.y = atan2(-vein.position.x, -vein.position.z) + deg_to_rad(VEIN[2])
 	clearings.append_array(vein.bare())
 	_vein = vein
 	return vein
 
 
-## call:vein puts her on the metal node's lip, on the side the hill falls away.
+## call:vein puts her on the metal node's lip, on the side away from the summit.
 func vein() -> void:
 	var at := _vein.position + Vector3(_vein.position.x, 0.0, _vein.position.z).normalized() * (_vein.radius + 0.5)
 	_knight().global_position = Vector3(at.x, height(at.x, at.z) + 0.05, at.z)
 
 
-## Stands her just uphill of the edge of the round `radius` about `middle`, the camera behind her turned to it.
+## Warns of any two rounds bare of grass that overlap: sites, nodes, the yard and camps each keep their own ground.
+func _check_apart() -> void:
+	for i in clearings.size():
+		for j in range(i + 1, clearings.size()):
+			var a := clearings[i]
+			var b := clearings[j]
+			if Vector2(a.x - b.x, a.y - b.y).length() < a.z + b.z and not (i == j - 1 and lumber_node and _is_yard(j)):
+				push_warning("siege: the rounds at %s and %s overlap" % [Vector2(a.x, a.y), Vector2(b.x, b.y)])
+
+
+## Whether the j-th clearing is the lumber node's yard, which meets the node's own round by design.
+func _is_yard(j: int) -> bool:
+	return j == TOWERS.size() + 1
+
+
+## Stands her on the summit's side of the edge of the round `radius` about `middle`, the camera behind her turned
+## to it.
 func _stand_by(middle: Vector3, radius: float) -> void:
 	var at := middle - Vector3(middle.x, 0.0, middle.z).normalized() * (radius + 1.2)
 	var knight := _knight()
@@ -450,36 +505,36 @@ func _few() -> int:
 	return mini(scuttlers, waddlers)
 
 
-## Stands a waddler, a scuttler if `scuttling`, at `at`, turned to `facing` or, without one, to face her.
+## Takes every grinner away and leaves the camps empty.
+func _clear() -> void:
+	for c in camps():
+		c.disband()
+	for n in _pack.get_children():
+		_pack.remove_child(n)
+		n.queue_free()
+	_up = 0
+	_down = 0
+	_gone = 0
+
+
+## Stands a new waddler, a scuttler if `scuttling`, at `at`, turned to `facing` or, without one, to face her.
 func _add_waddler(at: Vector3, scuttling: bool, facing := NAN) -> Grinner:
-	var spares := _spare_scuttlers if scuttling else _spares
-	var g: Grinner = spares.pop_back() if not spares.is_empty() else _build(scuttling)
-	g.position = Vector3(at.x, height(at.x, at.z), at.z)
-	var to := _knight().position - g.position
-	g.rotation.y = atan2(to.x, to.z) if is_nan(facing) else facing
-	g.revive()
-	_up += 1
-	_scuttling += int(scuttling)
-	return g
-
-
-## A new waddler in the pack, a scuttler if `scuttling`, laid by.
-func _build(scuttling: bool) -> Grinner:
 	var g := Grinner.new()
 	if scuttling:
 		g.model = SCUTTLER
 	g.sight = SIGHT
+	g.position = Vector3(at.x, height(at.x, at.z), at.z)
+	var to := _knight().position - g.position
+	g.rotation.y = atan2(to.x, to.z) if is_nan(facing) else facing
 	g.health.died.connect(_on_waddler_died.bind(g).unbind(1))
 	_pack.add_child(g)
-	g.lay_by()
 	_built += 1
+	_up += 1
 	return g
 
 
 func _on_waddler_died(g: Grinner) -> void:
-	var scuttling := g.model == SCUTTLER
 	_up -= 1
-	_scuttling -= int(scuttling)
 	_down += 1
 	var rest := g.create_tween()
 	rest.tween_interval(LIES)
@@ -487,17 +542,5 @@ func _on_waddler_died(g: Grinner) -> void:
 	rest.tween_property(g, "position:y", -SINK, SINKS).as_relative()
 	rest.tween_callback(func() -> void:
 		_down -= 1
-		g.lay_by()
-		(_spare_scuttlers if scuttling else _spares).append(g))
-
-
-func _reserve() -> void:
-	var scuttling := roundi(_few() * RESERVE)
-	for k in roundi(waddlers * RESERVE):
-		(_spare_scuttlers if k < scuttling else _spares).append(_build(k < scuttling))
-
-
-func _enter() -> void:
-	var a := _rng.randf() * TAU
-	var way := Vector3(sin(a), 0.0, cos(a))
-	_add_waddler(way * (_foot(way.x, way.z) + _rng.randf_range(ENTER.x, ENTER.y)), _scuttling < _few())
+		_gone += 1
+		g.lay_by())

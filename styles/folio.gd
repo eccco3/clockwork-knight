@@ -239,6 +239,11 @@ func dress(made: Node3D, kind: StringName) -> void:
 		&"lumber_node":
 			_built(made)
 			_lay(&"earth", made.global_position, (made as LumberNode).radius, ResourceNode.RAGGED)
+		&"camp":
+			_lay(&"earth", made.global_position, (made as Camp).radius, Camp.RAGGED)
+			for mesh: MeshInstance3D in made.find_children("*", "MeshInstance3D", true, false):
+				var was := mesh.material_override as StandardMaterial3D
+				mesh.material_override = _flat(was.albedo_color, 0.0, _part("camp_" + mesh.name))
 		&"tower_site":
 			_lay(&"sand", made.global_position, (made as TowerSite).radius, TowerSite.RAGGED)
 		&"lumberyard":
