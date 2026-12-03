@@ -129,3 +129,18 @@ Camps (`scripts/camp.gd`) wake at 18 m, and woken grinners walk about 1.3 m/s, s
 ### Status
 
 Waits on the open questions. The dev: towers may shoot sleeping camps within reach, waking them.
+
+## The knight's sprint
+
+### Task description
+
+A sprint for the knight: it starts at her current run speed and accelerates to twice it. Her animation changes smoothly as her speed rises, from her run toward a sprinter's form.
+
+### Open questions
+
+- Does she sprint while a key or button is held, or does a long run build into a sprint on its own?
+- Is the sprint limited, by stamina or time, or free?
+
+### Status
+
+Waits on the open questions.
