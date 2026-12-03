@@ -97,7 +97,7 @@ B opens a build menu for the node or site the hero faces, offering only what fit
 
 ### Status
 
-Stopped partway to save usage; its unfinished work is in `.claude/worktrees/agent-a11bcf9580666043d`. `scripts/build_menu.gd` opens near a site; make it the one faced. The dev: the siege's towers start as empty sites; a site offers any tower type.
+Resumed. `scripts/build_menu.gd` opens near a site; make it the one faced. The dev: the siege's towers start as empty sites; a site offers any tower type.
 
 ## Camps and a dotted landscape
 
