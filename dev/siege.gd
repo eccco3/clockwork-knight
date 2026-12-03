@@ -56,14 +56,15 @@ const ARROW := &"arrow"
 const LOBBER := &"lobber"
 ## Each site: degrees round the summit from +Z towards +X, metres from it, and the kind of tower
 ## (TowerSite.KINDS) call:towers builds on it. The first three stand on the hill's flanks.
-const TOWERS := [[20.0, 10.0, ARROW], [140.0, 10.5, LOBBER], [260.0, 10.0, ARROW], [82.0, 28.0, LOBBER],
-	[226.0, 30.0, ARROW], [298.0, 28.0, LOBBER], [345.0, 34.0, ARROW]]
+const TOWERS := [[20.0, 10.0, ARROW], [140.0, 10.5, LOBBER], [260.0, 10.0, ARROW], [82.0, 22.4, LOBBER],
+	[226.0, 23.0, ARROW], [298.0, 22.4, LOBBER], [345.0, 24.2, ARROW]]
 ## The lumber node's place: degrees round the summit, as the towers', and metres from it.
-const GROVE := [190.0, 40.0]
+const GROVE := [190.0, 26.0]
 ## The metal node's place, as the lumber node's, and the degrees its boards' lane turns from the way to the summit.
-const VEIN := [46.0, 42.0, 90.0]
-## Each camp's place, as the lumber node's: round the land's edge, within the walls, between the nodes.
-const CAMPS := [[10.0, 68.0], [82.0, 70.0], [154.0, 68.0], [226.0, 70.0], [298.0, 68.0]]
+const VEIN := [46.0, 26.6, 90.0]
+## Each camp's place, as the lumber node's: out on the plain beyond the sites, between the nodes. Sites, nodes and
+## camps off the hill stand 30% as far beyond its foot (FOOT) as they first did.
+const CAMPS := [[10.0, 34.4], [82.0, 35.0], [154.0, 34.4], [226.0, 35.0], [298.0, 34.4]]
 const CAMPERS := 12
 ## A terrace's level radius, and how far beyond it the ground blends back into the slope; a camp's ground's.
 const TERRACE := 2.0
