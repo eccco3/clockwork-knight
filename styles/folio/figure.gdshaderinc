@@ -32,7 +32,7 @@ uniform vec3 form_middle = vec3(0.0);
 uniform vec3 form_size = vec3(0.0);
 // How much of its sculpting the face's light keeps, the lens seeing none of it, and whether its shade is hatched.
 uniform float sculpted = 0.4;
-uniform bool hatched = false;
+uniform bool hatched = true;
 // An eye's iris, as the angle it spans round the gaze, in `colour` on `white`, and the angle above the gaze where
 // the upper lid rests, whose shade lies on the eye below it; none at 0. Its grain is the eyeball's.
 uniform vec2 eye = vec2(0.0);
