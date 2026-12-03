@@ -11,13 +11,16 @@ extends Outdoors
 ##
 ## Frame time shows at the top right (dev/meter.gd).
 ##
-## Tower sites stand about halfway up, each on a small terrace and facing down the slope along its +Z: Marker3Ds in
-## the group SITES, also listed by sites(kind), their metadata `kind` arrow or lobber. Each holds a Tower, an
-## instance of arrow_tower or lobber_tower, or while that is unset a stand-in.
+## Seven tower sites (scripts/tower_site.gd) stand about halfway up, each on a small terrace and facing down the
+## slope along its +Z, its sand bare of grass, listed by sites(); they stand empty until she builds on them with B.
+## call:towers builds on each the kind TOWERS gives it, as the siege stood before she built: four arrow towers and
+## three lobbers. call:site:<n> puts her by the n-th, from 1.
 ##
-## A lumber node (scripts/lumber_node.gd) stands low on the hill between two towers, at GROVE, its round bare of
+## A lumber node (scripts/lumber_node.gd) stands low on the hill between two sites, at GROVE, its round bare of
 ## grass, and its yard beside it, where B builds a lumberyard. call:grove puts her by it. A metal node
 ## (scripts/metal_node.gd), its pit dug into a shelf of the hill, stands at VEIN; call:vein puts her by it.
+## call:site and call:grove stand her just uphill of the round's edge, the camera behind her turned to it, so that
+## a step forward turns her to it.
 ##
 ## dev/drive.tscn: call:spawn:<count>[,<from>,<to>] clears the waddlers and scatters <count> afresh from <from> to
 ## <to> metres round her (by default SCATTER), keeping that many from then on; call:census prints how many
@@ -30,8 +33,8 @@ extends Outdoors
 ## sixty mobbing her under every tower's fire:
 ##
 ##   python -I dev/quiet.py --timing --path . res://dev/drive.tscn --fixed-fps 60 --disable-vsync --max-fps 0
-##       --resolution 1920x1080 -- scene=res://dev/siege.tscn do="3:perf:start;13:perf:stop;13.1:quit"
-##   ... do="0.1:call:spawn:60,1.5,9;0.1:dist:6;0.1:pitch:-0.4;3.5:perf:start;4.5:call:blast:3,5;
+##       --resolution 1920x1080 -- scene=res://dev/siege.tscn do="0.1:call:towers;3:perf:start;13:perf:stop;13.1:quit"
+##   ... do="0.1:call:towers;0.1:call:spawn:60,1.5,9;0.1:dist:6;0.1:pitch:-0.4;3.5:perf:start;4.5:call:blast:3,5;
 ##       6:call:blast:3,5;7.5:call:blast:3,5;7.6:call:tally;9.5:perf:stop;9.6:quit"
 ##
 ## Clips comparing Cadence's distances, the mob astride the near ring and the far ring behind her:
@@ -48,12 +51,12 @@ const HUMMOCKS := 0.35
 ## The share of the outdoors' rolling relief kept under and around the hill.
 const RELIEF := 0.5
 
-const SITES := &"tower_sites"
 const ARROW := &"arrow"
 const LOBBER := &"lobber"
-## Each site: degrees round the hill from +Z towards +X, the share of the hill's height it stands at, its kind.
+## Each site: degrees round the hill from +Z towards +X, the share of the hill's height it stands at, and the kind
+## of tower (TowerSite.KINDS) call:towers builds on it.
 const TOWERS := [[14.0, 0.52, ARROW], [77.0, 0.43, LOBBER], [128.0, 0.57, ARROW], [189.0, 0.46, ARROW],
-	[236.0, 0.55, LOBBER], [297.0, 0.4, ARROW], [333.0, 0.6, LOBBER]]
+	[228.0, 0.55, LOBBER], [304.0, 0.4, ARROW], [333.0, 0.6, LOBBER]]
 ## The lumber node's place: degrees round the hill, as the towers', and the share of the hill's height.
 const GROVE := [158.0, 0.22]
 ## The metal node's place, as the lumber node's, and the degrees its boards' lane turns from straight uphill.
@@ -103,8 +106,6 @@ const RING_FAR := Color(0.2, 0.7, 1.0)
 @export var waddlers := WADDLERS
 @export var scuttlers := SCUTTLERS
 @export var mortal := false
-@export var arrow_tower: PackedScene
-@export var lobber_tower: PackedScene
 @export var lumber_node: PackedScene
 @export var metal_node: PackedScene
 
@@ -158,13 +159,18 @@ func laid(x: float, z: float) -> float:
 	return height(x, z) - (_vein.under(x, z) if _vein else 0.0)
 
 
-## The tower sites, all or of one kind.
-func sites(kind := &"") -> Array[Marker3D]:
-	var found: Array[Marker3D] = []
-	for site: Marker3D in get_tree().get_nodes_in_group(SITES):
-		if is_ancestor_of(site) and (kind == &"" or site.get_meta(&"kind") == kind):
-			found.append(site)
+## The tower sites, in TOWERS' order.
+func sites() -> Array[TowerSite]:
+	var found: Array[TowerSite] = []
+	found.assign(get_node("Sites").get_children())
 	return found
+
+
+## Builds on every empty site the tower TOWERS gives it.
+func towers() -> void:
+	var all := sites()
+	for k in all.size():
+		all[k].build(TOWERS[k][2])
 
 
 func spawn(spec: String) -> void:
@@ -263,7 +269,11 @@ func meter() -> void:
 func tally() -> void:
 	var camera := get_viewport().get_camera_3d()
 	var planes := camera.get_frustum()
-	var figures := {&"waddlers": _pack.get_children(), &"towers": get_node("Sites").get_children(), &"knight": [_knight()]}
+	var built := []
+	for site in sites():
+		if is_instance_valid(site.tower):
+			built.append(site.tower)
+	var figures := {&"waddlers": _pack.get_children(), &"towers": built, &"knight": [_knight()]}
 	for kind: StringName in BUDGET:
 		var levels := {}
 		var unseen := 0
@@ -331,7 +341,7 @@ func _knight() -> Player:
 	return get_node("Player")
 
 
-## Builds the hill, its towers and the knight, where `start` puts her, in the game's Style.
+## Builds the hill, its tower sites, its resource nodes and the knight, where `start` puts her, in the game's Style.
 func _raise() -> void:
 	_terraces.clear()
 	var sites := _place_sites()
@@ -343,7 +353,6 @@ func _raise() -> void:
 		add_child(grove)
 	if vein:
 		add_child(vein)
-	_raise_towers()
 	_spares.clear()
 	_spare_scuttlers.clear()
 	_pack = Node3D.new()
@@ -361,25 +370,23 @@ func _foot(x: float, z: float) -> float:
 	return FOOT * (1.0 + FOOT_WOBBLE * _rim.get_noise_2d(way.x, way.y))
 
 
-## Finds each site's spot on the bare hill, then levels a terrace there.
+## Finds each site's spot on the bare hill, then levels a terrace there; the sites are not yet in the scene, their
+## sand kept clear of grass.
 func _place_sites() -> Node3D:
 	var holder := Node3D.new()
 	holder.name = "Sites"
-	var counts := {}
-	for spec in TOWERS:
-		var way := Vector3(sin(deg_to_rad(spec[0])), 0.0, cos(deg_to_rad(spec[0])))
+	for k in TOWERS.size():
+		var way := Vector3(sin(deg_to_rad(TOWERS[k][0])), 0.0, cos(deg_to_rad(TOWERS[k][0])))
 		# where the hill's cosine profile stands at that share of its height
-		var r := acos(2.0 * spec[1] - 1.0) / PI * _foot(way.x, way.z)
+		var r := acos(2.0 * TOWERS[k][1] - 1.0) / PI * _foot(way.x, way.z)
 		var at := way * r
 		at.y = height(at.x, at.z)
 		_terraces.append(at)
-		counts[spec[2]] = counts.get(spec[2], 0) + 1
-		var site := Marker3D.new()
-		site.name = "%sSite%d" % [String(spec[2]).capitalize(), counts[spec[2]]]
-		site.set_meta(&"kind", spec[2])
+		var site := TowerSite.new()
+		site.name = "Site%d" % (k + 1)
 		site.position = at
 		site.rotation.y = atan2(way.x, way.z)
-		site.add_to_group(SITES)
+		clearings.append_array(site.bare())
 		holder.add_child(site)
 	return holder
 
@@ -398,11 +405,14 @@ func _place_grove() -> LumberNode:
 	return grove
 
 
-## call:grove puts her just uphill of the lumber node's edge.
 func grove() -> void:
 	var node := get_tree().get_first_node_in_group(LumberNode.GROUP) as LumberNode
-	var at := node.position - Vector3(node.position.x, 0.0, node.position.z).normalized() * (node.radius + 1.2)
-	_knight().global_position = Vector3(at.x, height(at.x, at.z) + 0.05, at.z)
+	_stand_by(node.position, node.radius)
+
+
+func site(n: String) -> void:
+	var at := sites()[int(n) - 1]
+	_stand_by(at.position, at.radius)
 
 
 ## The metal node at VEIN on the hill, not yet in the scene, its round kept clear of grass; none while metal_node
@@ -427,63 +437,12 @@ func vein() -> void:
 	_knight().global_position = Vector3(at.x, height(at.x, at.z) + 0.05, at.z)
 
 
-func _raise_towers() -> void:
-	for site in sites():
-		var kind: StringName = site.get_meta(&"kind")
-		var scene := arrow_tower if kind == ARROW else lobber_tower
-		var tower: Node3D = scene.instantiate() if scene else _stand_in(kind)
-		tower.name = "Tower"
-		site.add_child(tower)
-
-
-## A plain stand-in: a round stone tower with a conical roof for arrows, a squat block under a slanting beam for
-## bombs. It blocks the knight, and the waddlers ease round it.
-func _stand_in(kind: StringName) -> Node3D:
-	var stone := StandardMaterial3D.new()
-	stone.albedo_color = Color(0.52, 0.5, 0.46)
-	stone.roughness = 0.9
-	var wood := StandardMaterial3D.new()
-	wood.albedo_color = Color(0.3, 0.2, 0.13)
-	wood.roughness = 0.8
-	var tower := StaticBody3D.new()
-	tower.collision_layer = Layers.SCENERY | Layers.CHARACTERS
-	var parts := []
-	var shape: Shape3D
-	if kind == ARROW:
-		var body := CylinderMesh.new()
-		body.top_radius = 0.8
-		body.bottom_radius = 0.95
-		body.height = 5.0
-		var roof := CylinderMesh.new()
-		roof.top_radius = 0.0
-		roof.bottom_radius = 1.2
-		roof.height = 1.4
-		parts = [[body, stone, Vector3(0, 2.0, 0), 0.0], [roof, wood, Vector3(0, 5.2, 0), 0.0]]
-		var column := CylinderShape3D.new()
-		column.radius = 0.95
-		column.height = 5.0
-		shape = column
-	else:
-		var block := BoxMesh.new()
-		block.size = Vector3(2.2, 1.8, 2.2)
-		var beam := BoxMesh.new()
-		beam.size = Vector3(0.22, 0.22, 3.4)
-		parts = [[block, stone, Vector3(0, 0.4, 0), 0.0], [beam, wood, Vector3(0, 2.0, -0.3), -0.6]]
-		var box := BoxShape3D.new()
-		box.size = block.size
-		shape = box
-	for part in parts:
-		var mi := MeshInstance3D.new()
-		mi.mesh = part[0]
-		mi.material_override = part[1]
-		mi.position = part[2]
-		mi.rotation.x = part[3]
-		tower.add_child(mi)
-	var cs := CollisionShape3D.new()
-	cs.shape = shape
-	cs.position = parts[0][2]
-	tower.add_child(cs)
-	return tower
+## Stands her just uphill of the edge of the round `radius` about `middle`, the camera behind her turned to it.
+func _stand_by(middle: Vector3, radius: float) -> void:
+	var at := middle - Vector3(middle.x, 0.0, middle.z).normalized() * (radius + 1.2)
+	var knight := _knight()
+	knight.global_position = Vector3(at.x, height(at.x, at.z) + 0.05, at.z)
+	knight.camera.yaw = atan2(at.x - middle.x, at.z - middle.z)
 
 
 ## How many of the waddlers scuttle.

@@ -52,6 +52,8 @@ const STUMP_SINK := 0.9
 ## Degrees round from +Z toward +X where a lumberyard built here puts its woodshed: along the slope, off the fall
 ## of the ground, clear of the trees and of whatever stands near.
 @export var yard := 90.0
+## What the build menu calls it.
+var title := "Lumber node"
 
 
 class Stand:

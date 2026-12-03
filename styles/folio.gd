@@ -238,26 +238,29 @@ func dress(made: Node3D, kind: StringName) -> void:
 			load(FOLDER_OWN + "hall.gd").dress(self, made)
 		&"lumber_node":
 			_built(made)
-			_darken(made.global_position, (made as LumberNode).radius)
+			_lay(&"earth", made.global_position, (made as LumberNode).radius, ResourceNode.RAGGED)
+		&"tower_site":
+			_lay(&"sand", made.global_position, (made as TowerSite).radius, TowerSite.RAGGED)
 		&"lumberyard":
 			_built(made)
-			_darken((made.get_parent() as LumberNode).yard_at(), LumberNode.YARD_BARE * 0.95)
+			_lay(&"earth", (made.get_parent() as LumberNode).yard_at(), LumberNode.YARD_BARE * 0.95, ResourceNode.RAGGED)
 		&"lumberjack":
 			_built(made)
 		&"metal_node":
 			_built(made)
-			_darken(made.global_position, MetalNode.OUT * 0.95)
+			_lay(&"earth", made.global_position, MetalNode.OUT * 0.95, ResourceNode.RAGGED)
 
 
-## Darkens the earth `radius` round `at` on the ground, in a ragged round the ground's shader draws.
-func _darken(at: Vector3, radius: float) -> void:
+## Lays a round of `kind`, darkened earth or sand, `radius` round `at` on the ground, its edge wandering `ragged`
+## of that, as the ground's shader draws it.
+func _lay(kind: StringName, at: Vector3, radius: float, ragged: float) -> void:
 	if _land == null:
 		return
-	var had: Variant = _land.get_shader_parameter("clearings")
+	var had: Variant = _land.get_shader_parameter(kind + "_rounds")
 	var rounds: PackedVector4Array = had if had is PackedVector4Array else PackedVector4Array()
-	rounds.append(Vector4(at.x, at.z, radius, ResourceNode.RAGGED))
-	_land.set_shader_parameter("clearings", rounds)
-	_land.set_shader_parameter("cleared", rounds.size())
+	rounds.append(Vector4(at.x, at.z, radius, ragged))
+	_land.set_shader_parameter(kind + "_rounds", rounds)
+	_land.set_shader_parameter(kind + "_count", rounds.size())
 
 
 ## The way to the sun, in the world.

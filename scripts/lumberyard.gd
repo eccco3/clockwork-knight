@@ -326,7 +326,7 @@ func _keep_clear(skip: Array[Lumberjack] = []) -> Array[Vector3]:
 	for jack in _jacks:
 		if not jack in skip:
 			clear.append(Vector3(jack.global_position.x, jack.global_position.z, 0.4))
-	for site in get_tree().get_nodes_in_group(&"tower_sites"):
+	for site in get_tree().get_nodes_in_group(TowerSite.GROUP):
 		var at: Vector3 = (site as Node3D).global_position
 		if at.distance_to(global_position) < SITES_NEAR:
 			clear.append(Vector3(at.x, at.z, SITE_CLEAR))

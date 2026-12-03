@@ -1,19 +1,28 @@
 class_name BuildMenu
 extends CanvasLayer
 ## The build menu, which the Player makes. While the knight stands within NEAR of a build site that has something
-## to build, a prompt says B builds; B (the `build` action) opens a list of what can be built there, a number key
-## builds that one, and B again, or walking off, closes it.
+## to build, a prompt names the site and says B builds there; B (the `build` action) opens a list of what can be
+## built there, a number key builds that one, and B again, or walking off, closes it. Each site offers only what
+## fits it: a lumber node a lumberyard, a tower site any tower.
+##
+## Of several sites near, she builds at the one she faces: the one she need turn least from straight ahead to face
+## its edge, not at all while she stands on it, and of two alike the nearer, each metre farther counting as FARTHER
+## radians. One alone near is hers whichever way she faces. She keeps to the site she has until another lies KEEP
+## radians nearer her facing, and while the list is open it stays that site's.
 ##
 ## A build site is any Node3D in the group SITES with `radius`, the metres it spans from its middle, builds(), a
-## list of {id, title, about}, and build(id). scripts/lumber_node.gd is one, offering a lumberyard.
+## list of {id, title, about}, build(id), and `title`, what it is called, by default its name: scripts/lumber_node.gd
+## and tower_site.gd are.
 
 const SITES := &"build_sites"
 const NEAR := 2.5  ## metres beyond a site's radius she may build from
+const KEEP := 0.2
+const FARTHER := 0.05
 const INK := Color(1.0, 0.93, 0.82)
 const FAINT := Color(0.86, 0.8, 0.7)
 const LIFT := 150.0  ## pixels above the bottom of the screen that the menu and the prompt stand
 
-var _hero: Node3D
+var _hero: Player
 var _site: Node3D
 var _offers: Array[Dictionary] = []
 var _prompt := Label.new()
@@ -21,14 +30,13 @@ var _panel := PanelContainer.new()
 var _list := VBoxContainer.new()
 
 
-func _init(hero: Node3D) -> void:
+func _init(hero: Player) -> void:
 	name = "BuildMenu"
 	layer = 10
 	_hero = hero
 
 
 func _ready() -> void:
-	_prompt.text = "B  build"
 	_style(_prompt, 15, INK)
 	_prompt.visible = false
 	add_child(_prompt)
@@ -55,14 +63,22 @@ func _style(label: Label, size: int, colour: Color) -> void:
 
 
 func _process(_dt: float) -> void:
-	var near := _nearest()
-	if near != _site:
-		_site = near
-		_close()
-	_prompt.visible = _site != null and not _panel.visible and not _site.call(&"builds").is_empty()
+	if not (_panel.visible and _gap(_site) < NEAR):
+		var faced := _faced()
+		if faced != _site:
+			_site = faced
+			_close()
+	_prompt.visible = _site != null and not _panel.visible
 	if _prompt.visible:
+		_prompt.text = "B  build at the %s" % _title(_site).to_lower()
 		_prompt.reset_size()
 		_stand(_prompt)
+
+
+## What `site` is called, or by default its node's name.
+static func _title(site: Node3D) -> String:
+	var title: Variant = site.get(&"title")
+	return String(title) if title is String else String(site.name).capitalize()
 
 
 ## Stands shown in the middle of the screen, LIFT above its foot.
@@ -71,15 +87,31 @@ func _stand(shown: Control) -> void:
 	shown.position = Vector2((view.x - shown.size.x) * 0.5, view.y - LIFT - shown.size.y)
 
 
-## The nearest site she may build at, if any.
-func _nearest() -> Node3D:
+## How far she stands outside the edge of `site`, less than none on it.
+func _gap(site: Node3D) -> float:
+	if not is_instance_valid(site):
+		return INF
+	var off := site.global_position - _hero.global_position
+	return Vector2(off.x, off.z).length() - float(site.get(&"radius"))
+
+
+## The site she faces, of those near that have something to build, if any.
+func _faced() -> Node3D:
+	var ahead := Vector3(sin(_hero.facing), 0.0, cos(_hero.facing))
 	var best: Node3D = null
-	var gap := INF
+	var least := INF
 	for site: Node3D in _hero.get_tree().get_nodes_in_group(SITES):
+		var gap := _gap(site)
+		if gap >= NEAR or site.call(&"builds").is_empty():
+			continue
 		var off := site.global_position - _hero.global_position
-		var d := Vector2(off.x, off.z).length() - float(site.get(&"radius"))
-		if d < NEAR and d < gap:
-			gap = d
+		off.y = 0.0
+		var turn := 0.0
+		if gap > 0.0:
+			turn = maxf(ahead.angle_to(off) - asin(float(site.get(&"radius")) / off.length()), 0.0)
+		var score := turn + maxf(gap, 0.0) * FARTHER - (KEEP if site == _site else 0.0)
+		if score < least:
+			least = score
 			best = site
 	return best
 
@@ -106,7 +138,7 @@ func _open() -> void:
 		old.free()
 	_offers.assign(_site.call(&"builds"))
 	var title := Label.new()
-	title.text = "Build"
+	title.text = _title(_site)
 	_style(title, 17, INK)
 	_list.add_child(title)
 	for k in _offers.size():

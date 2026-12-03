@@ -83,21 +83,7 @@ The knight builds a mine on the metal node through the build menu opened with B.
 
 ### Status
 
-Waits for a free slot after retiring the realistic look. Build on `scripts/metal_node.gd`: `ores()`, `take()`, `middle()`, `rim_at()`, `lane()`; and on `scripts/build_menu.gd`. The dev: the boards and boxes are only an idea; the mine may look however works best.
-
-## Build menu by site
-
-### Task description
-
-B opens a build menu for the node or site the hero faces, offering only what fits it: for now a lumber node offers only a lumberyard, and the metal node (the vein) only a mine. Add tower sites, drawn as cleared sandy ground in the game's art style, on which the hero builds towers through the same menu.
-
-### Open questions
-
-- None.
-
-### Status
-
-Resumed. `scripts/build_menu.gd` opens near a site; make it the one faced. The dev: the siege's towers start as empty sites; a site offers any tower type.
+Waits for a free slot after retiring the realistic look. Build on `scripts/metal_node.gd`: `ores()`, `take()`, `middle()`, `rim_at()`, `lane()`; and on `scripts/build_menu.gd`, giving `MetalNode` a `title`. The dev: the boards and boxes are only an idea; the mine may look however works best.
 
 ## Camps and a dotted landscape
 
@@ -111,7 +97,7 @@ Enemies form camps round the landscape's perimeter and wait there, not drawn to 
 
 ### Status
 
-Waits on the build menu by site. The dev: camps replace the siege's endless spawning; the hero coming near a camp or attacking one of its members wakes it.
+Waits for a free slot after retiring the realistic look; reuse `TowerSite` and `_lay`. The dev: camps replace the siege's endless spawning; the hero coming near a camp or attacking one of its members wakes it.
 
 ## Spending lumber
 
