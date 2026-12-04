@@ -71,6 +71,48 @@ Audit `tools/folio/`, `tools/tower/`, the hall tools and the top-level `tools/` 
 
 Waits on retiring the realistic look, which renames `tools/folio/`.
 
+## Native style: the knight
+
+### Task description
+
+Build the knight for the game's art style as if it had always been its style. Decide her colour regions and face in `tools/knight/` at build time instead of repainting realistic materials and `face_paint.png` while the game runs, and size her sculpted detail for ink lines. Keep her proportions and outfit. Drop the Style hooks and shader paths that only converted her.
+
+### Open questions
+
+- None.
+
+### Status
+
+Waits on retiring the realistic look.
+
+## Native style: the enemies' tools
+
+### Task description
+
+Give each enemy one place for its design and build. Today the grinner and scuttler are designed in `tools/grinner/` and built by the art style's `tools/folio/`. Gather each figure's design and build together, with a shared toolkit behind them, and drop what only bridged the two.
+
+### Open questions
+
+- None.
+
+### Status
+
+Waits on retiring the realistic look.
+
+## Native style: the hall
+
+### Task description
+
+Build and light the hall for the game's art style directly, instead of baking it as a realistic scene and repainting the bake (`styles/folio/hall.gd`). Drop the Style hooks and code that only converted it.
+
+### Open questions
+
+- None.
+
+### Status
+
+Waits on retiring the realistic look.
+
 ## The snake
 
 ### Task description
