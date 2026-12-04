@@ -173,7 +173,7 @@ Waits on the snake, which moves the grinner's fighting into `scripts/enemy.gd`.
 
 ### Task description
 
-A camp wakes 20% nearer: `Camp.wake` (`scripts/camp.gd`) drops from 18 to 14.4 metres. Camps stop looking like camps: no fire, stones, logs or seats, just a group of enemies standing round a chest. A chest holds 10 lumber for now, added to `Stock`. Each nearer camp has 20% fewer walking grinners: six instead of eight, beside its four scuttlers (`dev/siege.gd`'s `CAMPERS`).
+A camp wakes 20% nearer: `Camp.wake` (`scripts/camp.gd`) drops from 18 to 14.4 metres. Camps stop looking like camps: no fire, stones, logs or seats, just a group of enemies standing round a chest. A chest holds 10 lumber for now, added to `Stock`. Each nearer camp has 20% fewer walking grinners: about nine instead of eleven or twelve (`dev/siege.gd`'s `CAMPERS`). The four scuttlers, at most one to a camp, stay.
 
 ### Open questions
 
