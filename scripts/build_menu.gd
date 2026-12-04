@@ -17,8 +17,13 @@ extends CanvasLayer
 ## A build site is any Node3D in the group SITES with `radius`, the metres it spans from its middle, builds(), a
 ## list of {id, title, about}, build(id), and `title`, what it is called, by default its name: every ResourceNode
 ## (scripts/resource_node.gd) and TowerSite (scripts/tower_site.gd) is.
+##
+## Things she uses at once with F stand among the sites in the group USES, as a camp's Chest (scripts/chest.gd) does:
+## each with `radius` and `title` as a site has them, `verb`, what she does to it, usable(), whether she may now, and
+## use(). The prompt names it and its verb, and F uses it.
 
 const SITES := &"build_sites"
+const USES := &"uses"
 const NEAR := 2.5  ## metres beyond a site's radius she may build from
 const KEEP := 0.2
 const FARTHER := 0.05
@@ -80,7 +85,8 @@ func _process(_dt: float) -> void:
 			_close()
 	_prompt.visible = _site != null and not _panel.visible
 	if _prompt.visible:
-		_prompt.text = "F  build at the %s" % _title(_site).to_lower()
+		var verb: Variant = _site.get(&"verb") if _site.is_in_group(USES) else "build at"
+		_prompt.text = "F  %s the %s" % [verb, _title(_site).to_lower()]
 		_prompt.reset_size()
 		_stand(_prompt)
 
@@ -89,6 +95,11 @@ func _process(_dt: float) -> void:
 static func _title(site: Node3D) -> String:
 	var title: Variant = site.get(&"title")
 	return String(title) if title is String else String(site.name).capitalize()
+
+
+## Whether `site` has something for her now: something to build, or, a thing she uses, its use.
+static func _offering(site: Node3D) -> bool:
+	return site.call(&"usable") if site.is_in_group(USES) else not site.call(&"builds").is_empty()
 
 
 ## Stands shown in the middle of the screen, LIFT above its foot.
@@ -105,14 +116,15 @@ func _gap(site: Node3D) -> float:
 	return Vector2(off.x, off.z).length() - float(site.get(&"radius"))
 
 
-## The site she faces, of those near that have something to build, if any.
+## The site she faces, of those near that have something for her, if any.
 func _faced() -> Node3D:
 	var ahead := Vector3(sin(_hero.facing), 0.0, cos(_hero.facing))
 	var best: Node3D = null
 	var least := INF
-	for site: Node3D in _hero.get_tree().get_nodes_in_group(SITES):
+	var tree := _hero.get_tree()
+	for site: Node3D in tree.get_nodes_in_group(SITES) + tree.get_nodes_in_group(USES):
 		var gap := _gap(site)
-		if gap >= NEAR or site.call(&"builds").is_empty():
+		if gap >= NEAR or not _offering(site):
 			continue
 		var off := site.global_position - _hero.global_position
 		off.y = 0.0
@@ -130,7 +142,9 @@ func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed(&"use", false, true):
 		if _panel.visible:
 			_close()
-		elif _site and not _site.call(&"builds").is_empty():
+		elif _site and _site.is_in_group(USES) and _offering(_site):
+			_site.call(&"use")
+		elif _site and _offering(_site):
 			_open()
 		else:
 			return

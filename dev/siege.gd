@@ -6,10 +6,12 @@ extends Outdoors
 ## starts before the door and may walk anywhere within the walls. She can die; with `mortal` off she heals after every blow, which still staggers
 ## her. R starts the siege over.
 ##
-## The grinners wait in CAMPS (scripts/camp.gd) round the land's edge, CAMPERS to a camp, milling about each, its
-## ground levelled: `scuttlers` of them in all, spread among the camps, are scuttlers on all fours, `snakes`
-## likewise snakes that spit needles (scripts/snake.gd), the others waddle. A camp wakes when she comes within its `wake` of it or a blow lands on one of its members, and they all
-## come for her. None come after them: each that falls lies a while, sinks away and is laid by.
+## The grinners wait in CAMPS (scripts/camp.gd) round the land's edge, CAMPERS walking round each camp's chest on its
+## levelled ground, `scuttlers` of them in all, spread among the camps, scuttlers on all fours, the others waddlers;
+## besides them `snakes` in all, spread likewise, snakes that spit needles (scripts/snake.gd). A camp wakes when she
+## comes within its `wake` of it or a blow lands on one of its members, and they all come for her. None come after
+## them: each that falls lies a while, sinks away and is laid by. Once a camp's grinners have all fallen, F opens its
+## chest (scripts/chest.gd) for the lumber in it.
 ##
 ## Frame time shows at the top right (dev/meter.gd).
 ##
@@ -23,7 +25,8 @@ extends Outdoors
 ## where F builds a mine. call:grove and call:vein put her by them, call:lumberyard and call:mine build one each,
 ## call:stock prints what they have yielded, call:camp:<n> puts her by the n-th camp just beyond its wake, and call:wake wakes every camp. call:site,
 ## call:grove and call:camp stand her on the summit's side of the round, the camera behind her turned to it, so
-## that a step forward turns her to it.
+## that a step forward turns her to it. call:rout:<n> fells the n-th camp's grinners where they stand, and
+## call:chest:<n> stands her before its chest likewise.
 ##
 ## dev/drive.tscn: call:spawn:<count>[,<from>,<to>] takes the grinners from the camps and scatters <count> awake
 ## afresh from <from> to <to> metres round her (by default SCATTER), for the worst of it; call:census prints how
@@ -73,7 +76,8 @@ const VEIN := [46.0, 26.6, 90.0]
 ## Each camp's place, as the lumber node's: out on the plain beyond the sites, between the nodes. Sites, nodes and
 ## camps off the hill stand 30% as far beyond its foot (FOOT) as they first did.
 const CAMPS := [[10.0, 34.4], [82.0, 35.0], [154.0, 34.4], [226.0, 35.0], [298.0, 34.4]]
-const CAMPERS := 12
+## The grinners that walk round each camp's chest, its scuttlers among them; its snakes come besides.
+const CAMPERS := 9
 ## A terrace's level radius, and how far beyond it the ground blends back into the slope; a camp's ground's.
 const TERRACE := 2.0
 const TERRACE_BLEND := 2.5
@@ -82,7 +86,7 @@ const CAMP_BLEND := 4.0
 
 const WADDLERS := 60
 ## How many of them are scuttlers and how many snakes.
-const SCUTTLERS := 4
+const SCUTTLERS := 5
 const SNAKES := 3
 const SCUTTLER := preload("res://assets/models/scuttler.glb")
 enum Kind { WADDLER, SCUTTLER, SNAKE }
@@ -438,7 +442,8 @@ func _place_sites() -> Node3D:
 	return holder
 
 
-## The camps at CAMPS, each on its levelled ground, not yet in the scene, their earth kept clear of grass.
+## The camps at CAMPS, each on its levelled ground, its chest's front to the summit, not yet in the scene, the
+## ground under their chests kept clear of grass.
 func _place_camps() -> Node3D:
 	var holder := Node3D.new()
 	holder.name = "Camps"
@@ -448,27 +453,34 @@ func _place_camps() -> Node3D:
 		var camp := Camp.new()
 		camp.name = "Camp%d" % (k + 1)
 		camp.position = at
+		camp.rotation.y = atan2(-at.x, -at.z)
 		clearings.append_array(camp.bare())
 		holder.add_child(camp)
 	return holder
 
 
-## Fills each camp with CAMPERS grinners resting about it, `scuttlers` and `snakes` of them in all spread among the
-## camps.
+## Fills each camp with CAMPERS grinners resting about its chest, `scuttlers` of them in all spread among the camps,
+## and its share of the `snakes` besides.
 func _muster() -> void:
 	var all := camps()
 	var few := _few()
 	var many := _snaking()
 	for k in all.size():
 		var camp := all[k]
-		var scuttling := (k + 1) * few / all.size() - k * few / all.size()
-		var snaking := scuttling + (k + 1) * many / all.size() - k * many / all.size()
-		for j in CAMPERS:
-			var at := camp.spot(j, CAMPERS)
-			var kind := Kind.SCUTTLER if j < scuttling else Kind.SNAKE if j < snaking else Kind.WADDLER
-			camp.enlist(_add_waddler(at, kind, _rng.randf() * TAU))
+		var scuttling := _share(few, k, all.size())
+		var snaking := _share(many, k, all.size())
+		var count := CAMPERS + snaking
+		for j in count:
+			var kind := Kind.SCUTTLER if j < scuttling else Kind.SNAKE if j < scuttling + snaking else Kind.WADDLER
+			camp.enlist(_add_waddler(camp.spot(j, count), kind, _rng.randf() * TAU))
 	waddlers = _up
-	print("siege: %d camps of %d, %d of them scuttlers and %d snakes" % [all.size(), CAMPERS, few, many])
+	print("siege: %d camps of %d walking grinners round a chest, %d of them scuttlers, and %d snakes besides"
+			% [all.size(), CAMPERS, few, many])
+
+
+## The k-th of `among`'s share of `total`, spread evenly among them.
+func _share(total: int, k: int, among: int) -> int:
+	return (k + 1) * total / among - k * total / among
 
 
 ## The lumber node at GROVE on its terrace, which reaches TERRACE beyond its round, turned as GROVE says; not yet
@@ -512,6 +524,22 @@ func site(n: String) -> void:
 func camp(n: String) -> void:
 	var at := camps()[int(n) - 1]
 	_stand_by(at.position, at.wake + 3.0)
+
+
+func rout(n: String) -> void:
+	var at := camps()[int(n) - 1]
+	for g in at.members():
+		if is_instance_valid(g) and g.health.alive():
+			var blow := Hit.new()
+			blow.damage = g.health.left
+			blow.at = g.global_position + Vector3.UP * g.tall * 0.6
+			blow.way = ((g.global_position - at.global_position) * Vector3(1, 0, 1)).normalized()
+			g.health.take(blow)
+
+
+func chest(n: String) -> void:
+	var at := camps()[int(n) - 1]
+	_stand_by(at.position, at.chest.radius)
 
 
 ## The metal node at VEIN, not yet in the scene, its round kept clear of grass; none while metal_node is unset.

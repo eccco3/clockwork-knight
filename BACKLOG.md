@@ -174,7 +174,7 @@ Waits on the dev's answer.
 
 ### Task description
 
-Grinners walk 30% faster everywhere, woken or not. Buildings (towers, the lumberyard, the mine) get Health and can be destroyed. When she flees far enough from a woken camp, it turns on her buildings instead. The siege starts over once every camp falls. She is now mortal in the siege by default (`dev/siege.gd`'s `mortal`). Towers may shoot sleeping camps within reach, waking them. Camp props have no collision. Smarter enemy behaviour is a later task.
+Grinners walk 30% faster everywhere, woken or not. Buildings (towers, the lumberyard, the mine) get Health and can be destroyed. When she flees far enough from a woken camp, it turns on her buildings instead. The siege starts over once every camp falls. She is now mortal in the siege by default (`dev/siege.gd`'s `mortal`). Towers may shoot sleeping camps within reach, waking them. Grinners milling round a camp's solid chest steer round it rather than being pushed aside. Smarter enemy behaviour is a later task.
 
 ### Open questions
 
@@ -183,20 +183,6 @@ Grinners walk 30% faster everywhere, woken or not. Buildings (towers, the lumber
 ### Status
 
 Ready: enemies' shared behaviour is in `scripts/enemy.gd`.
-
-## Camps: groups round a chest
-
-### Task description
-
-A camp wakes 20% nearer: `Camp.wake` (`scripts/camp.gd`) drops from 18 to 14.4 metres. Camps stop looking like camps: no fire, stones, logs or seats, just a group of enemies standing round a chest. Once its group has fallen, F (the `use` action) opens the chest: 10 lumber for now, added to `Stock`. Each nearer camp has 20% fewer walking grinners: about nine instead of eleven or twelve (`dev/siege.gd`'s `CAMPERS`). Each keeps one scuttler; the camp without one gains one (`SCUTTLERS` 4 to 5).
-
-### Open questions
-
-- None.
-
-### Status
-
-Started on Opus, xhigh.
 
 ## Stronger camps
 
@@ -210,7 +196,7 @@ Add a few stronger camps (say three), each four walking grinners, two scuttlers 
 
 ### Status
 
-Waits on Camps: groups round a chest.
+Ready: the chest (`scripts/chest.gd`) and `CAMPERS` carry over.
 
 ## The clockwork core's follow-ups
 
