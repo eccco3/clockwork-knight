@@ -1,7 +1,7 @@
 class_name Stock
 extends Node
 ## The scene's store of what things are built with, lumber, which a lumberyard (scripts/lumberyard.gd) adds as its
-## lumberjacks bring logs in, and metal, which nothing yields yet; nothing spends either. One to a scene, made when first wanted: of(). The
+## lumberjacks fell trees, and metal, which nothing yields yet; nothing spends either. One to a scene, made when first wanted: of(). The
 ## Hud shows it once there is one.
 
 signal changed(kind: StringName, count: int)

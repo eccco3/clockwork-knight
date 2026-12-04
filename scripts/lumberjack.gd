@@ -3,9 +3,9 @@ extends Node3D
 ## A clockwork lumberjack (tools/folio/build_lumberjack.py) that its Lumberyard (scripts/lumberyard.gd) sends about.
 ## go() walks it over the ground to a place, heading where its yard's toward() says and steering round whatever its
 ## obstacles() are, and turns it to a way before it is `arrived`; chop() swings its axe until it is sent elsewhere,
-## `struck` at every blow, as its clip Chop passes the marker `hit`; while `carrying` it walks with a log in its
-## arms. Otherwise it idles, the key in its back turning. stance() says where to stand to strike a trunk. It is
-## small and solid: the knight bumps into it and the grinners keep clear of it.
+## `struck` at every blow, as its clip Chop passes the marker `hit`. Otherwise it idles, the key in its back
+## turning. stance() says where to stand to strike a trunk. It is small and solid: the knight bumps into it and the
+## grinners keep clear of it.
 ##
 ## Its model's skeleton extras give `strike`, where the axe's bit strikes, `edge`, the way it cuts, and `speed`,
 ## the walk's. Its animation advances at its Cadence.
@@ -19,8 +19,6 @@ const BLEND := 0.18  ## seconds one clip takes to blend into the next
 const KEEP_OFF := 0.3  ## metres it keeps from an obstacle's edge
 const HEED := 0.4  ## metres beyond that within which it steers round one
 const BODY := Vector2(0.2, 0.9)  ## its body's radius and height
-
-var carrying := false
 
 var _anim: AnimationPlayer
 var _cadence := Cadence.new()
@@ -104,7 +102,7 @@ func _process(dt: float) -> void:
 		arrived.emit()
 	var clip := &"Idle"
 	if _to != Vector3.INF:
-		clip = &"Carry" if carrying else &"Walk"
+		clip = &"Walk"
 	elif _chopping:
 		clip = &"Chop"
 	if _anim.current_animation != clip:

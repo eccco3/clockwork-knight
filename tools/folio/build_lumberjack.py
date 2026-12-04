@@ -21,7 +21,7 @@ LEVELS = 3
 TARGET, SCALE = (0.0, 0.0, 0.46), 1.25
 LIGHTS = [("key", (2.0, -5.0, 4.0), 900, 3.0, (1.0, 0.95, 0.88)), ("fill", (-4.0, -3.5, 1.4), 260, 4.0, (0.8, 0.88, 1.0)),
           ("rim", (1.0, 5.0, 3.5), 600, 3.0, (1, 1, 1))]
-SHEETS = {"Idle": 8, "Walk": 6, "Chop": 10, "Carry": 6}
+SHEETS = {"Idle": 8, "Walk": 6, "Chop": 10}
 
 
 def level(name, work, look):

@@ -179,7 +179,7 @@ func tuft(_blades: ArrayMesh) -> Mesh:
 
 func lens() -> ShaderMaterial:
 	var glass := _shaded("lens.gdshader")
-	glass.render_priority = Material.RENDER_PRIORITY_MAX
+	glass.render_priority = Material.RENDER_PRIORITY_MAX - 2  # before what fades: fade()
 	return glass
 
 
@@ -246,14 +246,54 @@ func dress(made: Node3D, kind: StringName) -> void:
 				mesh.material_override = _flat(was.albedo_color, 0.0, _part("camp_" + mesh.name))
 		&"tower_site":
 			_lay(&"sand", made.global_position, (made as TowerSite).radius, TowerSite.RAGGED)
-		&"lumberyard":
-			_built(made)
-			_lay(&"earth", (made.get_parent() as LumberNode).yard_at(), LumberNode.YARD_BARE * 0.95, ResourceNode.RAGGED)
-		&"lumberjack":
+		&"lumberyard", &"lumberjack":
 			_built(made)
 		&"metal_node":
 			_built(made)
 			_lay(&"earth", made.global_position, MetalNode.OUT * 0.95, ResourceNode.RAGGED)
+
+
+## Fades a figure out in see-through paint (styles/folio/fading.gdshader) inked round by its own rim
+## (rim.gdshader), for the lens inks only what the view leaves whole; at 0 it wears its own paint again.
+func fade(made: Node3D, gone: float) -> void:
+	for shown: MeshInstance3D in made.find_children("*", "MeshInstance3D", true, false):
+		if shown.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			continue
+		var fading := shown.has_meta(&"folio_own")
+		if gone <= 0.0:
+			if fading:
+				var own: Array = shown.get_meta(&"folio_own")
+				for s in own.size():
+					shown.set_surface_override_material(s, own[s])
+				shown.remove_meta(&"folio_own")
+			continue
+		if not fading:
+			var paints: Array[Material] = []
+			for s in shown.mesh.get_surface_count():
+				paints.append(shown.get_surface_override_material(s))
+				shown.set_surface_override_material(s, _fading(shown.get_active_material(s)))
+			shown.set_meta(&"folio_own", paints)
+		shown.set_instance_shader_parameter(&"fade", gone)
+
+
+## The see-through paint of `paint`, one of the style's figure paints or else its paint on points, made once: drawn
+## after the lens, so that the lines of what stands behind fade behind it, its rim after it.
+func _fading(paint: Material) -> ShaderMaterial:
+	var painted: Shader = load(FOLDER_OWN + "figure.gdshader")
+	var own: ShaderMaterial = paint if paint is ShaderMaterial and (paint as ShaderMaterial).shader == painted else _paint()
+	var key := [&"fading", own]
+	if not _paints.has(key):
+		var faded := ShaderMaterial.new()
+		faded.shader = load(FOLDER_OWN + "fading.gdshader")
+		for given: Dictionary in painted.get_shader_uniform_list():
+			faded.set_shader_parameter(given["name"], own.get_shader_parameter(given["name"]))
+		faded.render_priority = Material.RENDER_PRIORITY_MAX - 1
+		var rim := _shaded("rim.gdshader")
+		rim.render_priority = Material.RENDER_PRIORITY_MAX
+		faded.next_pass = rim
+		_paints[key] = faded
+		_paints[[&"rim", own]] = rim
+	return _paints[key]
 
 
 ## Lays a round of `kind`, darkened earth or sand, `radius` round `at` on the ground, its edge wandering `ragged`

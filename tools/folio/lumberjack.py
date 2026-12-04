@@ -1,12 +1,12 @@
-"""Folio's clockwork lumberjack, whom a lumberyard (scripts/lumberyard.gd) winds up to fell its trees and fetch the
-logs: a little figure half the knight's height, a barrel of a body in a red-checked shirt with a brass gauge on its
-chest and a belt, on iron legs with brass knees, in leather boots and mittens; a pale wooden head with a ginger
-beard under a blue knitted cap; a brass key turning in its back. It carries a felling axe with a steel bit.
+"""Folio's clockwork lumberjack, whom a lumberyard (scripts/lumberyard.gd) winds up to fell its trees: a little
+figure half the knight's height, a barrel of a body in a red-checked shirt with a brass gauge on its chest and a
+belt, on iron legs with brass knees, in leather boots and mittens; a pale wooden head with a ginger beard under a
+blue knitted cap; a brass key turning in its back. It carries a felling axe with a steel bit.
 
 Clips, in place: Idle, its axe on its shoulder; Walk, likewise; Chop, a loop of swings from over its right shoulder
-whose bit strikes at the mark `hit`, a trunk standing to its front left; Carry, walking with a log in its arms and
-its axe slung on its back. The skeleton's extras give `strike`, where the bit strikes, and `edge`, the way it cuts,
-in Godot's metres from the figure's foot, and `speed`, the metres a second its Walk and Carry go at.
+whose bit strikes at the mark `hit`, a trunk standing to its front left. The skeleton's extras give `strike`, where
+the bit strikes, and `edge`, the way it cuts, in Godot's metres from the figure's foot, and `speed`, the metres a
+second its Walk goes at.
 
 Each paint is a colour and its part's number for the lens. Points are metres in Blender's space: +X the figure's
 left, -Y the way it faces, +Z up, its feet on the ground at z = 0 about its middle. Every point rides on one bone.
@@ -15,15 +15,14 @@ import numpy as np
 from .carpentry import Work, X, Y, Z, unit, detail
 from .folly import p, BRASS, IRON, WOOD, PLASTER
 from .rigging import rx, ry, rz, shift, about, at, ease, blend
-from .woodshed import round_log
 
 FPS = 30
-IDLE, WALK, CHOP = 2.0, 0.6, 1.0                # seconds a loop of each takes; Carry's as Walk's
+IDLE, WALK, CHOP = 2.0, 0.6, 1.0                # seconds a loop of each takes
 STRIDE, LIFT = 0.18, 0.045                     # how far a foot goes in a step, and how high it lifts
 HIT = 0.58                                     # when the bit strikes in Chop
 MARKS = {"Chop": {"hit": HIT}}
-LOOPS = ["Idle", "Walk", "Chop", "Carry"]
-CLIPS = {"Idle": round(IDLE * FPS), "Walk": round(WALK * FPS), "Chop": round(CHOP * FPS), "Carry": round(WALK * FPS)}
+LOOPS = ["Idle", "Walk", "Chop"]
+CLIPS = {"Idle": round(IDLE * FPS), "Walk": round(WALK * FPS), "Chop": round(CHOP * FPS)}
 
 V = lambda *a: np.array(a, dtype=np.float64)
 ONE = lambda bone: {bone: 1.0}
@@ -44,7 +43,6 @@ BOOT = (0.50, 0.38, 0.30), 6
 SOLE = (0.26, 0.20, 0.17), 3
 MITTEN = (0.56, 0.40, 0.27), 11
 BELT = (0.36, 0.26, 0.20), 3
-BARK = (0.48, 0.38, 0.30), 1                    # tools/folio/grove.py's
 
 # joints at rest, the arms hanging straight down
 HIP_C = V(0.0, 0.0, 0.30)                      # where the hips and body turn
@@ -62,7 +60,6 @@ ANKLE = {s: q - V(0, 0, SHIN) for s, q in KNEE.items()}
 AXE_KNOB, HANDLE = V(-0.36, 0.0, 0.0), 0.44
 LOW, HIGH = 0.04, 0.115
 BIT = V(0.0, -0.107, 0.41)                     # the middle of the bit's edge, from the knob
-LOG0, LOG_HALF, LOG_R = V(0.0, -0.165, 0.40), 0.2, 0.06    # the log it carries: its middle, half its length, radius
 
 BONES = [
     ("root", None, V(0, 0, 0), V(0, 0, 0.12)),
@@ -71,7 +68,6 @@ BONES = [
     ("head", "body", NECK, NECK + V(0, 0, 0.2)),
     ("key", "body", KEY_AT, KEY_AT + V(0, 0.09, 0)),
     ("axe", "root", AXE_KNOB, AXE_KNOB + V(0, 0, HANDLE)),
-    ("log", "body", LOG0, LOG0 + V(0.1, 0, 0)),
 ]
 for _s, _ in SIDES:
     BONES += [("thigh" + _s, "hips", HIP[_s], KNEE[_s]), ("shin" + _s, "thigh" + _s, KNEE[_s], ANKLE[_s]),
@@ -107,11 +103,6 @@ def _bend(start, end, first, second, pole):
     return start + reach / far * along + pole * np.sqrt(max(first ** 2 - along ** 2, 0.0)), start + reach, pole
 
 
-def gone(carried, centre):
-    """A carrying that shrinks its piece to nothing about `centre`: out of sight."""
-    return carried @ about(centre, np.diag((1e-3, 1e-3, 1e-3, 1.0)))
-
-
 def held(grip, handle, bit):
     """The axe's carrying that puts its lower hand's place at `grip`, its handle along `handle` and its bit as near
     `bit` as lies square to the handle."""
@@ -133,14 +124,13 @@ def solve(c):
     key's turn; each ankle's place from rest, `foot_l` and `foot_r` as (outward, forward, up), and its `toe_l`,
     `toe_r` (toes down); `axe`, its carrying, or ("body", one in the body's frame); `hands`, where each mitten goes:
     a point, ("body", a point in the body's frame), or "low" or "high" on the axe's handle, by default the left low
-    and the right high; `log`, true while it carries one. Angles are degrees."""
+    and the right high. Angles are degrees."""
     g = lambda name: c.get(name, 0.0)
     d = {"root": np.eye(4)}
     d["hips"] = shift((0.0, 0.0, g("bob"))) @ about(HIP_C, rz(g("hip_yaw")) @ ry(g("sway")))
     d["body"] = d["hips"] @ about(HIP_C, rz(g("twist")) @ ry(g("tilt")) @ rx(g("lean")))
     d["head"] = d["body"] @ about(NECK, rz(g("look")) @ rx(g("nod")))
     d["key"] = d["body"] @ about(KEY_AT, ry(g("key")))
-    d["log"] = d["body"] if c.get("log") else gone(d["body"], LOG0)
     axe = c["axe"]
     d["axe"] = d["body"] @ axe[1] if isinstance(axe, tuple) else axe
     turn = rz(g("hip_yaw"))[:3, :3]
@@ -168,9 +158,8 @@ def solve(c):
     return d
 
 
-# the axe on its right shoulder, its head behind, held low by the right hand; and slung on its back
+# the axe on its right shoulder, its head behind, held low by the right hand
 SHOULDERED = ("body", held(V(-0.11, -0.13, 0.42), V(-0.03, 0.62, 0.78), V(-1.0, 0.0, 0.0)))
-SLUNG = ("body", held(V(0.10, 0.17, 0.30), V(-0.45, 0.08, 0.89), V(0.0, 1.0, 0.0)))
 HANGS = V(0.195, 0.0, 0.27)                    # the left mitten by its side, in the body's frame
 
 
@@ -198,29 +187,16 @@ def idle(t):
                   "hands": {"_l": ("body", HANGS + V(0.0, -0.01 * np.sin(a), 0.0)), "_r": "low"}})
 
 
-def _steps(t, carrying):
+def walk(t):
     q = (t / WALK) % 1.0
     a = 2.0 * np.pi * q
     c = {"bob": -0.016 - 0.008 * np.cos(2 * a), "sway": 4.0 * np.sin(a), "hip_yaw": -6.0 * np.cos(a),
-         "twist": 5.0 * np.cos(a), "lean": 6.0 if carrying else 3.0, "nod": 6.0, "key": -180.0 * q}
+         "twist": 5.0 * np.cos(a), "lean": 3.0, "nod": 6.0, "key": -180.0 * q, "axe": SHOULDERED,
+         "hands": {"_l": ("body", HANGS + V(0.0, 0.07 * np.cos(a), 0.0)), "_r": "low"}}
     for s, shift_ in (("_l", 0.0), ("_r", 0.5)):
         b = 2.0 * np.pi * ((q + shift_) % 1.0)
         c["foot" + s] = (0.0, 0.5 * STRIDE * np.cos(b), LIFT * max(0.0, -np.sin(b)))
         c["toe" + s] = 18.0 * max(0.0, -np.sin(b)) ** 2 * (1.0 if np.cos(b) < 0.0 else -0.4)
-    return c, a
-
-
-def walk(t):
-    c, a = _steps(t, False)
-    c["axe"] = SHOULDERED
-    c["hands"] = {"_l": ("body", HANGS + V(0.0, 0.07 * np.cos(a), 0.0)), "_r": "low"}
-    return solve(c)
-
-
-def carry(t):
-    c, a = _steps(t, True)
-    c["axe"], c["log"] = SLUNG, True
-    c["hands"] = {s: ("body", LOG0 + V(flip * 0.13, 0.0, -0.045)) for s, flip in SIDES}
     return solve(c)
 
 
@@ -244,7 +220,7 @@ def chop(t):
                   "axe": _swing(t, AXES)})
 
 
-POSES = {"Idle": idle, "Walk": walk, "Chop": chop, "Carry": carry}
+POSES = {"Idle": idle, "Walk": walk, "Chop": chop}
 
 
 def strike():
@@ -354,10 +330,6 @@ def axe(w, lod, hold):
         w.lathe([(0.0, 0.0), (0.0, 0.017), (0.014, 0.017), (0.014, 0.0)], sides, o + V(0, 0, 0.356), Z, p(BRASS), hold)
 
 
-def log(w, lod, hold):
-    round_log(w, LOG0 - X * LOG_HALF, LOG0 + X * LOG_HALF, LOG_R, [10, 8, 6][lod], p(BARK), bands=[3, 2, 1][lod], hold=hold)
-
-
 def build(lod):
     w = Work()
     body(w, lod, ONE("body"))
@@ -367,12 +339,11 @@ def build(lod):
         arm(w, lod, s)
         leg(w, lod, s)
     axe(w, lod, ONE("axe"))
-    log(w, lod, ONE("log"))
     return w
 
 
 def shadow():
-    """What casts its shadow: its body, head and cap, its legs, the axe's handle and head, and the log."""
+    """What casts its shadow: its body, head and cap, its legs, and the axe's handle and head."""
     w = Work()
     w.lathe([(0.0, 0.0), (0.0, 0.13), (0.34, 0.13), (0.34, 0.0)], 6, V(0, 0, 0.255), Z, p(SHIRT), ONE("body"))
     w.lathe([(0.0, 0.0), (0.0, 0.095), (0.2, 0.08), (0.27, 0.0)], 6, V(0, 0, 0.61), Z, p(FACE), ONE("head"))
@@ -382,5 +353,4 @@ def shadow():
         w.beam(SHOULDER[s], WRIST[s] - V(0, 0, GRIP), (0.05, 0.05), p(SHIRT), ONE("fore" + s), face=-Y)
     w.beam(AXE_KNOB, AXE_KNOB + V(0, 0, HANDLE), (0.03, 0.03), p(WOOD), ONE("axe"), face=-Y)
     w.box(AXE_KNOB + V(-0.012, -0.1, 0.34), AXE_KNOB + V(0.012, 0.03, 0.48), p(IRON), ONE("axe"))
-    w.beam(LOG0 - X * LOG_HALF, LOG0 + X * LOG_HALF, (0.11, 0.11), p(BARK), ONE("log"))
     return w

@@ -17,11 +17,11 @@ extends Outdoors
 ## grass, listed by sites(); they stand empty until she builds on them with B. call:towers builds on each the kind
 ## TOWERS gives it: four arrow towers and three lobbers. call:site:<n> puts her by the n-th, from 1.
 ##
-## Between the sites and the camps stand a lumber node (scripts/lumber_node.gd) at GROVE, on a terrace with its
-## yard beside it, where B builds a lumberyard, and a metal node (scripts/metal_node.gd), its pit dug into its own
-## shelf, at VEIN. call:grove and call:vein put her by them, call:camp:<n> by the n-th camp just beyond its wake,
-## and call:wake wakes every camp. call:site, call:grove and call:camp stand her on the summit's side of the round,
-## the camera behind her turned to it, so that a step forward turns her to it.
+## Between the sites and the camps stand a lumber node (scripts/lumber_node.gd) at GROVE, on a terrace, where B
+## builds a lumberyard within it, and a metal node (scripts/metal_node.gd), its pit dug into its own shelf, at VEIN.
+## call:grove and call:vein put her by them, call:lumberyard builds one, call:camp:<n> puts her by the n-th camp
+## just beyond its wake, and call:wake wakes every camp. call:site, call:grove and call:camp stand her on the
+## summit's side of the round, the camera behind her turned to it, so that a step forward turns her to it.
 ##
 ## dev/drive.tscn: call:spawn:<count>[,<from>,<to>] takes the grinners from the camps and scatters <count> awake
 ## afresh from <from> to <to> metres round her (by default SCATTER), for the worst of it; call:census prints how
@@ -58,8 +58,9 @@ const LOBBER := &"lobber"
 ## (TowerSite.KINDS) call:towers builds on it. The first three stand on the hill's flanks.
 const TOWERS := [[20.0, 10.0, ARROW], [140.0, 10.5, LOBBER], [260.0, 10.0, ARROW], [82.0, 22.4, LOBBER],
 	[226.0, 23.0, ARROW], [298.0, 22.4, LOBBER], [345.0, 24.2, ARROW]]
-## The lumber node's place: degrees round the summit, as the towers', and metres from it.
-const GROVE := [190.0, 26.0]
+## The lumber node's place: degrees round the summit, as the towers', and metres from it; and the degrees round
+## from the way to the summit that a lumberyard's woodshed stands (LumberNode.SHED).
+const GROVE := [190.0, 26.0, 90.0]
 ## The metal node's place, as the lumber node's, and the degrees its boards' lane turns from the way to the summit.
 const VEIN := [46.0, 26.6, 90.0]
 ## Each camp's place, as the lumber node's: out on the plain beyond the sites, between the nodes. Sites, nodes and
@@ -429,15 +430,15 @@ func _muster() -> void:
 	print("siege: %d camps of %d, %d of them scuttlers" % [all.size(), CAMPERS, few])
 
 
-## The lumber node at GROVE on its terrace, wide enough for its yard, not yet in the scene, its rounds kept clear
-## of grass, its yard a quarter turn round the summit from it; none while lumber_node is unset.
+## The lumber node at GROVE on its terrace, which reaches TERRACE beyond its round, turned as GROVE says; not yet
+## in the scene, its round kept clear of grass; none while lumber_node is unset.
 func _place_grove() -> LumberNode:
 	if not lumber_node:
 		return null
 	var grove: LumberNode = lumber_node.instantiate()
 	grove.position = _at(GROVE)
-	_terraces.append([grove.position, Vector2(LumberNode.YARD + 1.0, TERRACE_BLEND)])
-	grove.yard = GROVE[0] - 90.0
+	grove.rotation.y = atan2(-grove.position.x, -grove.position.z) + deg_to_rad(GROVE[2] - LumberNode.SHED.x)
+	_terraces.append([grove.position, Vector2(grove.radius + TERRACE, TERRACE_BLEND)])
 	clearings.append_array(grove.bare())
 	return grove
 
@@ -445,6 +446,10 @@ func _place_grove() -> LumberNode:
 func grove() -> void:
 	var node := get_tree().get_first_node_in_group(LumberNode.GROUP) as LumberNode
 	_stand_by(node.position, node.radius)
+
+
+func lumberyard() -> void:
+	(get_tree().get_first_node_in_group(LumberNode.GROUP) as LumberNode).build(&"lumberyard")
 
 
 func site(n: String) -> void:
@@ -477,19 +482,14 @@ func vein() -> void:
 	_knight().global_position = Vector3(at.x, height(at.x, at.z) + 0.05, at.z)
 
 
-## Warns of any two rounds bare of grass that overlap: sites, nodes, the yard and camps each keep their own ground.
+## Warns of any two rounds bare of grass that overlap: sites, nodes and camps each keep their own ground.
 func _check_apart() -> void:
 	for i in clearings.size():
 		for j in range(i + 1, clearings.size()):
 			var a := clearings[i]
 			var b := clearings[j]
-			if Vector2(a.x - b.x, a.y - b.y).length() < a.z + b.z and not (i == j - 1 and lumber_node and _is_yard(j)):
+			if Vector2(a.x - b.x, a.y - b.y).length() < a.z + b.z:
 				push_warning("siege: the rounds at %s and %s overlap" % [Vector2(a.x, a.y), Vector2(b.x, b.y)])
-
-
-## Whether the j-th clearing is the lumber node's yard, which meets the node's own round by design.
-func _is_yard(j: int) -> bool:
-	return j == TOWERS.size() + 1
 
 
 ## Stands her on the summit's side of the edge of the round `radius` about `middle`, the camera behind her turned

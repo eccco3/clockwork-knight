@@ -111,21 +111,21 @@ Lumber pays for every building: towers on their sites, the lumberyard, and later
 
 ### Status
 
-Waits for a free slot, after the lumberyard within the node lands.
+Waits for a free slot.
 
-## Lumberyard within the node
+## The lumberyard's tuning
 
 ### Task description
 
-Build the lumberyard within the lumber node itself instead of beside it: the woodshed, lumberjacks, felling, logs and regrowth all inside the grove's round. This may mean rethinking the lumberyard's design, for example a smaller shed among the trees or none at all.
+The lumberyard now stands within the grove (`scripts/lumberyard.gd`): a small open woodshed in the gap on the rim, its front to the middle; three lumberjacks chop each tree from behind; it falls out of the round, fading away before it lands, for three lumber, a tree about every 32 seconds. Choices the dev has not made: the trees fade rather than being shorter; the middle tree, hemmed in, is never felled; in the siege the shed stands a quarter turn round the grove from the way to the summit.
 
 ### Open questions
 
-- None.
+- Keep these, or change any?
 
 ### Status
 
-Waits for a free slot.
+Waits on the open question.
 
 ## Camps: pace, pursuit and the end
 

@@ -1,12 +1,12 @@
-"""Builds Folio's grove, the lumber node's trees (tools/folio/grove.py), and the woodshed a lumberyard puts up beside
+"""Builds Folio's grove, the lumber node's trees (tools/folio/grove.py), and the woodshed a lumberyard puts up among
 them (tools/folio/woodshed.py), and exports them as GLB, painted on their points as the towers are.
 
 Each tree k is tree<k>_lod0 and tree<k>_lod1 standing, tree<k>_stump, and tree<k>_felled_lod0 and _lod1, all that a
 felling brings down. The finest standing level's extras give its trunk's radius a metre up, `trunk`, and its height,
 `tall`; the finest felled level's give where it is cut through, `cut` (Godot's metres, from the tree's foot), how far
-its crown reaches from there, `reach`, and how far out from its trunk, `crown`. The woodshed is `shed`, its woodpile
-`pile0` and up, a tier each, and its chopping block `block`. scripts/lumber_node.gd stands the trees, fells them and
-grows them again; scripts/lumberyard.gd puts up the rest.
+its crown reaches from there, `reach`, and how far out from its trunk, `crown`. The woodshed is `shed` and its
+woodpile `pile0` and up, a tier each. scripts/lumber_node.gd stands the trees, fells them and grows them again;
+scripts/lumberyard.gd puts up the shed.
 
   blender --background --python build_grove.py -- [--out folio_grove.glb] [--shots dir]
 
@@ -68,7 +68,6 @@ def main():
         mesh, _ = grove.tree(spec, 0, "stump")
         stumps.append(mesh_object("tree%d_stump" % k, mesh, look))
     yard.append(mesh_object("shed", woodshed.shed(), look))
-    yard.append(mesh_object("block", woodshed.block(), look))
     for k in range(woodshed.TIERS):
         yard.append(mesh_object("pile%d" % k, woodshed.tier(k), look))
     made = trees + felled + stumps + yard
@@ -97,11 +96,9 @@ def main():
         only(stumps + row)
         bl.turnaround(os.path.join(opt("--shots"), "grove_felled.png"), [(0, 20), (-60, 35)], (0.0, -1.0, 3.2), 22.0,
                       (1600, 860), lights, 24)
-        for ob in yard:
-            ob.location = (-1.45, -0.75, 0.0) if ob.name == "block" else (0.0, 0.0, 0.0)
         only(yard)
-        bl.turnaround(os.path.join(opt("--shots"), "woodshed.png"), [0, (-35, 20), (-120, 15)], (0.0, -0.3, 1.0), 3.6,
-                      (900, 820), bl.studio((2.6, 1.2, 2.4), (300, 100, 260)), 24)
+        bl.turnaround(os.path.join(opt("--shots"), "woodshed.png"), [0, (-35, 20), (-150, 15)], (0.0, 0.0, 0.62), 2.2,
+                      (900, 820), bl.studio((1.6, 0.8, 1.5), (300, 100, 260)), 24)
         for ob in made:
             ob.location = (0.0, 0.0, 0.0)
             ob.hide_render = False

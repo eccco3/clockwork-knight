@@ -6,10 +6,10 @@ extends RefCounted
 ##
 ## A style may depart from the realistic build in everything it draws: its figures' scenes with their own models,
 ## rigs, clips and animation trees (figure), the ground, the grass, the sky, the fog and the lighting (ground, tuft,
-## air, haze, glow), the sprays a blow throws (dress), and what is drawn over the whole screen (compositor, lens,
-## overlay). Across styles stay the layout of each scene, the figures' sizes in play (heights and hit volumes),
-## their counts, the scripts that move and fight them, and the budget (dev/siege.gd's BUDGET, a total for each
-## figure whatever its skeleton or shapes).
+## air, haze, glow), the sprays a blow throws (dress), how things fade from sight (fade), and what is drawn over the
+## whole screen (compositor, lens, overlay). Across styles stay the layout of each scene, the figures' sizes in play
+## (heights and hit volumes), their counts, the scripts that move and fight them, and the budget (dev/siege.gd's
+## BUDGET, a total for each figure whatever its skeleton or shapes).
 ##
 ## Whatever is built asks Style.now() as it is built.
 
@@ -99,6 +99,14 @@ func overlay() -> ShaderMaterial:
 ## blow, so what dresses it is made once and shared; it may change its mesh, look, amount, sizes and flight.
 func dress(_made: Node3D, _kind: StringName) -> void:
 	pass
+
+
+## Fades out what `made` draws, dressed as dress() left it, by `gone`: 0 as dressed, 1 out of sight, as a felled
+## tree fades as it falls (scripts/lumber_node.gd). What only casts a shadow is left to whatever made it.
+func fade(made: Node3D, gone: float) -> void:
+	for shown: GeometryInstance3D in made.find_children("*", "GeometryInstance3D", true, false):
+		if shown.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			shown.transparency = gone
 
 
 ## Finishes `scene`, of `kind`, once it is built: draws the lens and the overlay over it and dress()es it. Under a

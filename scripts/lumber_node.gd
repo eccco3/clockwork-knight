@@ -3,25 +3,23 @@ extends ResourceNode
 ## A lumber node: a grove of six trees (tools/folio/build_grove.py) packed close in a ragged round of darkened earth
 ## `radius` metres across its middle, twice a tower's base across its diagonal (Tower's span 0.82: 2 x 0.82 x
 ## sqrt 2), which the Style draws on the ground (Folio: styles/folio/ground.gdshader). It stands where it is put,
-## each tree on its parent's ground where the parent has height(x, z). Whatever lays the ground leaves the rounds
-## bare() bare of grass, the earth's and the yard's, where a lumberyard puts its woodshed: dev/siege.gd passes them
-## to Outdoors.clearings.
+## each tree on its parent's ground where the parent has height(x, z). Whatever lays the ground leaves the round
+## bare() bare of grass: dev/siege.gd passes it to Outdoors.clearings.
 ##
-## Lumber comes from it only through a lumberyard (scripts/lumberyard.gd): it is a build site (BuildMenu.SITES)
-## whose builds() offer one until it is built. The knight can't fell its trees, and walks round their trunks.
+## Lumber comes from it only through a lumberyard (scripts/lumberyard.gd), which stands all within its round: it is
+## a build site (BuildMenu.SITES) whose builds() offer one until it is built, its woodshed in the gap on the rim
+## that shed_at() says. The knight can't fell its trees, and walks round their trunks.
 ##
 ## It joins GROUP. Each tree is a Node3D of trees(), holding its two detail levels and a shadow caster, its stump,
 ## its felled top and its trunk's body. A tree stands until fell() brings it down along a way fall_way() found
-## clear; it falls about its cut, `fallen` as it comes to rest, and lies whole while take() takes it a share at a
-## time; once all is taken what is left sinks slowly away, `cleared` once it is gone; its stump stands a while, then
-## a new tree springs from it and grows, `grown` once it stands. life() says where each tree is in that; shake()
-## shivers one at a blow.
+## clear; it falls about its cut, out of the grove, and fades as it falls (Style.fade), gone just before it would
+## meet the ground, `fallen` as it goes; its stump stands a while, then a new tree springs from it and grows,
+## `grown` once it stands. life() says where each tree is in that; shake() shivers one at a blow.
 
 signal fallen(tree: int)
-signal cleared(tree: int)
 signal grown(tree: int)
 
-enum { STANDING, FALLING, LYING, STUMP, GROWING }
+enum { STANDING, FALLING, STUMP, GROWING }
 
 const MODEL := preload("res://assets/models/folio_grove.glb")
 const GROUP := &"lumber_nodes"
@@ -29,19 +27,19 @@ const GROUP := &"lumber_nodes"
 ## the k-th is the model's tree k.
 const STANDS := [[Vector2(0.08, 0.04), 0.0], [Vector2(0.39, 1.45), -75.0], [Vector2(1.42, 0.07), -3.0],
 	[Vector2(0.51, -1.41), 70.0], [Vector2(-1.11, -0.93), 140.0], [Vector2(-1.30, 0.75), 210.0]]
+## Where a lumberyard's woodshed stands: in the gap on the rim between the last tree and the second, its middle so
+## many degrees round from +Z toward +X and so many metres from the middle, its front to the middle.
+const SHED := Vector2(337.5, 1.98)
 ## Metres from the camera where the trees go coarse.
 const COARSE := 26.0
 ## The trunk's body: as tall as this, and this much wider than the trunk.
 const BODY := Vector2(4.0, 0.06)
-## Where a lumberyard puts its woodshed, metres from the middle, and the round about it kept bare.
-const YARD := 3.7
-const YARD_BARE := 2.2
-## A falling tree: gravity, how much of its speed it keeps as it bounces, and how slow it comes to rest.
+## How far along a tree from where it is cut its crown begins: tools/folio/grove.py's CROWN_FLOOR less its CUT.
+const CROWN_FROM := 2.2
+## A falling tree: gravity, and the shares of the way down at which it begins to fade and has faded away, just
+## short of the ground. Past half faded it casts no shadow.
 const GRAVITY := 9.8
-const BOUNCE := 0.22
-const SETTLES := 0.6
-## Seconds a felled tree takes to sink away once take() has taken all of it.
-const SINKS := 6.0
+const FADES := Vector2(0.12, 0.9)
 ## Seconds a stump stands before a new tree springs from it; seconds the tree takes to grow, from the share of its
 ## height it starts at; how deep the stump sinks, from three tenths of the way through its growing to eight.
 const STUMP_STANDS := 12.0
@@ -49,9 +47,6 @@ const GROWS := 45.0
 const SAPLING := 0.06
 const STUMP_SINK := 0.9
 
-## Degrees round from +Z toward +X where a lumberyard built here puts its woodshed: along the slope, off the fall
-## of the ground, clear of the trees and of whatever stands near.
-@export var yard := 90.0
 ## What the build menu calls it.
 var title := "Lumber node"
 
@@ -60,6 +55,7 @@ class Stand:
 	var tree: Node3D
 	var whole: Node3D
 	var top: Node3D
+	var caster: Node3D  ## what casts the felled top's shadow
 	var stump: MeshInstance3D
 	var life := STANDING
 	var t := 0.0
@@ -71,9 +67,7 @@ class Stand:
 	var angle := 0.0
 	var spin := 0.0
 	var rest := PI * 0.5
-	var butt := Vector3.ZERO  ## where its cut end comes to rest
-	var taken := 0.0
-	var sunk := 0.0
+	var butt := Vector3.ZERO  ## where its cut end would come to rest
 	var shake := 0.0
 	var shake_t := 0.0
 	var shake_axis := Vector3.RIGHT
@@ -84,19 +78,19 @@ var _stands: Array[Stand] = []
 var _yard: Node3D
 
 
-## The rounds to leave bare of grass about where it stands in its parent, as Outdoors.clearings takes them: the
-## earth, wider by its trodden fringe, and the yard.
+## The round to leave bare of grass about where it stands in its parent, as Outdoors.clearings takes it: the earth,
+## wider by its trodden fringe.
 func bare() -> Array[Vector3]:
-	var at := yard_at(position)
-	return [Vector3(position.x, position.z, radius * (1.0 + RAGGED) * 1.2), Vector3(at.x, at.z, YARD_BARE)]
+	return [Vector3(position.x, position.z, radius * (1.0 + RAGGED) * 1.2)]
 
 
-## Where a lumberyard's woodshed stands, about `middle`, by default the node's own place in the world.
-func yard_at(middle := Vector3.INF) -> Vector3:
-	if middle == Vector3.INF:
-		middle = global_position
-	var a := deg_to_rad(yard)
-	return middle + Vector3(sin(a), 0.0, cos(a)) * YARD
+## Where a lumberyard's woodshed stands, on the ground, and the way it faces, its +Z to the middle: SHED.
+func shed_at() -> Transform3D:
+	var a := deg_to_rad(SHED.x)
+	var at := global_transform * (Vector3(sin(a), 0.0, cos(a)) * SHED.y)
+	at.y = ground(at)
+	var inward := global_position - at
+	return Transform3D(Basis(Vector3.UP, atan2(inward.x, inward.z)), at)
 
 
 func _init() -> void:
@@ -134,6 +128,7 @@ func _ready() -> void:
 		var coarse: MeshInstance3D = model.find_child("tree%d_felled_lod1" % k)
 		var levels := _levels(s.top, "Levels", felled.mesh, coarse.mesh)
 		levels.position = -s.cut
+		s.caster = levels.get_node(^"Shadow")
 		s.stump = MeshInstance3D.new()
 		s.stump.name = "Stump"
 		s.stump.mesh = (model.find_child("tree%d_stump" % k) as MeshInstance3D).mesh
@@ -222,22 +217,6 @@ func trunk(k: int) -> float:
 	return _stands[k].trunk
 
 
-## How far its crown reaches out from its trunk, as tall as it has grown.
-func crown(k: int) -> float:
-	return _stands[k].crown * _stands[k].whole.scale.x
-
-
-## How far its crown reaches from where it is cut.
-func reach(k: int) -> float:
-	return _stands[k].reach
-
-
-## The lying tree's trunk: where its cut end rests, and the way along it, level.
-func lying(k: int) -> Array[Vector3]:
-	var s := _stands[k]
-	return [s.top.global_position, s.way]
-
-
 ## Shivers tree k as a blow lands on it from `way`.
 func shake(k: int, way: Vector3) -> void:
 	var s := _stands[k]
@@ -250,9 +229,10 @@ func shake(k: int, way: Vector3) -> void:
 	set_process(true)
 
 
-## A way tree k may fall along without its crown sweeping through another tree's, a lying tree, or any round of
-## `clear`, each (x, z, radius) in the world: `first` if it is given and clear, else outward from the middle, then
-## turned further and further off; Vector3.ZERO if there is none.
+## A way tree k may fall along without its crown sweeping through another tree's, as that stands once grown, nor
+## its trunk or its crown through any round of `clear`, each (x, z, radius) in the world: `first` if it is given
+## and clear, else outward from the middle, then turned further and further off; Vector3.ZERO if there is none.
+## A way found clear stays clear while the tree is felled, but for what moves in `clear`.
 func fall_way(k: int, clear: Array[Vector3] = [], first := Vector3.ZERO) -> Vector3:
 	var s := _stands[k]
 	if s.life != STANDING:
@@ -274,28 +254,28 @@ func fall_way(k: int, clear: Array[Vector3] = [], first := Vector3.ZERO) -> Vect
 	return Vector3.ZERO
 
 
+## Whether tree k falling along `way` keeps clear: its crown of the other trees' crowns, grown or to be, and its
+## trunk, up to where its crown begins, and its crown beyond of every round of `clear`.
 func _clear(k: int, way: Vector3, clear: Array[Vector3]) -> bool:
 	var s := _stands[k]
 	var a := Vector2(foot(k).x, foot(k).z)
-	var b := a + Vector2(way.x, way.z) * (s.reach + 0.3)
+	var along := Vector2(way.x, way.z).normalized()
+	var b := a + along * (s.reach + 0.3)
+	var knee := a + along * minf(CROWN_FROM, s.reach)
 	for j in _stands.size():
 		var o := _stands[j]
 		if j == k:
 			continue
 		var p := Vector2(foot(j).x, foot(j).z)
-		match o.life:
-			FALLING, LYING:
-				var q := p + Vector2(o.way.x, o.way.z) * (o.reach + 0.3)
-				if _apart(a, b, p, q) < (o.crown + s.crown) * 0.5:
-					return false
-			STUMP:
-				if _off(p, a, b) < 0.45:
-					return false
-			_:
-				if _off(p, a, b) < maxf((crown(j) + s.crown) * 0.55, 0.45):
-					return false
+		if o.life == FALLING:
+			var q := p + Vector2(o.way.x, o.way.z) * (o.reach + 0.3)
+			if _apart(a, b, p, q) < (o.crown + s.crown) * 0.5:
+				return false
+		elif _off(p, a, b) < (o.crown + s.crown) * 0.55:
+			return false
 	for c in clear:
-		if _off(Vector2(c.x, c.y), a, b) < c.z + s.crown * 0.5:
+		var at := Vector2(c.x, c.y)
+		if _off(at, a, knee) < c.z + s.trunk * 1.5 or _off(at, knee, b) < c.z + s.crown * 0.5:
 			return false
 	return true
 
@@ -310,8 +290,8 @@ static func _apart(a: Vector2, b: Vector2, c: Vector2, d: Vector2) -> float:
 	return minf(minf(_off(a, c, d), _off(b, c, d)), minf(_off(c, a, b), _off(d, a, b)))
 
 
-## Brings tree k down along `way`, level: it falls about its cut, its cut end sliding off the stump, and comes to
-## rest on the ground, propped on its crown.
+## Brings tree k down along `way`, level: it falls about its cut, its cut end sliding off the stump, and fades as
+## it goes, out of sight just before it would rest on the ground, propped on its crown.
 func fell(k: int, way: Vector3) -> void:
 	var s := _stands[k]
 	if s.life != STANDING:
@@ -320,8 +300,6 @@ func fell(k: int, way: Vector3) -> void:
 	s.life = FALLING
 	s.angle = 0.05
 	s.spin = 0.25
-	s.taken = 0.0
-	s.sunk = 0.0
 	s.butt = foot(k) + s.way * (s.trunk * 2.4 + 0.12)
 	s.butt.y = ground(s.butt) + s.trunk * 1.15
 	s.rest = _rest(s)
@@ -331,12 +309,14 @@ func fell(k: int, way: Vector3) -> void:
 	s.stump.visible = true
 	s.stump.position = Vector3.ZERO
 	s.top.visible = true
+	s.caster.visible = true
+	Style.now().fade(s.top, 0.0)
 	_place(s)
 	set_process(true)
 
 
-## The angle from upright at which a tree falling along its way comes to rest: where its trunk or its crown, seen as
-## a few round sections along it, first meets the ground.
+## The angle from upright at which a tree falling along its way would come to rest: where its trunk or its crown,
+## seen as a few round sections along it, first meets the ground.
 func _rest(s: Stand) -> float:
 	for degrees in range(40, 126, 2):
 		var a := deg_to_rad(degrees)
@@ -348,20 +328,11 @@ func _rest(s: Stand) -> float:
 	return deg_to_rad(125.0)
 
 
-## Takes `share` of lying tree k away; once all of it is taken, the rest sinks away.
-func take(k: int, share: float) -> void:
-	var s := _stands[k]
-	if s.life == LYING:
-		s.taken = minf(s.taken + share, 1.0)
-		set_process(true)
-
-
 func _place(s: Stand) -> void:
 	var cut := s.tree.global_transform * s.cut
 	var pivot := cut.lerp(s.butt, smoothstep(0.5, 1.0, s.angle / s.rest))
-	pivot.y -= s.sunk * (s.crown * 2.0 + 0.5)
 	var turn := Basis(Vector3.UP.cross(s.way).normalized(), s.angle)
-	s.top.global_transform = Transform3D(turn * s.tree.global_basis.scaled(Vector3.ONE * (1.0 - 0.3 * s.sunk)), pivot)
+	s.top.global_transform = Transform3D(turn * s.tree.global_basis, pivot)
 
 
 func _process(dt: float) -> void:
@@ -383,25 +354,17 @@ func _process(dt: float) -> void:
 		match s.life:
 			FALLING:
 				s.spin += 1.5 * GRAVITY / s.reach * sin(s.angle) * dt
-				s.angle += s.spin * dt
-				if s.angle >= s.rest:
-					s.angle = s.rest
-					s.spin = -s.spin * BOUNCE
-					if -s.spin < SETTLES:
-						s.spin = 0.0
-						s.life = LYING
-						s.t = 0.0
-						fallen.emit(k)
+				s.angle = minf(s.angle + s.spin * dt, s.rest)
+				var down := s.angle / s.rest
+				Style.now().fade(s.top, smoothstep(FADES.x, FADES.y, down))
+				s.caster.visible = down < lerpf(FADES.x, FADES.y, 0.5)
 				_place(s)
-			LYING:
-				if s.taken >= 1.0 - 1e-4:
-					s.sunk = move_toward(s.sunk, 1.0, dt / SINKS)
-					_place(s)
-					if s.sunk >= 1.0:
-						s.top.visible = false
-						s.life = STUMP
-						s.t = 0.0
-						cleared.emit(k)
+				if down >= FADES.y:
+					s.top.visible = false
+					Style.now().fade(s.top, 0.0)
+					s.life = STUMP
+					s.t = 0.0
+					fallen.emit(k)
 			STUMP:
 				if s.t >= STUMP_STANDS:
 					s.life = GROWING

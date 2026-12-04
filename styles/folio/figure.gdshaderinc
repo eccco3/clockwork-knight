@@ -10,6 +10,8 @@
 // With FACE defined (styles/folio/face.gdshader), a realistic face is lit as the egg of its broad form and an eye
 // as its gaze: lit as sculpted, eyelids, nose and lips fold into lines and break the shade up. Paint and the iris
 // draw the features. Only faces pay for it.
+//
+// With FADING defined (styles/folio/fading.gdshader), it is see-through by its `fade`, 0 not at all.
 #include "res://styles/folio/ink.gdshaderinc"
 
 uniform bool points = true;
@@ -24,6 +26,9 @@ uniform sampler2D paint_tex : source_color, hint_default_white, repeat_disable;
 uniform vec3 paint_origin = vec3(0.0);
 uniform vec3 paint_size = vec3(0.0);
 instance uniform vec3 tint : source_color = vec3(1.0);
+#ifdef FADING
+instance uniform float fade = 0.0;
+#endif
 
 #ifdef FACE
 // The face's broad form, an egg's middle and half axes where its paint is placed (x to the figure's left, y back,
@@ -107,6 +112,9 @@ void fragment() {
 	vec3 ny = dFdy(NORMAL);
 	float code = points ? COLOR.a : part;
 	ROUGHNESS = sqrt(max(code * code - min(2.0 * limiter.x * (dot(nx, nx) + dot(ny, ny)), limiter.y), 0.0));
+#ifdef FADING
+	ALPHA = 1.0 - fade;
+#endif
 }
 
 void light() {
