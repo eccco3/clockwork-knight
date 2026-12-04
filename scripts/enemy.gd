@@ -18,6 +18,11 @@ extends Node3D
 ## it stops altogether. While resting, as a camp's members do (scripts/camp.gd), it seeks no foe but ambles about
 ## its home and stands about there, until woken.
 ##
+## While `raiding`, as a pit's grinners do (scripts/grinner_pit.gd), with no foe it falls on her buildings
+## (Layers.BUILDING_GROUP): the one it has, or the nearest within `sight`, or else the clockwork core, which it makes
+## for. It attacks a building's nearest wall as it would a foe standing WALL beyond it, and keeps at it while no foe
+## comes in sight, for none can yet be harmed. climb_out() has it climb out of the ground where it stands first.
+##
 ## The Style in use may bring its own scene of the kind, on any rig. This script asks of it the AnimationTree
 ## described above with its clips' markers and root motion, and one Skeleton3D; where its bones are not the
 ## kind's own, the scene's root says so in metadata: `flesh` and `jolted`, as the kind's own say them, and
@@ -55,6 +60,15 @@ const SHOVE_TIME := 0.2
 const MILL_GAIT := 0.45
 const MILL_STANDS := Vector2(3.0, 10.0)
 const MILL_GIVES_UP := 6.0
+## Metres beyond a building's wall that it reckons its reach to, as it reckons a foe's to her middle.
+const WALL := 0.3
+## Its kind's clip of climbing out of a pit's shaft (climb_out), and the marker on it by which it is up on the rim.
+const CLIMB := &"Climb"
+const OUT := &"out"
+## Fallen, one of a crowd lies LIES seconds, then sinks SINK metres out of sight in SINKS seconds (bury).
+const LIES := 5.0
+const SINKS := 3.0
+const SINK := 1.4
 
 ## Its kind's scene.
 @export var model: PackedScene
@@ -70,6 +84,9 @@ const MILL_GIVES_UP := 6.0
 var resting := false
 ## Whom it fights, a foe's Health. When it has none or that one dies, it takes the nearest foe within `sight`.
 var target: Health
+## Whether it falls on her buildings while it has no foe, and the building it falls on or makes for.
+var raiding := false
+var raided: Node3D
 var health := Health.new()
 
 ## Each kind's own, set in its _init(): the harm it takes before it dies; its body, for blocking others and for
@@ -122,6 +139,7 @@ var _home := Vector3.ZERO
 var _roam := 0.0
 var _mill_to := Vector3.INF
 var _mill_left := 0.0
+var _climbing := false
 
 
 func _ready() -> void:
@@ -184,6 +202,8 @@ func _process(dt: float) -> void:
 	if step <= 0.0:
 		return
 	_clock += step
+	if _climbing:
+		_climbed()
 	if not health.alive():
 		if not is_nan(_fall_yaw):
 			rotation.y = rotate_toward(rotation.y, _fall_yaw, fall_turn * step)
@@ -234,6 +254,8 @@ func revive() -> void:
 	_jolt = Vector2.ZERO
 	_jolt_rate = Vector2.ZERO
 	resting = false
+	raided = null
+	_climbing = false
 	_body.collision_layer = Layers.CHARACTERS
 	_box.collision_layer = Layers.HURTBOXES
 	gait = 0.0
@@ -257,6 +279,41 @@ func rest(home: Vector3, roam: float) -> void:
 func wake() -> void:
 	resting = false
 	_look = 0.0
+
+
+## Has it climb out of the ground where it stands, if its kind has the clip for it (CLIMB): out of the fighters, with
+## no body or hurtbox to meet, until it is up on the rim.
+func climb_out() -> void:
+	if not _clips.has_animation(CLIMB):
+		return
+	_climbing = true
+	health.remove_from_group(Health.FIGHTERS)
+	_body.collision_layer = 0
+	_box.collision_layer = 0
+	_playback.start(CLIMB)
+	_tree.advance(0.0)
+
+
+## Has it, fallen, lie LIES seconds, sink SINK metres out of sight in SINKS seconds and be laid by, then calls
+## `then`, if given.
+func bury(then := Callable()) -> void:
+	var rest := create_tween()
+	rest.tween_interval(LIES)
+	rest.tween_callback(set_process.bind(false))
+	rest.tween_property(self, "position:y", -SINK, SINKS).as_relative()
+	rest.tween_callback(lay_by)
+	if then.is_valid():
+		rest.tween_callback(then)
+
+
+## Ends its climb once it is up on the rim, past the clip's OUT, or the climb is over.
+func _climbed() -> void:
+	if move() == CLIMB and not _within(OUT, &""):
+		return
+	_climbing = false
+	health.add_to_group(Health.FIGHTERS)
+	_body.collision_layer = Layers.CHARACTERS
+	_box.collision_layer = Layers.HURTBOXES
 
 
 func flinch() -> void:
@@ -324,9 +381,13 @@ func _fight(step: float) -> void:
 	if _look <= 0.0 or (target and not target.alive()):
 		_look = LOOK_EVERY
 		_choose_target()
+		if raiding and not target:
+			_choose_raided()
 	var to := Vector3.ZERO
 	if target:
 		to = (target.figure().global_position - global_position) * Vector3(1, 0, 1)
+	elif raiding and is_instance_valid(raided):
+		to = (raided.approach(global_position, -WALL) - global_position) * Vector3(1, 0, 1)
 	var now := move()
 	if now == &"Gait":
 		_close_on(to, step)
@@ -370,6 +431,21 @@ func _choose_target() -> void:
 		if other.alive() and health.foe(other) and far < nearest:
 			nearest = far
 			target = other
+
+
+## Keeps the building it falls on; else takes the nearest of her buildings within `sight`, by its walls, or else
+## the clockwork core.
+func _choose_raided() -> void:
+	var core := ClockworkCore.of(self)
+	if is_instance_valid(raided) and raided.is_inside_tree() and raided != core:
+		return
+	raided = core
+	var nearest := sight
+	for building: Node3D in get_tree().get_nodes_in_group(Layers.BUILDING_GROUP):
+		var far := global_position.distance_to(building.approach(global_position, 0.0))
+		if building != core and far < nearest:
+			nearest = far
+			raided = building
 
 
 ## Goes at the target until it is well within reach, and starts whichever attack is ready, in reach and faced, if
@@ -442,7 +518,7 @@ func _travel(step: float) -> void:
 		travel *= _warp
 	_shove_t = maxf(_shove_t - step, 0.0)
 	global_position += travel + _shove * (_shove_t / SHOVE_TIME) * step
-	if health.alive():
+	if health.alive() and not _climbing:
 		_keep_clear()
 	_stand()
 

@@ -88,6 +88,10 @@ func _rounds() -> Array[Vector3]:
 	return rounds
 
 
+func approach(from: Vector3, clear: float) -> Vector3:
+	return beside(_shed, Vector2(SHED_BODY.x, SHED_BODY.z), from, clear)
+
+
 ## Where a lumberjack at `here` bound for `to` heads: straight there, or, while the woodshed stands in the way, for
 ## the next corner of the shorter way round it, ROUND clear of its posts.
 func toward(here: Vector3, to: Vector3) -> Vector3:

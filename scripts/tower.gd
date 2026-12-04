@@ -1,7 +1,8 @@
 class_name Tower
 extends Node3D
 ## A tower that shoots for its `side`: the model of its kind, which it aims and whose clips it plays. It stands
-## where it is put, facing along its +Z, and blocks whoever walks into it.
+## where it is put, facing along its +Z, and blocks whoever walks into it. It is one of her buildings
+## (Layers.BUILDING_GROUP).
 ##
 ## It keeps a target, the nearest foe within `reach` that it _wants() and that its missile's arc reaches over the
 ## ground, turns its turret and tips its cradle to the arc that will carry a missile thrown at `speed` to where
@@ -128,8 +129,17 @@ func _ready() -> void:
 	_dress()
 
 
+func _enter_tree() -> void:
+	add_to_group(Layers.BUILDING_GROUP)
+
+
 func _exit_tree() -> void:
 	_bodies.erase(_body.get_rid())
+
+
+## The nearest place to `from` `clear` metres out from its body, as Layers.BUILDING_GROUP has it.
+func approach(from: Vector3, clear: float) -> Vector3:
+	return Works.beside(self, Vector2.ONE * span, from, clear)
 
 
 ## The mesh of the missile its model brings.

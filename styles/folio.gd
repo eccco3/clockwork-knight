@@ -4,14 +4,14 @@ extends Style
 ## coordinates (styles/folio/ink.gdshaderinc); over the whole view the lens inks contours, folds and the meetings of
 ## parts in uneven lines (styles/folio/lens.gdshader). One material (styles/folio/figure.gdshader) paints its own
 ## grinner and scuttler, drawn after the realistic ones, and its towers, half-timbered follies, the lumber node's
-## grove, a lumberyard's woodshed and its clockwork lumberjacks, the metal node's ores, camps' chests, all built by
-## tools/folio, its round trees, arrows and bombs, and the realistic knight, which keeps her model, each finish
-## repainted from the palette and her face and eyes by its variant styles/folio/face.gdshader, which lights her face
-## as one smooth egg. The ground is a sage meadow in flat patches, the grass a few pen flicks to a tuft, the sky a
-## wash with rows of inked clouds and far hills, blasts opaque puffs and the needles' steam black strokes that wear
-## away into flecks, which the lens inks round. The haze of distance
-## is the paper showing through, as thick as HAZES of the fog each scene asks for. A blow spatters blue-black ink for
-## ichor, and flicks brass sparks and chips of wood off the knight, each inked round by the lens.
+## grove, a lumberyard's woodshed and its clockwork lumberjacks, the metal node's ores, camps' chests and grinner
+## pits, all built by tools/folio, its round trees, arrows and bombs, and the realistic knight, which keeps her
+## model, each finish repainted from the palette and her face and eyes by its variant styles/folio/face.gdshader,
+## which lights her face as one smooth egg. The ground is a sage meadow in flat patches, the grass a few pen flicks
+## to a tuft, the sky a wash with rows of inked clouds and far hills, blasts opaque puffs and the needles' steam
+## black strokes that wear away into flecks, which the lens inks round. The haze of distance is the paper showing
+## through, as thick as HAZES of the fog each scene asks for. A blow spatters blue-black ink for ichor, and flicks
+## brass sparks and chips of wood off the knight, each inked round by the lens.
 ##
 ## No glow and no sky light: the light is all drawn. Over the screen go only the ink and a faint vignette.
 
@@ -259,6 +259,9 @@ func dress(made: Node3D, kind: StringName) -> void:
 			_lay(&"earth", made.global_position, MetalNode.OUT * 0.95, ResourceNode.RAGGED)
 		&"mine", &"miner", &"chest":
 			_built(made)
+		&"grinner_pit":
+			_built(made)
+			_lay(&"earth", made.global_position, GrinnerPit.TRODDEN, GrinnerPit.RAGGED)
 		&"clockwork_core":
 			_built(made)
 			_lay(&"earth", made.global_position, (made as ClockworkCore).radius, ClockworkCore.RAGGED)

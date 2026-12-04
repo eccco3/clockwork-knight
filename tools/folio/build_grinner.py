@@ -18,7 +18,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 from sculpt import bl
 from sculpt.bl import opt
 from grinner.keys import FPS
-from folio import figure, motion, clips, scuttle
+from folio import figure, motion, clips, scuttle, pit
 
 SCUTTLING = opt("--kind", "grinner") == "scuttler"
 KIND, SOLVE = (scuttle.SCUTTLER, scuttle.carried) if SCUTTLING else (clips.GRINNER, motion.solve)
@@ -32,7 +32,11 @@ if SCUTTLING:
 else:
     FULL, STANCE, HIGH = ((0.0, -0.05, 0.64), 1.45, (520, 600)), None, 400
     SHEETS = {"Idle": (16, (-25,), 1.5), "Waddle": (12, (-90, -25), 1.5), "Swipe": (16, (-90, -25), 2.4),
-              "Pounce": (20, (-90,), 2.6), "Flinch": (8, (-90, -25), 1.8), "Death": (16, (-90, -25), 2.6)}
+              "Pounce": (20, (-90,), 2.6), "Flinch": (8, (-90, -25), 1.8), "Death": (16, (-90, -25), 2.6),
+              "Climb": (16, (-90, -25), 2.2)}
+# A clip played in a pit's shaft (tools/folio/pit.py): its sheet cuts the mouth in the ground and reaches down to
+# the shaft's floor.
+SHAFTS = {"Climb": (pit.MOUTH, pit.DEPTH, pit.CLIMBS)}
 ACROSS = 8
 GROUND, GROUND_HIT, GROUND_SHRUG = (0.55, 0.60, 0.45, 1.0), (0.80, 0.25, 0.20, 1.0), (0.25, 0.40, 0.75, 1.0)
 
@@ -58,9 +62,24 @@ def show(obs, one):
         ob.hide_render = ob is not one
 
 
-def turnaround(path, views, scale=FULL[1], at=(0.0, 0.0), res=FULL[2], samples=24):
+def turnaround(path, views, scale=FULL[1], at=(0.0, 0.0, 0.0), res=FULL[2], samples=24):
     lights = bl.studio((2.3, 1.0, 2.2), (260, 90, 240), key=(1.0, 0.97, 0.92))
-    bl.turnaround(path, views, (FULL[0][0] + at[0], FULL[0][1] + at[1], FULL[0][2]), scale, res, lights, samples)
+    bl.turnaround(path, views, np.add(FULL[0], at), scale, res, lights, samples)
+
+
+def ground_for(shaft):
+    """The ground a contact sheet stands the figure on: a slab, with `shaft`'s mouth cut in it and its floor under it
+    if it has one, (radius, depth, how far behind the root its middle lies)."""
+    def slab(x0, x1, y0, y1, z):
+        return [(x, y, z + dz) for dz in (-0.02, 0.0) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+    pieces = [slab(-5, 5, -5, 5, 0.0)]
+    if shaft:
+        r, depth, behind = shaft
+        pieces = [slab(-5, 5, -5, behind - r, 0.0), slab(-5, 5, behind + r, 5, 0.0), slab(-5, -r, behind - r, behind + r, 0.0),
+                  slab(r, 5, behind - r, behind + r, 0.0), slab(-r, r, behind - r, behind + r, -depth)]
+    box = [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
+    return bl.to_object("ground", [p for piece in pieces for p in piece],
+                        [tuple(8 * k + i for i in quad) for k in range(len(pieces)) for quad in box])
 
 
 def stand(skeleton):
@@ -75,13 +94,15 @@ def contact_sheet(path, skeleton, action):
     """A clip at even steps, left to right in rows of ACROSS, view after view; the camera keeps pace with the
     root, and the ground reddens while the hit window is open and blues while blows are shrugged off."""
     steps, views, scale = SHEETS[action.name]
-    ground = bl.to_object("ground", [(x, y, z) for z in (-0.02, 0) for x, y in ((-5, -5), (5, -5), (5, 5), (-5, 5))],
-                          [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)])
+    shaft = SHAFTS.get(action.name)
+    ground = ground_for(shaft)
     ground.data.materials.append(bl.clay("ground", base=GROUND[:3], rough=0.9, vertex_color=False))
     colour = ground.data.materials[0].node_tree.nodes["Principled BSDF"].inputs["Base Color"]
     motion.use(skeleton, action)
     end = action.frame_range[1]
-    res = (int(200 * scale), HIGH)
+    sunk = shaft[1] if shaft else 0.0
+    res = (int(200 * scale), HIGH + int(200 * sunk))
+    framed = max(scale, res[1] / 200.0)
     strips = []
     for k in range(steps):
         frame = round(k * end / (steps if action.name in KIND.loops else steps - 1))
@@ -90,7 +111,7 @@ def contact_sheet(path, skeleton, action):
                                 GROUND_SHRUG if KIND.within(action.name, frame / FPS, "shrug", "heed") else GROUND)
         root = skeleton.pose.bones["root"].head
         ground.location = (root.x, root.y, 0.0)
-        turnaround(path + ".step.png", views, scale, (root.x, root.y), res, 8)
+        turnaround(path + ".step.png", views, framed, (root.x, root.y, -sunk / 2.0), res, 8)
         strips.append(bl.read_image(path + ".step.png"))
     os.remove(path + ".step.png")
     blank = np.tile(strips[0][:1, :1], (strips[0].shape[0], res[0], 1))

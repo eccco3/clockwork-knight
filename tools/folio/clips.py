@@ -2,11 +2,13 @@
 still. It waddles in short quick steps at the realistic grinner's pace over the ground, rocking from foot to foot
 with its arms swinging; idle, it rubs its claws and looks about with a twitch of its head. Its moves keep the
 realistic grinner's lengths and marks, so that it fights at the same pace, and spend them their own way: a hop and
-a double slap from overhead, a frog's leap, a jerk back, and a sit-down and topple to die.
+a double slap from overhead, a frog's leap, a jerk back, and a sit-down and topple to die. Its own move, Climb,
+hauls it up out of a grinner pit's shaft (tools/folio/pit.py) onto the rim, where its root stands throughout.
 """
 import numpy as np
 from grinner.keys import Curve, Kind, held, twice, swaying, at, glide, thrown, trod, sided, both
 from .figure import WRIST
+from .pit import MOUTH, DEPTH, CLIMBS
 
 BEARING = dict(sided(dict(elbow_out=-10.0), dict(elbow_out=-13.0)), head_roll=4.0)
 CARRIED = Curve((0.0, 0.0), (0.4, 0.45), (0.8, 0.95), (1.0, 1.0), loop=False)
@@ -292,5 +294,83 @@ def death(t):
     return borne(out)
 
 
-MOVES = {"Pounce": (pounce, 1.9, POUNCE), "Swipe": (swipe, 1.2, SWIPE), "Flinch": (flinch, 0.6, {}), "Death": (death, 2.4, {})}
+# ---------------------------------------------------------------- climb: up out of a pit's shaft onto its rim
+
+def kept(*keys):
+    """Keys in seconds of a move that need not begin at rest."""
+    return Curve(*keys, loop=False)
+
+
+SHAFT = -CLIMBS                                  # the shaft's middle, behind the root, where it stands once out
+EDGE = SHAFT + MOUTH                             # the shaft's near edge, which it climbs
+FLOOR = -DEPTH
+CLIMB = dict(out=2.1)                            # up on the rim, it can be struck
+HAUL = dict(hips_fwd=kept((0.0, SHAFT + 0.05), (0.38, SHAFT), (0.58, EDGE - 0.3), (0.75, EDGE - 0.24), (1.0, EDGE - 0.27),
+                          (1.55, EDGE - 0.2), (2.0, EDGE - 0.04), (2.4, EDGE + 0.12), (2.85, 0.0)),
+            hips_up=kept((0.0, FLOOR - 0.2), (0.38, FLOOR - 0.3), (0.58, FLOOR + 0.25), (0.75, FLOOR + 0.16), (1.0, FLOOR + 0.22),
+                         (1.55, -0.72), (2.0, -0.45), (2.4, -0.3), (2.75, 0.03), (3.1, 0.0)),
+            hips_pitch=kept((0.0, 15.0), (0.38, 25.0), (0.58, 0.0), (0.75, 5.0), (1.0, 10.0), (1.55, 35.0), (2.0, 40.0), (2.4, 30.0),
+                            (2.8, -4.0), (3.1, 0.0)),
+            hips_roll=kept((0.75, 0.0), (0.9, 6.0), (1.1, -5.0), (1.3, 5.0), (1.5, -3.0), (1.8, 6.0), (2.2, -4.0), (2.6, 0.0)),
+            hips_x=kept((1.5, 0.0), (1.8, 0.03), (2.2, -0.02), (2.6, 0.0)),
+            spine_pitch=kept((0.0, 5.0), (0.38, 10.0), (0.58, -5.0), (1.0, 5.0), (1.55, 12.0), (2.0, 10.0), (2.4, 8.0), (2.8, -2.0),
+                             (3.1, 0.0)),
+            chest_pitch=kept((0.0, -5.0), (0.38, 0.0), (0.58, -10.0), (0.75, 5.0), (1.0, 8.0), (1.55, 20.0), (2.0, 15.0),
+                             (2.4, 10.0), (2.8, -3.0), (3.1, 0.0)),
+            neck_pitch=kept((0.0, -25.0), (0.38, -30.0), (0.58, -20.0), (0.75, -10.0), (1.0, -15.0), (1.55, -30.0), (2.0, -30.0),
+                            (2.4, -20.0), (2.8, 0.0)),
+            head_pitch=kept((0.0, -30.0), (0.38, -35.0), (0.58, -25.0), (0.75, -5.0), (1.0, -10.0), (1.55, -25.0), (2.0, -25.0),
+                            (2.4, -15.0), (2.8, 5.0), (3.1, 0.0)),
+            head_yaw=kept((2.5, 0.0), (2.62, 14.0), (2.74, -12.0), (2.86, 8.0), (3.0, 0.0)))
+
+
+def _gripping(catch, lift, plant, late):
+    """A hand's way up: down by its knees, thrust up to catch the rim at `catch`, planted there until `lift`, then
+    planted again further on at `plant`, and hung at its side once she stands; `late` delays all of it."""
+    return dict(reach(kept, (0.0, 0.2, SHAFT + 0.25, FLOOR + 0.45), (0.38 + late, 0.22, SHAFT + 0.15, FLOOR + 0.25),
+                      (0.5 + late, 0.2, EDGE - 0.12, -0.35), (catch, 0.22, EDGE + 0.08, 0.07), (catch + 0.06, 0.22, EDGE + 0.08, 0.05),
+                      (lift, 0.22, EDGE + 0.08, 0.05), (plant - 0.1, 0.2, EDGE + 0.35, 0.12), (plant, 0.2, EDGE + 0.42, 0.05),
+                      (2.45 + late, 0.2, EDGE + 0.42, 0.05), (2.8 + late, *HUNG)),
+                hand_pitch=kept((0.0, 30.0), (0.38 + late, 20.0), (0.5 + late, 160.0), (catch, 80.0), (lift, 75.0),
+                                (plant - 0.1, 80.0), (plant, 95.0), (2.45 + late, 90.0), (2.8 + late, 0.0)),
+                claw=kept((0.0, 0.0), (0.38 + late, -10.0), (0.55 + late, -30.0), (catch + 0.02, 40.0), (lift, 40.0),
+                          (plant - 0.08, -10.0), (plant, 30.0), (2.45 + late, 30.0), (2.8 + late, 0.0)),
+                elbow_out=kept((0.0, 30.0), (0.5, 10.0), (0.75, 15.0), (1.3, 50.0), (1.6, 55.0), (2.0, 35.0), (2.4, 30.0),
+                               (2.8 + late, 0.0)),
+                elbow_up=kept((0.0, 0.0), (0.75, 10.0), (1.3, 40.0), (1.6, 45.0), (2.0, 20.0), (2.4, 10.0), (2.8 + late, 0.0)))
+
+
+def _scrabbling(holds, over, stands):
+    """A foot's way up: on the shaft's floor, kicking at the wall it climbs through `holds` (time, height), over the
+    edge at `over` onto the rim, and a step forward to stand at `stands`."""
+    up = [(0.0, FLOOR), (0.38, FLOOR), (0.6, FLOOR + 0.12)] + list(holds) + [(over - 0.12, 0.12), (over, 0.0),
+                                                                               (stands - 0.22, 0.0), (stands - 0.11, 0.07),
+                                                                               (stands, 0.0)]
+    return dict(foot_up=kept(*up),
+                foot_fwd=kept((0.0, SHAFT + 0.05), (0.38, SHAFT + 0.05), (0.6, EDGE - 0.3), (holds[0][0], EDGE - 0.1),
+                              (over - 0.15, EDGE - 0.12), (over - 0.08, EDGE + 0.02), (over, EDGE + 0.13),
+                              (stands - 0.22, EDGE + 0.13), (stands, 0.0)),
+                foot_pitch=kept((0.0, 0.0), (0.6, 30.0), (holds[0][0], 50.0), (over - 0.15, 45.0), (over - 0.06, 10.0),
+                                (over, 0.0), (stands - 0.11, -15.0), (stands, 0.0)),
+                knee_out=kept((0.0, 40.0), (0.38, 46.0), (0.6, 10.0), (1.0, 20.0), (over - 0.3, 40.0), (over, 55.0),
+                              (stands - 0.22, 50.0), (stands, 0.0)),
+                foot_x=kept((0.0, 0.06), (0.6, 0.0), (over, 0.08), (stands - 0.22, 0.08), (stands, 0.0)))
+
+
+def climb(t):
+    """Crouched on the shaft's floor it looks up and coils, springs and catches the near edge with both claws, hangs
+    kicking at the wall, hauls itself up until its chest folds over the rim, gets its left foot up, then its right,
+    and squats a moment on the rim before it stands, shaking its head."""
+    out = at(HAUL, t)
+    left = dict(at(_gripping(0.62, 1.9, 2.15, 0.0), t), **at(_scrabbling(((0.72, -1.25), (0.86, -1.05), (0.92, -1.12),
+                                                                          (1.1, -0.95), (1.25, -0.78), (1.5, -0.6),
+                                                                          (1.62, -0.5)), 1.9, 2.75), t))
+    right = dict(at(_gripping(0.65, 1.85, 2.0, 0.03), t), **at(_scrabbling(((0.8, -1.3), (0.98, -1.0), (1.2, -0.85),
+                                                                             (1.45, -0.62), (1.95, -0.55)), 2.3, 2.97), t))
+    out.update(sided(left, right))
+    return borne(out)
+
+
+MOVES = {"Pounce": (pounce, 1.9, POUNCE), "Swipe": (swipe, 1.2, SWIPE), "Flinch": (flinch, 0.6, {}), "Death": (death, 2.4, {}),
+         "Climb": (climb, 3.1, CLIMB)}
 GRINNER = Kind("grinner", {"Idle": (idle, 120), "Waddle": (waddle, 40)}, MOVES, {})

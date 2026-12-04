@@ -14,6 +14,11 @@ extends Outdoors
 ## them: each that falls lies a while, sinks away and is laid by. Once a camp's grinners have all fallen, F opens its
 ## chest (scripts/chest.gd) for the lumber in it.
 ##
+## Three grinner pits (scripts/grinner_pit.gd) lie out on the plain at PITS, between the camps, their fronts to the
+## summit. Every so often a walking grinner climbs out of each and makes for the core, falling on her or on her
+## buildings on the way, while fewer than GrinnerPit.CAP of theirs stand. call:pit:<n> puts her by the n-th, as
+## call:site does; call:emerge:<n> has it send one out now, and call:pits:<seconds> sets how often they all do.
+##
 ## Frame time shows at the top right (dev/meter.gd).
 ##
 ## Seven tower sites (scripts/tower_site.gd) stand about the land, three on the hill's flanks near her start and
@@ -31,10 +36,12 @@ extends Outdoors
 ## call:chest:<n> stands her before its chest likewise. tell:Lumberyard:census, or tell:Lumberyard#1:census for the
 ## second built, prints what a lumberyard's trees and lumberjacks are doing.
 ##
-## dev/drive.tscn: call:spawn:<count>[,<from>,<to>] takes the grinners from the camps and scatters <count> awake
-## afresh from <from> to <to> metres round her (by default SCATTER), for the worst of it; call:census prints how
-## many stand and how many of those scuttle and slither, how many near her, how many lie dead, how many are laid by, how many
-## were ever built and how many camps are awake, and how many figures have animated a frame since the last;
+## dev/drive.tscn: call:spawn:<count>[,<from>,<to>] takes the grinners from the camps and the pits and scatters
+## <count> awake afresh from <from> to <to> metres round her (by default SCATTER), for the worst of it; call:census
+## prints how many stand and how many of those scuttle and slither, how many near her, how many lie dead, how many
+## are laid by, how many were ever built and how many camps are awake, and how many figures have animated a frame
+## since the last, and then the same of the pits' grinners, and how many of them are on her, at her other
+## buildings and near the core;
 ## call:blast:<count>[,<metres>] bursts that many harmless blasts at once, evenly round her and <metres> from her
 ## (by default BLAST), the first straight along +Z; call:cadence:<near>,<far> sets the distances of Cadence's rates
 ## for comparing them, and call:rings marks them; call:tally prints what the view holds of each kind of figure;
@@ -84,6 +91,9 @@ const VEIN := [46.0, 26.6, 90.0]
 const CAMPS := [[10.0, 34.4], [82.0, 35.0], [154.0, 34.4], [226.0, 35.0], [298.0, 34.4]]
 ## The grinners that walk round each camp's chest, its scuttlers among them; its snakes come besides.
 const CAMPERS := 9
+## Each grinner pit's place, as the lumber node's: out on the plain between the camps, clear of the nodes and of
+## the camps' wake.
+const PITS := [[118.0, 30.0], [262.0, 30.0], [334.0, 30.0]]
 ## A terrace's level radius, and how far beyond it the ground blends back into the slope; a camp's ground's.
 const TERRACE := 2.0
 const TERRACE_BLEND := 2.5
@@ -100,10 +110,6 @@ enum Kind { WADDLER, SCUTTLER, SNAKE }
 const SIGHT := 80.0
 ## How far from her call:spawn scatters them by default.
 const SCATTER := Vector2(14.0, 28.0)
-## Seconds a fallen waddler lies, then seconds it takes to sink SINK metres out of sight.
-const LIES := 5.0
-const SINKS := 3.0
-const SINK := 1.4
 const NEAR := 12.0  ## metres from her that census() counts as near
 const BLAST := 6.0  ## metres from her that blast() bursts its blasts, each as wide as a lobber's
 ## The budget of each kind of figure in any Style, whatever its skeleton or shapes: for `each` figure at its
@@ -139,6 +145,7 @@ var _hummocks := FastNoiseLite.new()
 ## Each levelled round: its middle at its level, and its level radius and blend.
 var _terraces: Array[Array] = []
 var _vein: MetalNode
+var _pits: Array[GrinnerPit] = []
 var _core: ClockworkCore
 var _pack: Node3D
 var _meter := Meter.new()
@@ -172,11 +179,18 @@ func height(x: float, z: float) -> float:
 		var at: Vector3 = flat[0]
 		var level: Vector2 = flat[1]
 		h = lerpf(h, at.y, 1.0 - smoothstep(level.x, level.x + level.y, Vector2(x - at.x, z - at.z).length()))
-	return _vein.shape(x, z, h) if _vein else h
+	if _vein:
+		h = _vein.shape(x, z, h)
+	for pit in _pits:
+		h = pit.shape(x, z, h)
+	return h
 
 
-func laid(x: float, z: float) -> float:
-	return height(x, z) - (_vein.under(x, z) if _vein else 0.0)
+func under(x: float, z: float) -> float:
+	var by := _vein.under(x, z) if _vein else 0.0
+	for pit in _pits:
+		by += pit.under(x, z)
+	return by
 
 
 ## The tower sites, in TOWERS' order.
@@ -244,6 +258,15 @@ func census() -> void:
 			% [_up, scuttling, snaking, near, NEAR, _down, _gone, _built,
 			camps().filter(func(c: Camp) -> bool: return c.awake).size(), camps().size(), animated])
 	_counted = now
+	var brood := _brood()
+	var up := brood.filter(func(g: Enemy) -> bool: return g.health.alive())
+	var count := func(which: Array, test: Callable) -> int: return which.filter(test).size()
+	print("siege: pits: %d of their grinners standing, of at most %d: %d on her, %d at her other buildings, %d within %.0f m of the core; %d fallen, %d laid by, %d ever made"
+			% [up.size(), GrinnerPit.CAP, count.call(up, func(g: Enemy) -> bool: return g.target != null),
+			count.call(up, func(g: Enemy) -> bool: return not g.target and is_instance_valid(g.raided) and g.raided != _core),
+			count.call(up, func(g: Enemy) -> bool: return _core and _core.approach(g.position, 0.0).distance_to(g.position) < NEAR),
+			NEAR, count.call(brood, func(g: Enemy) -> bool: return g.visible and not g.health.alive()),
+			count.call(brood, func(g: Enemy) -> bool: return not g.visible), brood.size()])
 
 
 func cadence(spec: String) -> void:
@@ -307,7 +330,9 @@ func tally() -> void:
 	for site in sites():
 		if is_instance_valid(site.tower):
 			built.append(site.tower)
-	var figures := {&"waddlers": _pack.get_children(), &"towers": built, &"knight": [_knight()], &"core": [_core] if _core else []}
+	var waddlers := _pack.get_children()
+	waddlers.append_array(_brood())
+	var figures := {&"waddlers": waddlers, &"towers": built, &"knight": [_knight()], &"core": [_core] if _core else []}
 	for kind: StringName in BUDGET:
 		var levels := {}
 		var unseen := 0
@@ -384,6 +409,7 @@ func _raise() -> void:
 	var groves := _place_groves()
 	var camps := _place_camps()
 	var vein := _place_vein()
+	_place_pits()
 	_check_apart()
 	super._ready()
 	add_child(sites)
@@ -392,6 +418,8 @@ func _raise() -> void:
 		add_child(grove)
 	if vein:
 		add_child(vein)
+	for pit in _pits:
+		add_child(pit)
 	if _core:
 		add_child(_core)
 	_pack = Node3D.new()
@@ -583,6 +611,33 @@ func mine() -> void:
 	_vein.build(&"mine")
 
 
+## The grinner pits at PITS, Pit1 on, their fronts to the summit, not yet in the scene, their aprons kept clear of
+## grass. Once placed they shape height().
+func _place_pits() -> void:
+	_pits.clear()
+	for k in PITS.size():
+		var pit := GrinnerPit.new()
+		pit.name = "Pit%d" % (k + 1)
+		pit.position = _at(PITS[k])
+		pit.rotation.y = atan2(-pit.position.x, -pit.position.z)
+		clearings.append_array(pit.bare())
+		_pits.append(pit)
+
+
+func pit(n: String) -> void:
+	var at := _pits[int(n) - 1]
+	_stand_by(at.position, GrinnerPit.TRODDEN)
+
+
+func emerge(n: String) -> void:
+	_pits[int(n) - 1].send()
+
+
+func pits(seconds: String) -> void:
+	for at in _pits:
+		at.every = float(seconds)
+
+
 ## Warns of any two rounds bare of grass that overlap: sites, nodes and camps each keep their own ground.
 func _check_apart() -> void:
 	for i in clearings.size():
@@ -602,6 +657,14 @@ func _stand_by(middle: Vector3, radius: float) -> void:
 	knight.camera.yaw = atan2(at.x - middle.x, at.z - middle.z)
 
 
+## Every grinner the pits have sent out.
+func _brood() -> Array[Enemy]:
+	var all: Array[Enemy] = []
+	for at in _pits:
+		all.append_array(at.brood())
+	return all
+
+
 ## How many of the waddlers scuttle, and how many slither.
 func _few() -> int:
 	return mini(scuttlers, waddlers)
@@ -611,12 +674,14 @@ func _snaking() -> int:
 	return mini(snakes, waddlers - _few())
 
 
-## Takes every grinner away and leaves the camps empty.
+## Takes every grinner away, the pits' too, and leaves the camps empty.
 func _clear() -> void:
 	for c in camps():
 		c.disband()
-	for n in _pack.get_children():
-		_pack.remove_child(n)
+	var all := _pack.get_children()
+	all.append_array(_brood())
+	for n in all:
+		n.get_parent().remove_child(n)
 		n.queue_free()
 	_up = 0
 	_down = 0
@@ -642,11 +707,6 @@ func _add_waddler(at: Vector3, kind: Kind, facing := NAN) -> Enemy:
 func _on_waddler_died(g: Enemy) -> void:
 	_up -= 1
 	_down += 1
-	var rest := g.create_tween()
-	rest.tween_interval(LIES)
-	rest.tween_callback(g.set_process.bind(false))
-	rest.tween_property(g, "position:y", -SINK, SINKS).as_relative()
-	rest.tween_callback(func() -> void:
+	g.bury(func() -> void:
 		_down -= 1
-		_gone += 1
-		g.lay_by())
+		_gone += 1)

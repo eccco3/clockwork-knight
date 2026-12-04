@@ -189,7 +189,7 @@ Ready: the chest (`scripts/chest.gd`) and `CAMPERS` carry over.
 
 ### Task description
 
-Enemies steer round the clockwork core (`ClockworkCore.way_round()`) but still slide along towers, trees, woodsheds and camps' chests. Let them steer round those too, perhaps through one shared way round obstacles in `scripts/enemy.gd`. Towers' sight still counts woodsheds and trees as blocking though their missiles fly through them: make sight and missiles agree.
+Enemies steer round the clockwork core (`ClockworkCore.way_round()`) but still slide along towers, trees, woodsheds and camps' chests. Pit raiders crowd the core's corners. Let them steer round those too, perhaps through one shared way round obstacles in `scripts/enemy.gd`. Towers' sight still counts woodsheds and trees as blocking though their missiles fly through them: make sight and missiles agree.
 
 ### Open questions
 
@@ -198,20 +198,6 @@ Enemies steer round the clockwork core (`ClockworkCore.way_round()`) but still s
 ### Status
 
 Ready.
-
-## Grinner pits
-
-### Task description
-
-A second kind of enemy source: pits in the ground that every so often send out a walking grinner. Each walks toward the clockwork core on the hill top, and attacks whatever it meets on the way (her, her buildings) rather than making only for the core.
-
-### Open questions
-
-- None.
-
-### Status
-
-Started on Opus, xhigh.
 
 ## Tech debt: game scripts, second pass
 
@@ -226,6 +212,20 @@ What the first pass left because other items change the same lines. Split `playe
 ### Status
 
 Waits on The sprint's form, The mine's design and Workers' steering.
+
+## Pit raiders' follow-ups
+
+### Task description
+
+Grinner pits (`scripts/grinner_pit.gd`) send raiders to the core. A raider that stops at an arrow tower stands inside its 3.5 m least reach, where it cannot be shot. Making a grinner costs a frame about 2 ms; make the pits' few ahead of need. Pits send only walking grinners; perhaps scuttlers too. Pace: one every 24 s a pit, at most 12 standing.
+
+### Open questions
+
+- Do the pits' places, pace and cap suit the dev?
+
+### Status
+
+Waits on the dev's playtest.
 
 ## The sprint's form
 

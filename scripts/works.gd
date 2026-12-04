@@ -7,7 +7,7 @@ extends Node3D
 ## It keeps each one's job, and shows the scene's Stock of what it yields as a pile, a tier for every so many.
 ##
 ## Its workers stand on its ground(), head where toward() says, and steer round its obstacles(), worked out once a
-## frame from what _rounds() gives.
+## frame from what _rounds() gives. It is one of her buildings (Layers.BUILDING_GROUP), whose walls approach() finds.
 
 const FIRST := 1.8
 const COMES := 1.0
@@ -56,6 +56,30 @@ static func solid(parent: Node3D, half: Vector3, middle: float) -> void:
 	shape.position.y = middle
 	body.add_child(shape)
 	parent.add_child(body)
+
+
+## The nearest place to `from`, in the world, on the ground `clear` metres out from the walls of a block `half` its
+## width and depth either way of `holder`'s middle, or within them if `clear` is negative.
+static func beside(holder: Node3D, half: Vector2, from: Vector3, clear: float) -> Vector3:
+	var here := holder.to_local(from)
+	var edge := half + Vector2.ONE * clear
+	var at := Vector2(clampf(here.x, -edge.x, edge.x), clampf(here.z, -edge.y, edge.y))
+	var short := edge - at.abs()
+	if minf(short.x, short.y) > 0.0:
+		if short.x < short.y:
+			at.x = edge.x if here.x >= 0.0 else -edge.x
+		else:
+			at.y = edge.y if here.z >= 0.0 else -edge.y
+	return holder.to_global(Vector3(at.x, 0.0, at.y))
+
+
+func _enter_tree() -> void:
+	add_to_group(Layers.BUILDING_GROUP)
+
+
+## The nearest place to `from` `clear` metres out from its walls, as Layers.BUILDING_GROUP has it.
+func approach(_from: Vector3, _clear: float) -> Vector3:
+	return global_position
 
 
 ## The ground's height under `at`, as its node's.

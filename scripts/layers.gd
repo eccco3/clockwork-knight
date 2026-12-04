@@ -1,6 +1,6 @@
 class_name Layers
-## Bit masks of the render and physics layers that project.godot names, the group every character joins, and
-## which bodies stop missiles.
+## Bit masks of the render and physics layers that project.godot names, the groups every character and every
+## building joins, and which bodies stop missiles.
 
 const SCENERY := 1
 const CHARACTERS := 2
@@ -9,6 +9,9 @@ const HURTBOXES := 4
 const CHARACTER_GROUP := &"characters"
 ## Bodies that stand in figures' way and are solid through, as masonry is, join this group.
 const SOLID_GROUP := &"solid"
+## Her buildings, the clockwork core among them, join this group, each with approach(from, clear): the nearest place
+## to `from` on the ground `clear` metres out from its walls, or within them if `clear` is negative.
+const BUILDING_GROUP := &"buildings"
 
 
 ## Whether a missile that meets `body` stops there: the ground and scenery stop it, and so does what stands in

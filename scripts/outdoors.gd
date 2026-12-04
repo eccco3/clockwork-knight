@@ -44,6 +44,67 @@ static func clearing(at: Vector3, radius: float, ragged: float, fringe := FRINGE
 	return Vector3(at.x, at.z, radius * (1.0 + ragged) * fringe)
 
 
+## Lays finer ground than the land's one-metre grid in `holder`, for a node that shapes its parent's ground (as
+## scripts/metal_node.gd's pit does): rings `ring` metres apart and `spokes` round its middle, from `hole` metres out,
+## or from its middle, to `out`, at the heights `ground` gives a point in the world, in the look of its parent's
+## Ground, and a body on SCENERY that figures stand on. Its parent lays its own ground lower there, out of sight.
+static func lay_fine(holder: Node3D, ground: Callable, out: float, hole := 0.0, ring := 0.1, spokes := 72) -> void:
+	var look: Material = null
+	var land := holder.get_parent().get_node_or_null(^"Ground") if holder.get_parent() else null
+	if land:
+		var first := land.find_children("*", "MeshInstance3D", false, false)
+		if not first.is_empty():
+			look = (first[0] as MeshInstance3D).mesh.surface_get_material(0)
+	var rings := int(ceil((out - hole) / ring))
+	var middle := hole <= 0.0
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for j in rings + 1:
+		for i in (1 if middle and j == 0 else spokes):
+			var a := TAU * i / spokes
+			var r := lerpf(hole, out, float(j) / rings)
+			var at := holder.global_transform * Vector3(sin(a) * r, 0.0, cos(a) * r)
+			at.y = ground.call(at)
+			st.set_normal(slope(ground, at))
+			st.set_uv(Vector2(at.x, at.z))
+			st.add_vertex(holder.to_local(at))
+	var first_ring := 1 if middle else 0
+	if middle:
+		for i in spokes:
+			for q in [0, 1 + (i + 1) % spokes, 1 + i]:
+				st.add_index(q)
+	for j in range(first_ring, rings):
+		for i in spokes:
+			var a := first_ring + (j - first_ring) * spokes + i
+			var b := first_ring + (j - first_ring) * spokes + (i + 1) % spokes
+			for q in [a, b, b + spokes, a, b + spokes, a + spokes]:
+				st.add_index(q)
+	st.generate_tangents()
+	if look:
+		st.set_material(look)
+	var earth := st.commit()
+	var shown := MeshInstance3D.new()
+	shown.name = "Earth"
+	shown.mesh = earth
+	shown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	holder.add_child(shown)
+	var body := StaticBody3D.new()
+	body.name = "Footing"
+	body.collision_layer = Layers.SCENERY
+	body.collision_mask = 0
+	var held := CollisionShape3D.new()
+	held.shape = earth.create_trimesh_shape()
+	body.add_child(held)
+	holder.add_child(body)
+
+
+## The way up from the ground `ground` gives a point in the world, at `at`.
+static func slope(ground: Callable, at: Vector3) -> Vector3:
+	const E := 0.08
+	return Vector3(ground.call(at - Vector3(E, 0, 0)) - ground.call(at + Vector3(E, 0, 0)), 2.0 * E,
+			ground.call(at - Vector3(0, 0, E)) - ground.call(at + Vector3(0, 0, E))).normalized()
+
+
 ## The relief is ready before _ready, so that a scene shaping its own ground (dev/siege.gd) can read it first.
 func _init() -> void:
 	_relief.seed = 11
@@ -74,9 +135,10 @@ func height(x: float, z: float) -> float:
 	return _relief.get_noise_2d(x, z) * 2.8 + _swell.get_noise_2d(x, z) * 0.15
 
 
-## The height its ground's mesh and body are laid at: height(), unless something draws finer ground of its own over it.
-func laid(x: float, z: float) -> float:
-	return height(x, z)
+## How far below height() its ground's mesh and body are laid, out of sight, where something draws finer ground of
+## its own over it; they are shaded as height() faces all the same.
+func under(_x: float, _z: float) -> float:
+	return 0.0
 
 
 func moss(x: float, z: float) -> float:
@@ -177,10 +239,17 @@ func _build_ground() -> void:
 	add_child(body)
 	var n := int(HALF * 2.0)
 	var w := n + 3
-	var hs := _heights(w)
+	var hs := PackedFloat32Array()
+	var unders := PackedFloat32Array()
+	hs.resize(w * w)
+	unders.resize(w * w)
+	for j in w:  # the ground's own points and a border row round them, so that every vertex has neighbours
+		for i in w:
+			hs[j * w + i] = height(i - 1 - HALF, j - 1 - HALF)
+			unders[j * w + i] = under(i - 1 - HALF, j - 1 - HALF)
 	for cz in range(0, n, CHUNK):
 		for cx in range(0, n, CHUNK):
-			var mesh := _ground_chunk(hs, w, cx, cz, look)
+			var mesh := _ground_chunk(hs, unders, w, cx, cz, look)
 			var mi := MeshInstance3D.new()
 			mi.mesh = mesh
 			mi.visibility_range_end = 150.0
@@ -192,18 +261,8 @@ func _build_ground() -> void:
 				body.add_child(cs)
 
 
-## The ground's heights, laid(), on a one-metre grid `w` points a side: the ground's own points and a border row
-## round them, so that every vertex has neighbours for its normal.
-func _heights(w: int) -> PackedFloat32Array:
-	var hs := PackedFloat32Array()
-	hs.resize(w * w)
-	for j in w:
-		for i in w:
-			hs[j * w + i] = laid(i - 1 - HALF, j - 1 - HALF)
-	return hs
-
-
-func _ground_chunk(hs: PackedFloat32Array, w: int, cx: int, cz: int, mat: Material) -> ArrayMesh:
+## A chunk of the ground from its heights on a one-metre grid `w` points a side, `hs`, laid `unders` below them.
+func _ground_chunk(hs: PackedFloat32Array, unders: PackedFloat32Array, w: int, cx: int, cz: int, mat: Material) -> ArrayMesh:
 	var verts := PackedVector3Array()
 	var normals := PackedVector3Array()
 	var uvs := PackedVector2Array()
@@ -211,7 +270,7 @@ func _ground_chunk(hs: PackedFloat32Array, w: int, cx: int, cz: int, mat: Materi
 	for j in CHUNK + 1:
 		for i in CHUNK + 1:
 			var g := (cz + j + 1) * w + cx + i + 1
-			var p := Vector3(cx + i - HALF, hs[g], cz + j - HALF)
+			var p := Vector3(cx + i - HALF, hs[g] - unders[g], cz + j - HALF)
 			verts.append(p)
 			normals.append(Vector3(hs[g - 1] - hs[g + 1], 2.0, hs[g - w] - hs[g + w]).normalized())
 			uvs.append(Vector2(p.x, p.z))

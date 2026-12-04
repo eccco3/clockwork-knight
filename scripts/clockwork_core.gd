@@ -1,7 +1,8 @@
 class_name ClockworkCore
 extends Node3D
 ## The clockwork core, the tower the knight defends: a great clock, its works open to the weather (Folio's is
-## tools/folio/core.py). It stands where it is put, its door to its +Z, and joins GROUP, where of() finds it.
+## tools/folio/core.py). It stands where it is put, its door to its +Z, and joins GROUP, where of() finds it, and
+## Layers.BUILDING_GROUP.
 ## Whatever walks to it makes for approach(), and whatever walks past it goes round it as way_round() says. Whatever
 ## lays the ground levels it out to `radius`, the reach of its court of flagstones, and leaves bare() clear of grass.
 ##
@@ -58,6 +59,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	add_to_group(Layers.BUILDING_GROUP)
 	Style.now().dress(self, &"clockwork_core")
 
 
@@ -92,7 +94,7 @@ func covers(at: Vector3, clear := 0.0) -> bool:
 
 
 ## Where to walk to from `from` to reach it: the nearest place on its ground, in the world, `clear` metres out
-## from its plinth.
+## from its plinth, or within it if `clear` is negative.
 func approach(from: Vector3, clear := CLEAR) -> Vector3:
 	var half := _plinth + clear
 	var at := _out_of(_plan(from), half).clamp(-Vector2.ONE * half, Vector2.ONE * half)

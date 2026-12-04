@@ -142,6 +142,13 @@ func _put_up_bin(model: Node) -> void:
 		k += 1
 
 
+## The nearer of the plinth's and the bin's.
+func approach(from: Vector3, clear: float) -> Vector3:
+	var plinth := beside(_pithead, Vector2.ONE * _plinth.x, from, clear)
+	var bin := beside(_bin, Vector2.ONE * _bin_size.x, from, clear)
+	return plinth if from.distance_to(plinth) < from.distance_to(bin) else bin
+
+
 ## Its scenery, and each miner.
 func _rounds() -> Array[Vector3]:
 	var rounds := _scenery()

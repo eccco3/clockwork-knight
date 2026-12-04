@@ -167,7 +167,7 @@ func _ready() -> void:
 	_strew(model)
 	model.free()
 	Style.now().dress(self, &"metal_node")
-	_dig()
+	Outdoors.lay_fine(self, ground, OUT, 0.0, RING, SPOKES)
 	set_process(false)
 
 
@@ -182,9 +182,7 @@ func _stand(node: Node3D, at: Vector3, degrees: float) -> void:
 
 
 func _normal(p: Vector3) -> Vector3:
-	const E := 0.08
-	return Vector3(ground(p - Vector3(E, 0, 0)) - ground(p + Vector3(E, 0, 0)), 2.0 * E,
-			ground(p - Vector3(0, 0, E)) - ground(p + Vector3(0, 0, E))).normalized()
+	return Outdoors.slope(ground, p)
 
 
 ## Strews the model's stones over the pit and its lip, clear of the ores and the lane.
@@ -211,57 +209,6 @@ func _strew(model: Node3D) -> void:
 		_stand(stone, at, rng.randf() * 360.0)
 		stone.scale = Vector3.ONE * rng.randf_range(0.7, 1.3)
 		placed += 1
-
-
-## Lays the pit's earth, rings round its middle out to OUT, in the look of its parent's ground, and its body.
-func _dig() -> void:
-	var look: Material = null
-	var land := get_parent().get_node_or_null(^"Ground") if get_parent() else null
-	if land:
-		var first := land.find_children("*", "MeshInstance3D", false, false)
-		if not first.is_empty():
-			look = (first[0] as MeshInstance3D).mesh.surface_get_material(0)
-	var rings := int(ceil(OUT / RING))
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for j in rings + 1:
-		for i in (1 if j == 0 else SPOKES):
-			var a := TAU * i / SPOKES
-			var r := OUT * j / rings
-			var at := global_transform * Vector3(sin(a) * r, 0.0, cos(a) * r)
-			at.y = ground(at)
-			st.set_normal(_normal(at))
-			st.set_uv(Vector2(at.x, at.z))
-			st.add_vertex(to_local(at))
-	for i in SPOKES:
-		st.add_index(0)
-		st.add_index(1 + (i + 1) % SPOKES)
-		st.add_index(1 + i)
-	for j in range(1, rings):
-		for i in SPOKES:
-			var a := 1 + (j - 1) * SPOKES + i
-			var b := 1 + (j - 1) * SPOKES + (i + 1) % SPOKES
-			var c := a + SPOKES
-			var d := b + SPOKES
-			for q in [a, b, d, a, d, c]:
-				st.add_index(q)
-	st.generate_tangents()
-	if look:
-		st.set_material(look)
-	var earth := st.commit()
-	var shown := MeshInstance3D.new()
-	shown.name = "Earth"
-	shown.mesh = earth
-	shown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(shown)
-	var body := StaticBody3D.new()
-	body.name = "Pit"
-	body.collision_layer = Layers.SCENERY
-	body.collision_mask = 0
-	var held := CollisionShape3D.new()
-	held.shape = earth.create_trimesh_shape()
-	body.add_child(held)
-	add_child(body)
 
 
 func _offer() -> Dictionary:
