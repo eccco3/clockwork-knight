@@ -139,21 +139,21 @@ The knight builds a mine on the metal node through the build menu opened with B.
 
 ### Status
 
-Waits for a free slot after retiring the realistic look. Build on `scripts/metal_node.gd`: `ores()`, `take()`, `middle()`, `rim_at()`, `lane()`; and on `scripts/build_menu.gd`, giving `MetalNode` a `title`. The dev: the boards and boxes are only an idea; the mine may look however works best.
+Waits for a free slot after retiring the realistic look. Build on `scripts/metal_node.gd`: `ores()`, `take()`, `middle()`, `rim_at()`, `lane()`; and on `scripts/build_menu.gd`, giving `MetalNode` a `title` and the mine a price in `Stock.PRICES`. The dev: the boards and boxes are only an idea; the mine may look however works best.
 
-## Spending lumber
+## Prices and starting stock
 
 ### Task description
 
-Lumber pays for every building: towers on their sites, the lumberyard, and later the mine. Choose the costs, show them in the build menu, and refuse a build she cannot afford. The HUD already counts lumber.
+Buildings now cost lumber, all in `Stock.PRICES` (`scripts/stock.gd`), which the build menu shows and charges: lumberyard 10, arrow tower 12, lobber tower 18. She starts with 10 (`Stock.START`): her first lumberyard, and no tower, so she cannot spend her way out of ever affording one. At about 5.6 lumber a minute, a tower takes two to three minutes' felling; all seven siege sites, about eighteen. Retune once the dev has played it.
 
 ### Open questions
 
-- None.
+- Do these prices and the starting stock suit the dev?
 
 ### Status
 
-Waits for a free slot.
+Waits on the dev's answer.
 
 ## Camps: pace, pursuit and the end
 

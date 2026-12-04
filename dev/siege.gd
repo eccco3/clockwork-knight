@@ -452,6 +452,11 @@ func lumberyard() -> void:
 	(get_tree().get_first_node_in_group(LumberNode.GROUP) as LumberNode).build(&"lumberyard")
 
 
+## call:lumber:<count> adds that much lumber to the stock; call:towers and call:lumberyard build free.
+func lumber(count: String) -> void:
+	Stock.of(self).add(Stock.LUMBER, int(count))
+
+
 func site(n: String) -> void:
 	var at := sites()[int(n) - 1]
 	_stand_by(at.position, at.radius)

@@ -5,6 +5,10 @@ extends CanvasLayer
 ## built there, a number key builds that one, and B again, or walking off, closes it. Each site offers only what
 ## fits it: a lumber node a lumberyard, a tower site any tower.
 ##
+## Each offer shows what it costs (Stock.PRICES), the scene's Stock, made once there are build sites, paying. One
+## she cannot afford shows its cost in Hud.SHORT; picking it builds nothing and keeps the list open, saying what she
+## lacks, while the Hud's count of it flashes.
+##
 ## Of several sites near, she builds at the one she faces: the one she need turn least from straight ahead to face
 ## its edge, not at all while she stands on it, and of two alike the nearer, each metre farther counting as FARTHER
 ## radians. One alone near is hers whichever way she faces. She keeps to the site she has until another lies KEEP
@@ -23,6 +27,7 @@ const FAINT := Color(0.86, 0.8, 0.7)
 const LIFT := 150.0  ## pixels above the bottom of the screen that the menu and the prompt stand
 
 var _hero: Player
+var _stock: Stock
 var _site: Node3D
 var _offers: Array[Dictionary] = []
 var _prompt := Label.new()
@@ -63,6 +68,11 @@ func _style(label: Label, size: int, colour: Color) -> void:
 
 
 func _process(_dt: float) -> void:
+	if _stock == null and get_tree().has_group(SITES):
+		_stock = Stock.of(_hero)
+		_stock.changed.connect(func(_kind: StringName, _count: int) -> void:
+			if _panel.visible:
+				_open())
 	if not (_panel.visible and _gap(_site) < NEAR):
 		var faced := _faced()
 		if faced != _site:
@@ -128,12 +138,22 @@ func _unhandled_input(e: InputEvent) -> void:
 	elif _panel.visible and e is InputEventKey and e.pressed and not e.echo:
 		var pick: int = (e as InputEventKey).physical_keycode - KEY_1
 		if pick >= 0 and pick < _offers.size():
-			_site.call(&"build", _offers[pick][&"id"])
-			_close()
+			_pick(_offers[pick][&"id"])
 			get_viewport().set_input_as_handled()
 
 
-func _open() -> void:
+## Builds `id` at her site if she can afford it, paying for it, else leaves the list open saying what she lacks.
+func _pick(id: StringName) -> void:
+	if not _stock.spend(id):
+		var lacking := _stock.lacks(id)
+		_open("Not enough %s: %d of %d" % [lacking, _stock.count(lacking), Stock.PRICES[id][lacking]])
+		return
+	_site.call(&"build", id)
+	_close()
+
+
+## Opens the list at her site, ending with `note` if there is one.
+func _open(note := "") -> void:
 	for old in _list.get_children():
 		old.free()
 	_offers.assign(_site.call(&"builds"))
@@ -142,14 +162,29 @@ func _open() -> void:
 	_style(title, 17, INK)
 	_list.add_child(title)
 	for k in _offers.size():
-		var offer := Label.new()
-		offer.text = "%d   %s" % [k + 1, _offers[k][&"title"]]
-		_style(offer, 15, INK)
+		var id: StringName = _offers[k][&"id"]
+		var offer := HBoxContainer.new()
+		offer.add_theme_constant_override("separation", 24)
+		offer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var named := Label.new()
+		named.text = "%d   %s" % [k + 1, _offers[k][&"title"]]
+		named.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_style(named, 15, INK)
+		offer.add_child(named)
+		var cost := Label.new()
+		cost.text = Stock.price_text(id)
+		_style(cost, 15, INK if _stock.lacks(id) == &"" else Hud.SHORT)
+		offer.add_child(cost)
 		_list.add_child(offer)
 		var about := Label.new()
 		about.text = "      " + String(_offers[k][&"about"])
 		_style(about, 13, FAINT)
 		_list.add_child(about)
+	if note:
+		var said := Label.new()
+		said.text = note
+		_style(said, 13, Hud.SHORT)
+		_list.add_child(said)
 	var close := Label.new()
 	close.text = "B  close"
 	_style(close, 13, FAINT)

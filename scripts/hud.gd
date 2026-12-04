@@ -3,7 +3,7 @@ extends CanvasLayer
 ## The knight's health and stamina: two bars at the top left, each as long as the most she can have, so they
 ## lengthen as she grows. What a blow takes shows pale for a moment before the health bar catches up. While both
 ## are full and nothing has changed for a few seconds, the bars fade away. Once the scene has a Stock, its lumber
-## shows below them, by a sawn log's end.
+## shows below them, by a sawn log's end, flashing SHORT for FLASH seconds when she cannot afford a build.
 
 const AT := Vector2(44, 38)
 const PER_POINT := 3.0
@@ -23,6 +23,8 @@ const INK := Color(1.0, 0.93, 0.82)
 const BARK := Color(0.48, 0.38, 0.30)
 const SAWN := Color(0.86, 0.74, 0.55)
 const RING := Color(0.62, 0.47, 0.31)
+const SHORT := Color(0.93, 0.42, 0.32)  ## what she cannot afford
+const FLASH := 1.2
 
 var _health: Health
 var _stamina: Stamina
@@ -37,6 +39,7 @@ var _seen := Vector2.ZERO
 var _stock: Stock
 var _log := Control.new()
 var _lumber := Label.new()
+var _flash := 0.0
 
 
 func _init(health: Health, stamina: Stamina) -> void:
@@ -119,7 +122,14 @@ func _process(dt: float) -> void:
 	_box.modulate.a = move_toward(_box.modulate.a, 0.0 if rested else 1.0, dt * (1.2 if rested else 5.0))
 	if _stock == null:
 		_stock = get_tree().get_first_node_in_group(Stock.GROUP) as Stock
+		if _stock:
+			_stock.short.connect(func(kind: StringName) -> void:
+				if kind == Stock.LUMBER:
+					_flash = FLASH)
 	if _stock:
 		_lumber.text = "Lumber  %d" % _stock.count(Stock.LUMBER)
+		_flash = maxf(_flash - dt, 0.0)
+		var beat := 0.5 + 0.5 * cos(_flash / FLASH * 3.0 * TAU)
+		_lumber.add_theme_color_override("font_color", INK.lerp(SHORT, 1.0 - beat))
 		_log.visible = true
 		_lumber.visible = true

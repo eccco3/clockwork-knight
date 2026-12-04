@@ -4,7 +4,7 @@ extends Node3D
 ## ground (Folio: styles/folio/ground.gdshader), where the knight builds a tower. It is a build site
 ## (BuildMenu.SITES) whose builds() offer every kind of KINDS until a tower stands on it. build(id) raises that
 ## kind's tower out of the sand at its middle, facing the site's +Z, in RISES seconds, as a lumberyard's woodshed
-## rises; it shoots and blocks once it stands. Building is free, as a lumberyard is: nothing is spent yet.
+## rises; it shoots and blocks once it stands. build() is free: the build menu charges Stock.PRICES.
 ##
 ## It stands where it is put and joins GROUP; `tower` is the tower on it, if any. Whatever lays the ground leaves
 ## bare() bare of grass: dev/siege.gd passes it to Outdoors.clearings.
