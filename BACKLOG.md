@@ -15,25 +15,11 @@ Once the art style draws the knight, towers, grinner, scuttler and hall, delete 
 Ready: the snake, the build menu and the metal node have landed.
 
 
-## Tech debt: game scripts
-
-### Task description
-
-Audit `scripts/` for tech debt: duplicated prose, tangled or oversized scripts, stale workarounds and gaps in the dev tests. Refactor for extensibility and single responsibility. Audit DEV.md's "code over comments": where a comment explains what code does, let clearer names, constants and functions say it, keeping comments for why. Behaviour and looks stay the same. Resolve what is safe; list the rest, including debt shared with other portions, as backlog items.
-
-### Open questions
-
-- None.
-
-### Status
-
-Started on Opus, xhigh.
-
 ## Tech debt: styles, builders and dev tests
 
 ### Task description
 
-Audit `styles/`, `builders/`, `dev/` and `addons/` for tech debt: duplicated prose, tangled or oversized scripts, stale workarounds, fragile or slow dev tests and gaps in the dev tests. Refactor for extensibility and single responsibility. Audit DEV.md's "code over comments": where a comment explains what code does, let clearer names, constants and functions say it, keeping comments for why. Behaviour and looks stay the same. Resolve what is safe; list the rest, including debt shared with other portions, as backlog items.
+Audit `styles/`, `builders/`, `dev/` and `addons/` for tech debt: duplicated prose, tangled or oversized scripts, stale workarounds, fragile or slow dev tests and gaps: nothing tests the build menu, `Player.make_way()` or her death, and orbit-camera shots vary in the frame meter's band. Refactor for extensibility and single responsibility. Audit DEV.md's "code over comments": where a comment explains what code does, let clearer names, constants and functions say it, keeping comments for why. Behaviour and looks stay the same. Resolve what is safe; list the rest, including debt shared with other portions, as backlog items.
 
 ### Open questions
 
@@ -224,7 +210,7 @@ The core (`scripts/clockwork_core.gd`) stands on the hill top. Its open works st
 
 ### Status
 
-Waits on Tech debt: game scripts.
+Ready.
 
 ## Grinner pits
 
@@ -253,6 +239,20 @@ In the dev's playtest the jacks felled one tree, then stood waiting until it had
 ### Status
 
 Waits for a free slot.
+
+## Tech debt: game scripts, second pass
+
+### Task description
+
+What the first pass left because other items change the same lines. Split `player.gd`'s 130-line `_physics_process` (stick speeds, state machine, lean) and `knight.gd`'s `_setup_extras` (rig extras, grip, carry and leg masks). Make the workers' jobs in `works.gd`, `lumberyard.gd` and `mine.gd` small classes, not string-keyed dictionaries. Give arrows, bombs and blasts one base for their MultiMesh rings; one helper for hand-built static bodies; named entries for `ClockworkCore`'s `_turning`. Enemy's defaults are the grinner's, which Grinner sets again. Name `app.gd`'s harness test.
+
+### Open questions
+
+- None.
+
+### Status
+
+Waits on The sprint's form, The mine's design and Workers' steering.
 
 ## The sprint's form
 

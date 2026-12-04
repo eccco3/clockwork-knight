@@ -27,9 +27,7 @@ func _ready() -> void:
 ## Where to stand, and facing how, for its axe to strike a trunk `radius` thick standing at `trunk` from `side`,
 ## the level way from the trunk toward where it stands.
 func stance(trunk: Vector3, radius: float, side: Vector3) -> Transform3D:
-	var d := Vector2(_strike.x, _strike.z) + Vector2(_edge.x, _edge.z).normalized() * radius
-	var turn := Basis(Vector3.UP, atan2(side.x, side.z) + PI - atan2(d.x, d.y))
-	return Transform3D(turn, trunk - turn * Vector3(d.x, 0.0, d.y))
+	return _stance_for(trunk, Vector2(_strike.x, _strike.z) + Vector2(_edge.x, _edge.z).normalized() * radius, side)
 
 
 ## Swings its axe where it stands until sent elsewhere.

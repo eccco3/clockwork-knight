@@ -21,7 +21,7 @@ extends Outdoors
 ## Between the sites and the camps stand a lumber node (scripts/lumber_node.gd) at GROVE, on a terrace, where F
 ## builds a lumberyard within it, and a metal node (scripts/metal_node.gd), its pit dug into its own shelf, at VEIN,
 ## where F builds a mine. call:grove and call:vein put her by them, call:lumberyard and call:mine build one each,
-## call:camp:<n> puts her by the n-th camp just beyond its wake, and call:wake wakes every camp. call:site,
+## call:stock prints what they have yielded, call:camp:<n> puts her by the n-th camp just beyond its wake, and call:wake wakes every camp. call:site,
 ## call:grove and call:camp stand her on the summit's side of the round, the camera behind her turned to it, so
 ## that a step forward turns her to it.
 ##
@@ -496,6 +496,12 @@ func lumberyard() -> void:
 ## call:lumber:<count> adds that much lumber to the stock; call:towers, call:lumberyard and call:mine build free.
 func lumber(count: String) -> void:
 	Stock.of(self).add(Stock.LUMBER, int(count))
+
+
+## call:stock prints how much of each kind the stock holds.
+func stock() -> void:
+	var held := Stock.of(self)
+	print("siege: stock %d lumber, %d metal" % [held.count(Stock.LUMBER), held.count(Stock.METAL)])
 
 
 func site(n: String) -> void:

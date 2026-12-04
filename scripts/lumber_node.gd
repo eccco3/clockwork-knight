@@ -6,9 +6,9 @@ extends ResourceNode
 ## each tree on its parent's ground where the parent has height(x, z). Whatever lays the ground leaves the round
 ## bare() bare of grass: dev/siege.gd passes it to Outdoors.clearings.
 ##
-## Lumber comes from it only through a lumberyard (scripts/lumberyard.gd), which stands all within its round: it is
-## a build site (BuildMenu.SITES) whose builds() offer one until it is built, its woodshed in the gap on the rim
-## that shed_at() says. The knight can't fell its trees, and walks round their trunks.
+## Lumber comes from it only through the building it offers, a lumberyard (scripts/lumberyard.gd), which stands all
+## within its round, its woodshed in the gap on the rim that shed_at() says. The knight can't fell its trees, and
+## walks round their trunks.
 ##
 ## It joins GROUP. Each tree is a Node3D of trees(), holding its two detail levels and a shadow caster, its stump,
 ## its felled top and its trunk's body. A tree stands until fell() brings it down along a way fall_way() found
@@ -38,7 +38,7 @@ const BODY := Vector2(4.0, 0.06)
 const CROWN_FROM := 2.2
 ## A falling tree: gravity, and the shares of the way down at which it begins to fade and has faded away, just
 ## short of the ground. Past half faded it casts no shadow.
-const GRAVITY := 9.8
+const GRAVITY := Ballistics.GRAVITY
 const FADES := Vector2(0.12, 0.9)
 ## Seconds a stump stands before a new tree springs from it; seconds the tree takes to grow, from the share of its
 ## height it starts at; how deep the stump sinks, from three tenths of the way through its growing to eight.
@@ -75,13 +75,6 @@ class Stand:
 
 var _trees: Array[Node3D] = []
 var _stands: Array[Stand] = []
-var _yard: Node3D
-
-
-## The round to leave bare of grass about where it stands in its parent, as Outdoors.clearings takes it: the earth,
-## wider by its trodden fringe.
-func bare() -> Array[Vector3]:
-	return [Vector3(position.x, position.z, radius * (1.0 + RAGGED) * 1.2)]
 
 
 ## Where a lumberyard's woodshed stands, on the ground, and the way it faces, its +Z to the middle: SHED.
@@ -176,24 +169,15 @@ func _levels(parent: Node3D, named: String, fine: Mesh, coarse: Mesh) -> Node3D:
 	return holder
 
 
-# ---------------------------------------------------------------- the build site
-
-## What can be built here: a lumberyard, until one is. Each is {id, title, about}.
-func builds() -> Array[Dictionary]:
-	if is_instance_valid(_yard):
-		return []
-	return [{&"id": &"lumberyard", &"title": "Lumberyard",
-		&"about": "Clockwork lumberjacks fell the grove for lumber, and it grows again."}]
+func _offer() -> Dictionary:
+	return {&"id": &"lumberyard", &"title": "Lumberyard",
+		&"about": "Clockwork lumberjacks fell the grove for lumber, and it grows again."}
 
 
-## Builds what `id` names, if it may be built here, and gives it back.
-func build(id: StringName) -> Node3D:
-	if id != &"lumberyard" or is_instance_valid(_yard):
-		return null
-	_yard = Lumberyard.new()
-	_yard.name = "Lumberyard"
-	add_child(_yard)
-	return _yard
+func _raise() -> Works:
+	var yard := Lumberyard.new()
+	yard.name = "Lumberyard"
+	return yard
 
 
 # ---------------------------------------------------------------- its trees

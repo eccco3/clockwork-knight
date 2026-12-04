@@ -45,10 +45,9 @@ func _ready() -> void:
 	Style.now().dress(self, &"camp")
 
 
-## The round to leave bare of grass about where it stands in its parent, as Outdoors.clearings takes it: the earth,
-## wider by its trodden fringe.
+## The round to leave bare of grass about where it stands in its parent: its earth, as Outdoors.clearing() has it.
 func bare() -> Array[Vector3]:
-	return [Vector3(position.x, position.z, radius * (1.0 + RAGGED) * 1.2)]
+	return [Outdoors.clearing(position, radius, RAGGED)]
 
 
 ## Where its k-th of `count` members first stands, about its middle in its parent: evenly over a ring round the
@@ -100,7 +99,7 @@ func _process(dt: float) -> void:
 	if _look > 0.0:
 		return
 	_look = LOOK_EVERY
-	var hero := get_tree().get_first_node_in_group(&"player") as Node3D
+	var hero := Player.of(self)
 	if hero and (hero.global_position - global_position).length() < wake:
 		rouse()
 

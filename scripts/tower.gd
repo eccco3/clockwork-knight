@@ -6,8 +6,9 @@ extends Node3D
 ## It keeps a target, the nearest foe within `reach` that it _wants() and that its missile's arc reaches over the
 ## ground, turns its turret and tips its cradle to the arc that will carry a missile thrown at `speed` to where
 ## the foe will be, and once it bears plays Loose, shot after shot while it bears. As a Loose passes its marker
-## `loose`, _loose() throws the missile. A kind of tower extends this with its model, its missile's `speed` and
-## arc, and those two functions, and dresses the model with _dress().
+## `loose`, _loose() throws the missile, strayed off its aim by about `scatter`. A kind of tower extends this with
+## its model, its missile's `speed` and arc, and those two functions, and dresses the model in the towers' livery
+## and in what _own_looks() gives.
 ##
 ## The model (tools/tower/import_tower.gd) has the bones `turret`, turned about the upright, `cradle`, tipped
 ## about its left from the elevation it is made at, and `muzzle`, where missiles leave along its y; the clips
@@ -49,6 +50,8 @@ const SHORT := 0.9
 ## Metres a second its missile leaves at, and whether by the high arc.
 @export var speed := 34.0
 @export var lofted := false
+## Degrees a missile may stray from its aim.
+@export var scatter := 0.7
 ## How fast its clips play: 1 shoots as fast as Loose is long.
 @export var haste := 1.0
 ## Degrees its cradle kicks up at a shot, and the seconds the kick takes to die away.
@@ -83,6 +86,8 @@ var _sight := PhysicsRayQueryParameters3D.new()
 static var _bodies: Array[RID] = []
 ## What every tower wears, by the names their builds give materials: the hall's crimson and brass on oiled oak.
 static var _livery: Dictionary[String, Material] = {}
+## What each kind wears of its own, by kind, as its _own_looks() gives it.
+static var _own := {}
 
 
 func _ready() -> void:
@@ -120,6 +125,7 @@ func _ready() -> void:
 	add_child(_body)
 	_bodies.append(_body.get_rid())
 	_sight.collision_mask = Layers.SCENERY
+	_dress()
 
 
 func _exit_tree() -> void:
@@ -131,9 +137,11 @@ func missile() -> Mesh:
 	return (_figure.find_child(MISSILE, true, false) as MeshInstance3D).mesh
 
 
-## Dresses the model in the towers' livery and in the kind's `own` materials, by name, and then as the Style in
-## use has it.
-func _dress(own: Dictionary[String, Material]) -> void:
+## Dresses the model in the towers' livery and in its kind's own looks, by name, and then as the Style in use has it.
+func _dress() -> void:
+	var kind := Style.kind(model)
+	if not _own.has(kind):
+		_own[kind] = _own_looks()
 	if _livery.is_empty():
 		_livery = {
 			"wood": Looks.oiled_wood(Color(0.50, 0.335, 0.185), Color(0.29, 0.175, 0.09)),
@@ -143,10 +151,15 @@ func _dress(own: Dictionary[String, Material]) -> void:
 			"steel": Looks.steel(Color(0.70, 0.71, 0.74), Color(0.36, 0.36, 0.38)),
 			"pennant": Looks.wool(Color(0.50, 0.06, 0.05), Color(0.38, 0.06, 0.05)),
 		}
-	var looks := _livery.merged(own)
+	var looks := _livery.merged(_own[kind])
 	for mesh: MeshInstance3D in _figure.find_children("*", "MeshInstance3D", true, false):
 		Looks.dress(mesh, looks)
-	Style.now().dress(_figure, Style.kind(model))
+	Style.now().dress(_figure, kind)
+
+
+## The materials its kind wears besides the livery, by the names its build gives them.
+func _own_looks() -> Dictionary[String, Material]:
+	return {}
 
 
 ## Whether `foe` is worth a missile. A kind of tower may pass over foes already done for.
@@ -154,7 +167,7 @@ func _wants(_foe: Health) -> bool:
 	return true
 
 
-## Throws its missile from `from` at `velocity`, meant for `foe`.
+## Throws its missile from `from` at `velocity`, strayed already, meant for `foe`.
 func _loose(_from: Vector3, _velocity: Vector3, _foe: Health) -> void:
 	pass
 
@@ -193,7 +206,6 @@ func _choose_target() -> void:
 		if foe.side == side or not foe.alive():
 			continue
 		var far := ((foe.figure().global_position - global_position) * Vector3(1, 0, 1)).length()
-		# it would sooner keep the foe it has than turn to one a little nearer
 		if far > reach.x and far < reach.y and _wants(foe):
 			found.append([far - (KEEPS if foe == was else 0.0), foe])
 	found.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
@@ -291,4 +303,4 @@ func _shoot() -> void:
 	if velocity == Vector3.ZERO:
 		velocity = muzzle.basis.y.normalized() * speed
 	_kicked = kick
-	_loose(muzzle.origin, velocity, target)
+	_loose(muzzle.origin, Ballistics.stray(velocity, deg_to_rad(scatter) * 0.5), target)

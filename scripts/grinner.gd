@@ -98,5 +98,5 @@ func _edges() -> PackedVector3Array:
 	var edges := PackedVector3Array()
 	for pair: Array in _edges_of[move()]:
 		for bone: StringName in pair:
-			edges.append(_skel.global_transform * _skel.get_bone_global_pose(_skel.find_bone(bone)).origin)
+			edges.append(_bone_at(_skel.find_bone(bone)))
 	return edges

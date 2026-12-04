@@ -81,7 +81,7 @@ func _ready() -> void:
 	multimesh.use_custom_data = true
 	multimesh.mesh = quad
 	multimesh.instance_count = most
-	multimesh.custom_aabb = AABB(Vector3.ONE * -2000.0, Vector3.ONE * 4000.0)
+	multimesh.custom_aabb = Shared.EVERYWHERE
 	for slot in most:
 		multimesh.set_instance_custom_data(slot, Color(-1000.0, 1.0, 0.0, 0.0))
 	for k in lights:

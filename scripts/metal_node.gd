@@ -10,9 +10,9 @@ extends ResourceNode
 ## by under(), for the pit draws its earth itself, finer, in the ground's look, and stands it in a body of its own,
 ## so the knight walks down into it and out again. It must be placed, and turned, before its parent reckons a height.
 ##
-## Metal comes from it only through a mine (scripts/mine.gd): it is a build site (BuildMenu.SITES) whose builds()
-## offer one until it is built, its crane on the rim beyond rim_at(0), letting its kibble down along lane() into the
-## lane along the node's +Z that the ores and stones keep clear of.
+## Metal comes from it only through the building it offers, a mine (scripts/mine.gd), its crane on the rim beyond
+## rim_at(0), letting its kibble down along lane() into the lane along the node's +Z that the ores and stones keep
+## clear of.
 ##
 ## It joins GROUP. Each ore is a Node3D of ores(), its metadata `kind` tan or grey, with a body the knight walks
 ## round. take() mines a share of one away, shrinking it into the ground, reach() saying how far it still reaches;
@@ -55,7 +55,6 @@ const LEAST := 0.3
 var title := "Metal node"
 
 var _shape := FastNoiseLite.new()
-var _mine: Node3D
 var _ores: Array[Node3D] = []
 var _left: Array[float] = []
 var _reach: Array[float] = []
@@ -70,9 +69,9 @@ func _init() -> void:
 	_shape.frequency = 0.9
 
 
-## The round to leave bare of grass about where it stands in its parent, as Outdoors.clearings takes them.
+## The round to leave bare of grass about where it stands in its parent: out to where its lip meets the shelf.
 func bare() -> Array[Vector3]:
-	return [Vector3(position.x, position.z, OUT * (1.0 + RAGGED) * 1.15)]
+	return [Outdoors.clearing(position, OUT, RAGGED, 1.15)]
 
 
 ## The height of its parent's ground `h` at x, z, about where it stands in its parent, shaped by it: levelled into
@@ -265,24 +264,15 @@ func _dig() -> void:
 	add_child(body)
 
 
-# ---------------------------------------------------------------- the build site
-
-## What can be built here: a mine, until one is. Each is {id, title, about}.
-func builds() -> Array[Dictionary]:
-	if is_instance_valid(_mine):
-		return []
-	return [{&"id": &"mine", &"title": "Mine",
-		&"about": "Clockwork miners break the pit's ore for metal, and it grows back."}]
+func _offer() -> Dictionary:
+	return {&"id": &"mine", &"title": "Mine",
+		&"about": "Clockwork miners break the pit's ore for metal, and it grows back."}
 
 
-## Builds what `id` names, if it may be built here, and gives it back.
-func build(id: StringName) -> Node3D:
-	if id != &"mine" or is_instance_valid(_mine):
-		return null
-	_mine = Mine.new()
-	_mine.name = "Mine"
-	add_child(_mine)
-	return _mine
+func _raise() -> Works:
+	var mine := Mine.new()
+	mine.name = "Mine"
+	return mine
 
 
 # ---------------------------------------------------------------- its ores
@@ -336,10 +326,8 @@ func _size(k: int, share: float) -> void:
 func _process(dt: float) -> void:
 	var busy := false
 	for k in _ores.size():
-		if _left[k] >= 1.0:
+		if not _refilling(k):
 			continue
-		if _left[k] > 0.0 and _ores[k].visible and _gone[k] == 0.0:
-			continue  # partly mined, and no longer refilling
 		busy = true
 		_gone[k] += dt
 		if _gone[k] < REFILLS:
@@ -354,3 +342,8 @@ func _process(dt: float) -> void:
 			restored.emit(k)
 	if not busy:
 		set_process(false)
+
+
+## Whether ore k lies gone or is rising again, rather than whole or only partly mined.
+func _refilling(k: int) -> bool:
+	return _left[k] < 1.0 and not (_left[k] > 0.0 and _ores[k].visible and _gone[k] == 0.0)

@@ -1,12 +1,12 @@
 class_name Worker
 extends Node3D
 ## What Folio's clockwork workers share (tools/folio/build_worker.py), the lumberjack (scripts/lumberjack.gd) and the
-## miner (scripts/miner.gd), each sent about by the building that winds it up, its parent. go() walks it over the
-## ground to a place, heading where its building's toward() says, if it has one, and steering round whatever its
-## obstacles() are, and turns it to a way before it is `arrived`; while it `waits` it stands idle on the way. work()
-## plays a clip of its work where it stands: a looping one until it is sent elsewhere, any other once, `done` as it
-## ends. Otherwise it idles, the key in its back turning. Its own script hears in _mark() each marker a clip passes.
-## It is small and solid: the knight bumps into it and the grinners keep clear of it.
+## miner (scripts/miner.gd), each sent about by the Works that winds it up, its parent. go() walks it over the Works'
+## ground() to a place, heading where its toward() says and steering round its obstacles(), and turns it to a way
+## before it is `arrived`; while it `waits` it stands idle on the way. work() plays a clip of its work where it
+## stands: a looping one until it is sent elsewhere, any other once, `done` as it ends. Otherwise it idles, the key in
+## its back turning. Its own script hears in _mark() each marker a clip passes, and finds with _stance_for() where to
+## stand to strike something. It is small and solid: the knight bumps into it and the grinners keep clear of it.
 ##
 ## Its model's skeleton extras give `speed`, the walk's, and what its own script reads with _extra(). Its animation
 ## advances at its Cadence.
@@ -25,6 +25,7 @@ var waits := false
 
 var _model: PackedScene
 var _kind: StringName
+var _works: Works
 var _anim: AnimationPlayer
 var _skeleton: Skeleton3D
 var _cadence := Cadence.new()
@@ -45,6 +46,7 @@ func _init(model: PackedScene, kind: StringName) -> void:
 
 
 func _ready() -> void:
+	_works = get_parent() as Works
 	var model := _model.instantiate()
 	add_child(model)
 	_anim = model.find_child("AnimationPlayer")
@@ -81,6 +83,13 @@ func _ready() -> void:
 func _extra(named: StringName, otherwise: Vector3) -> Vector3:
 	var given: Array = _extras.get(String(named), [])
 	return Vector3(given[0], given[1], given[2]) if given.size() == 3 else otherwise
+
+
+## Where to stand, and facing how, for the point `reach` off it, level in its own frame (x aside, y ahead), to come
+## to `at` from `side`, the level way from `at` toward where it stands.
+func _stance_for(at: Vector3, reach: Vector2, side: Vector3) -> Transform3D:
+	var turn := Basis(Vector3.UP, atan2(side.x, side.z) + PI - atan2(reach.x, reach.y))
+	return Transform3D(turn, at - turn * Vector3(reach.x, 0.0, reach.y))
 
 
 ## Walks to `to`, then turns to face `face` if it is given, and says it has arrived.
@@ -156,24 +165,20 @@ func _walk(dt: float) -> void:
 		else:
 			_turning = true
 		return
-	var yard := get_parent()
-	var aim: Vector3 = yard.call(&"toward", here, _to) if yard and yard.has_method(&"toward") else _to
+	var aim := _works.toward(here, _to)
 	var head := Vector3(aim.x - here.x, 0.0, aim.z - here.z)
 	var way := _steer(here, head.normalized() if head.length() > 1e-3 else off / far)
 	_turn_to(way, dt)
 	here += way * minf(_speed * dt, far)
-	here.y = _ground(here)
+	here.y = _works.ground(here)
 	global_position = here
 
 
-## The way to go to head along `want`, turned aside round whatever of its building's obstacles lies ahead, less so
-## as it nears its goal.
+## The way to go to head along `want`, turned aside round whatever of its Works' obstacles lies ahead, less so as it
+## nears its goal.
 func _steer(here: Vector3, want: Vector3) -> Vector3:
-	var yard := get_parent()
-	if not yard or not yard.has_method(&"obstacles"):
-		return want
 	var push := Vector3.ZERO
-	for o: Vector3 in yard.call(&"obstacles"):
+	for o: Vector3 in _works.obstacles():
 		var away := Vector3(here.x - o.x, 0.0, here.z - o.y)
 		var gap := away.length() - o.z
 		if gap > KEEP_OFF + HEED:
@@ -196,10 +201,3 @@ func _turn_to(way: Vector3, dt: float) -> float:
 	var left := wrapf(want - global_rotation.y, -PI, PI)
 	global_rotation.y += clampf(left, -TURNS * dt, TURNS * dt)
 	return absf(left)
-
-
-func _ground(at: Vector3) -> float:
-	var yard := get_parent()
-	if yard and yard.has_method(&"ground"):
-		return yard.call(&"ground", at)
-	return at.y

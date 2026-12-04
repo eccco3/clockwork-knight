@@ -15,8 +15,8 @@ extends CanvasLayer
 ## radians nearer her facing, and while the list is open it stays that site's.
 ##
 ## A build site is any Node3D in the group SITES with `radius`, the metres it spans from its middle, builds(), a
-## list of {id, title, about}, build(id), and `title`, what it is called, by default its name: scripts/lumber_node.gd,
-## metal_node.gd and tower_site.gd are.
+## list of {id, title, about}, build(id), and `title`, what it is called, by default its name: every ResourceNode
+## (scripts/resource_node.gd) and TowerSite (scripts/tower_site.gd) is.
 
 const SITES := &"build_sites"
 const NEAR := 2.5  ## metres beyond a site's radius she may build from

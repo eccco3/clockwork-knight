@@ -1,5 +1,5 @@
 extends Node3D
-## The playable scene: the hall and the knight at its spawn marker.
+## The playable scene: the hall and the knight at its spawn marker, facing down the hall to its middle.
 
 const HALL := preload("res://scenes/hall.tscn")
 
@@ -14,6 +14,6 @@ func _ready() -> void:
 	var spawn := hall.get_node_or_null("PlayerSpawn") as Node3D
 	var at := spawn.position if spawn else Vector3.ZERO
 	player.position = at
-	# face down the hall
-	player.rotation.y = atan2(-at.x, -at.z) if Vector2(at.x, at.z).length() > 0.5 else 0.0
+	var to_middle := Vector2(-at.x, -at.z)
+	player.rotation.y = atan2(to_middle.x, to_middle.y) if to_middle.length() > 0.5 else 0.0
 	add_child(player)

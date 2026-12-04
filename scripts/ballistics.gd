@@ -1,5 +1,5 @@
 class_name Ballistics
-## How to throw a missile that only gravity turns, as the towers' arrows and bombs fly.
+## How to throw a missile that only gravity turns, as the towers' arrows and bombs fly, and how it strays.
 
 const GRAVITY := 9.8
 
@@ -27,6 +27,15 @@ static func flight(from: Vector3, to: Vector3, velocity: Vector3) -> float:
 static func falls(from: Vector3, velocity: Vector3, height: float) -> Vector3:
 	var t := (velocity.y + sqrt(maxf(velocity.y * velocity.y + 2.0 * GRAVITY * (from.y - height), 0.0))) / GRAVITY
 	return Vector3(from.x + velocity.x * t, height, from.z + velocity.z * t)
+
+
+## `way` strayed off true at random, turned aside and then tipped up or down, each by a normal spread of `spread`
+## radians: from `rng`, or the global generator without one.
+static func stray(way: Vector3, spread: float, rng: RandomNumberGenerator = null) -> Vector3:
+	var aside := way.cross(Vector3.UP).normalized()
+	var tip := rng.randfn(0.0, spread) if rng else randfn(0.0, spread)
+	var turn := rng.randfn(0.0, spread) if rng else randfn(0.0, spread)
+	return way.rotated(Vector3.UP, turn).rotated(aside, tip)
 
 
 ## launch() at where a target now at `to`, moving steadily at `drift`, will be when the missile arrives.

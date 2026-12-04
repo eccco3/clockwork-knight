@@ -85,7 +85,7 @@ func _build(mesh: Mesh, kind: StringName) -> void:
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.mesh = mesh
 	multimesh.instance_count = most
-	multimesh.custom_aabb = AABB(Vector3.ONE * -2000.0, Vector3.ONE * 4000.0)
+	multimesh.custom_aabb = Shared.EVERYWHERE
 	_slots.resize(most)
 	for slot in most:
 		_hide(slot)
@@ -171,7 +171,7 @@ func _drop(slot: int) -> void:
 
 
 func _hide(slot: int) -> void:
-	multimesh.set_instance_transform(slot, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.DOWN * 1000.0))
+	multimesh.set_instance_transform(slot, Shared.NOWHERE)
 
 
 func _draw(f: Flight) -> void:
@@ -202,8 +202,7 @@ func _fly(f: Flight, dt: float, space: PhysicsDirectSpaceState3D) -> bool:
 		if not met:
 			break
 		var box := met.collider as Hurtbox
-		# it flies between the timbers of whatever stands in figures' way, such as a tower
-		if box == null and not (met.collider as CollisionObject3D).collision_layer & Layers.CHARACTERS:
+		if box == null and Layers.stops_missiles(met.collider):
 			return _ground(f, met.position, met.normal, way)
 		if box and box.health.side != f.side and box.health.alive() and _strike(f, box, met.position, way):
 			return f.tumbling

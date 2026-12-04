@@ -455,6 +455,11 @@ func _land_blows() -> void:
 	pass
 
 
+## Where its bone `bone` is now, in the world.
+func _bone_at(bone: int) -> Vector3:
+	return _skel.global_transform * _skel.get_bone_global_pose(bone).origin
+
+
 func _on_hurt(hit: Hit) -> void:
 	_take(hit, 1.0)
 	if _flinches():
@@ -467,8 +472,8 @@ func _on_hurt(hit: Hit) -> void:
 func _on_died(hit: Hit) -> void:
 	_take(hit, 1.6)
 	_stop *= 1.5
-	# it reels back from the blow that fells it
-	_fall_yaw = atan2(-hit.way.x, -hit.way.z)
+	var toward_striker := -hit.way
+	_fall_yaw = atan2(toward_striker.x, toward_striker.z)
 	_body.collision_layer = 0
 	gait = 0.0
 	die()

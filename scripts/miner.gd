@@ -40,9 +40,7 @@ func _ready() -> void:
 ## Where to stand, and facing how, for its pick's point to strike `at` from `side`, the level way from `at` toward
 ## where it stands.
 func stance(at: Vector3, side: Vector3) -> Transform3D:
-	var d := Vector2(_strike.x, _strike.z)
-	var turn := Basis(Vector3.UP, atan2(side.x, side.z) + PI - atan2(d.x, d.y))
-	return Transform3D(turn, at - turn * Vector3(d.x, 0.0, d.y))
+	return _stance_for(at, Vector2(_strike.x, _strike.z), side)
 
 
 ## Where a lump lies for it to gather it up.

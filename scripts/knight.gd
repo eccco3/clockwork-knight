@@ -109,14 +109,14 @@ func _ready() -> void:
 	add_to_group(Layers.CHARACTER_GROUP)
 	model = Style.now().figure(MODEL).instantiate()
 	add_child(model)
-	skel = _find(model, "Skeleton3D")
+	skel = model.find_children("*", "Skeleton3D", true, false)[0]
 	mesh = model.find_child("Knight", true, false)
 	# the full mesh is too dense for the shadow maps; a low-polygon copy on the same bones casts instead
 	var caster := model.find_child("KnightShadow", true, false) as MeshInstance3D
 	if caster and mesh:
 		caster.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	var player: AnimationPlayer = _find(model, "AnimationPlayer")
+	var player: AnimationPlayer = model.find_children("*", "AnimationPlayer", true, false)[0]
 	player.active = false
 	KnightCollapse.add_to(player, skel)
 	anim.setup(skel, player)
@@ -148,16 +148,6 @@ func _ready() -> void:
 	for v: VisualInstance3D in find_children("*", "VisualInstance3D", true, false):
 		v.layers = Layers.CHARACTERS
 	_apply_pose(0.0)
-
-
-func _find(n: Node, type: String) -> Node:
-	if n.is_class(type):
-		return n
-	for c in n.get_children():
-		var r := _find(c, type)
-		if r:
-			return r
-	return null
 
 
 # ------------------------------------------------------------------ rig extras
@@ -342,18 +332,31 @@ func _locomotion(into: Array[Quaternion]) -> Vector3:
 
 func _mechanics(dt: float) -> void:
 	_clock += dt
-	# the movement runs faster the harder she works, and once wound down runs on a moment and stops
+	_turn_gears(dt)
+	_tick_key()
+	_glance(dt)
+
+
+## Turns her chest gears, faster the harder she works; once she is wound down they run on a moment and stop.
+func _turn_gears(dt: float) -> void:
 	var rate := 0.9 + speed * 0.9 + (2.5 if action != "" else 0.0)
 	_gear_rate = move_toward(_gear_rate, 0.0, dt * 1.6) if wound_down else rate
 	_gear_angle += dt * _gear_rate
 	for g in _gears:
 		skel.set_bone_pose_rotation(g[0], g[2] * Quaternion(Vector3.UP, _gear_angle * g[1]))
-	if _key >= 0:
-		# the key creeps round in escapement ticks
-		var ticks := _gear_angle * 1.5
-		var k := floorf(ticks) + smoothstep(0.0, 0.35, fposmod(ticks, 1.0))
-		skel.set_bone_pose_rotation(_key, skel.get_bone_rest(_key).basis.get_rotation_quaternion() * Quaternion(Vector3.UP, k * TAU / 24.0))
-	# eyes: small glances, quick moves, long holds
+
+
+## Creeps the key in her back round with the gears, in escapement ticks.
+func _tick_key() -> void:
+	if _key < 0:
+		return
+	var ticks := _gear_angle * 1.5
+	var k := floorf(ticks) + smoothstep(0.0, 0.35, fposmod(ticks, 1.0))
+	skel.set_bone_pose_rotation(_key, skel.get_bone_rest(_key).basis.get_rotation_quaternion() * Quaternion(Vector3.UP, k * TAU / 24.0))
+
+
+## Glances her eyes about: small glances, quick moves, long holds; wound down, they sink and rest.
+func _glance(dt: float) -> void:
 	_eye_timer -= dt
 	if wound_down:
 		_eye_goal = Vector2(0.0, -0.045)

@@ -89,7 +89,7 @@ static func _throw(parent: Node, kind: StringName, at: Vector3, way: Vector3, me
 	b.spread = spread
 	b.initial_velocity_min = speed.x
 	b.initial_velocity_max = speed.y
-	b.gravity = Vector3(0, -9.8, 0)
+	b.gravity = Vector3.DOWN * Ballistics.GRAVITY
 	b.damping_min = 0.5
 	b.damping_max = 1.5
 	b.scale_amount_min = size.x

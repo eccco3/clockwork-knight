@@ -62,8 +62,7 @@ func _may_start(_attack: StringName) -> bool:
 	return _sees(_lips(), Hurtbox.mark_on(target))
 
 
-## Whether a needle would fly straight from `from` to `to` without meeting the ground: it flies between the timbers
-## of what stands in figures' way, as scripts/arrows.gd's do.
+## Whether a needle would fly straight from `from` to `to` without meeting what stops missiles.
 func _sees(from: Vector3, to: Vector3) -> bool:
 	var space := get_world_3d().direct_space_state
 	var passed: Array[RID] = []
@@ -74,14 +73,14 @@ func _sees(from: Vector3, to: Vector3) -> bool:
 		var met := space.intersect_ray(_sight)
 		if not met:
 			return true
-		if not (met.collider as CollisionObject3D).collision_layer & Layers.CHARACTERS:
+		if Layers.stops_missiles(met.collider):
 			return false
 		passed.append(met.rid)
 	return true
 
 
 func _lips() -> Vector3:
-	return _skel.global_transform * _skel.get_bone_global_pose(_mouth).origin
+	return _bone_at(_mouth)
 
 
 ## Spits each needle of the volley as its time comes. One whose time came between her steps, far off where she
@@ -108,8 +107,7 @@ func _spit_one(late: float) -> void:
 		var to := (Hurtbox.mark_on(target) - lips).normalized()
 		if to.dot(way) > cos(AHEAD):
 			way = to
-	var aside := way.cross(Vector3.UP).normalized()
-	way = way.rotated(Vector3.UP, _rng.randfn(0.0, STRAY)).rotated(aside, _rng.randfn(0.0, STRAY))
+	way = Ballistics.stray(way, STRAY, _rng)
 	_needles.loose(lips + way * SPEED * late, way * SPEED, attacks[&"Spit"].damage, health.side, target)
 
 

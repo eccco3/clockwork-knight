@@ -13,7 +13,13 @@ extends CharacterBody3D
 ## Held, the sprint carries her on from her run to twice its speed, quickly at first and easing as she nears
 ## it, and spends SPRINT_COST stamina a second. When it runs out she drops back to a run until sprint is
 ## pressed again.
+##
+## She joins GROUP, and of() finds her. What rises where she stands has her make_way().
 
+const GROUP := &"player"
+## Metres from her middle that she keeps clear of what she makes way for, and that what steers round her keeps
+## clear of: her girth and a little.
+const ROOM := 0.35
 const WALK_SPEED := 1.3
 const RUN_SPEED := 4.6
 const SPRINT_SPEED := RUN_SPEED * 2.0
@@ -95,8 +101,30 @@ var _dead_t := 0.0
 var _winded := false
 
 
+## The scene's knight, if it has one.
+static func of(near: Node) -> Player:
+	return near.get_tree().get_first_node_in_group(GROUP) as Player
+
+
+## Has the knight, if she stands where `made` rises, step out of its way: out of the box `half` either way of its
+## middle, square to it, and ROOM beyond, to the nearest side.
+static func make_way(made: Node3D, half: Vector2) -> void:
+	var hero := of(made)
+	if not hero:
+		return
+	var at := made.to_local(hero.global_position)
+	var room := half + Vector2.ONE * ROOM
+	var out := Vector2(at.x, at.z) / room
+	if maxf(absf(out.x), absf(out.y)) >= 1.0:
+		return
+	if out.length() < 0.01:
+		out = Vector2.UP
+	out /= maxf(absf(out.x), absf(out.y))
+	hero.global_position = made.to_global(Vector3(out.x * room.x, at.y, out.y * room.y))
+
+
 func _ready() -> void:
-	add_to_group("player")
+	add_to_group(GROUP)
 	collision_layer = Layers.CHARACTERS
 	collision_mask = Layers.SCENERY | Layers.CHARACTERS
 	floor_snap_length = 0.25

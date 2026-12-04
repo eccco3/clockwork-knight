@@ -79,9 +79,10 @@ static func of(within: Node) -> ClockworkCore:
 	return within.get_tree().get_first_node_in_group(GROUP) as ClockworkCore
 
 
-## The round to leave bare of grass about where it stands in its parent, as Outdoors.clearings takes it.
+## The round to leave bare of grass about where it stands in its parent, as Outdoors.clearing() has it: its court,
+## with no trodden fringe.
 func bare() -> Array[Vector3]:
-	return [Vector3(position.x, position.z, radius * (1.0 + RAGGED))]
+	return [Outdoors.clearing(position, radius, RAGGED, 1.0)]
 
 
 ## Whether `at`, in the world, lies within `clear` metres of its plinth, whatever its height.

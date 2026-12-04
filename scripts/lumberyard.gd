@@ -1,17 +1,16 @@
 class_name Lumberyard
-extends Node3D
-## A lumberyard, built on a lumber node (scripts/lumber_node.gd), its parent, from the build menu, all within the
-## node's round. A small open woodshed in the towers' livery (tools/folio/woodshed.py) rises out of the ground at
-## the node's shed_at(), among the trees on the rim, its front to the middle, and out of it come LUMBERJACKS
-## clockwork lumberjacks (scripts/lumberjack.gd) to fell the grove for ever. Of the trees standing with a clear way
-## down out of the grove (LumberNode.fall_way), clear too of the shed, the knight and any other site near (the
-## scene's tower sites), they pick the one felled longest ago; the middle tree, hemmed in, never has one. They chop
-## at it from behind that way, one at each of CHOP_AT, and after FELLS blows it falls as soon as its way is still
-## clear, fading as it goes, and once it is gone adds LUMBER to the scene's Stock. They watch it go, then rest by
-## the shed until REST has passed since it fell. The woodpile in the shed shows the stock, a tier for every
-## PER_TIER.
+extends Works
+## A lumberyard, the Works a lumber node (scripts/lumber_node.gd) builds, all within the node's round. A small open
+## woodshed in the towers' livery (tools/folio/woodshed.py) rises out of the ground at the node's shed_at(), among the
+## trees on the rim, its front to the middle, and out of it come LUMBERJACKS clockwork lumberjacks
+## (scripts/lumberjack.gd) to fell the grove for ever. Of the trees standing with a clear way down out of the grove
+## (LumberNode.fall_way), clear too of the shed, the knight and any other site near (the scene's tower sites), they
+## pick the one felled longest ago; the middle tree, hemmed in, never has one. They chop at it from behind that way,
+## one at each of CHOP_AT, and after FELLS blows it falls as soon as its way is still clear, fading as it goes, and
+## once it is gone adds LUMBER to the scene's Stock. They watch it go, then rest by the shed until REST has passed
+## since it fell. The woodpile in the shed shows the stock, a tier for every PER_TIER.
 ##
-## Its lumberjacks go round the woodshed by toward() and steer round its obstacles() over its ground().
+## Its lumberjacks go round the woodshed by toward(), and steer round the trunks and stumps.
 
 const MODEL := preload("res://assets/models/folio_grove.glb")
 const LUMBERJACKS := 3
@@ -32,34 +31,24 @@ const POST := 0.04
 const ROUND := 0.2
 ## Metres the shed keeps clear of falling trees about its middle.
 const SHED_CLEAR := 0.75
-## Seconds the shed takes to rise from SINKS metres below; seconds before the first lumberjack comes out of it,
-## and between one and the next.
+## Seconds the shed takes to rise from SINKS metres below.
 const RISES := 1.6
 const SINKS := 1.7
-const FIRST := 1.8
-const COMES := 1.0
 ## Metres about which another site keeps clear of falling trees, and how far off a site may be and still count.
 const SITE_CLEAR := 1.7
 const SITES_NEAR := 14.0
-## Metres clear of the shed's body that the knight steps out to, if she stands where it rises: her girth and a
-## little.
-const CLEAR := 0.35
+const CORNERS: Array[Vector2] = [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]
 
 var _node: LumberNode
 var _shed: Node3D
 var _stood := 0.0  ## the shed's height once risen
 var _pile: Array[MeshInstance3D] = []
-var _stock: Stock
 var _jacks: Array[Lumberjack] = []
-var _jobs := {}
-var _t := 0.0
 var _felling := -1
 var _way := Vector3.ZERO
 var _blows := 0
 var _next := 0.0  ## when the next tree may be picked
 var _felled := {}  ## when each tree last fell
-var _obstacles: Array[Vector3] = []
-var _obstacles_at := -1
 
 
 func _ready() -> void:
@@ -71,30 +60,19 @@ func _ready() -> void:
 	add_child(_shed)
 	_shed.global_basis = at.basis
 	var high := -INF
-	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+	for corner in CORNERS:
 		high = maxf(high, ground(at * Vector3(corner.x * SHED.x, 0.0, corner.y * SHED.y)))
 	_shed.global_position = Vector3(at.origin.x, high, at.origin.z)
-	_shed.add_child(_shown(model, "shed"))
+	_shed.add_child(shown(model, "shed"))
 	for k in TIERS:
-		var tier := _shown(model, "pile%d" % k)
+		var tier := shown(model, "pile%d" % k)
 		tier.visible = false
 		_pile.append(tier)
 		_shed.add_child(tier)
-	var body := StaticBody3D.new()
-	body.collision_layer = Layers.SCENERY | Layers.CHARACTERS
-	body.collision_mask = 0
-	var box := BoxShape3D.new()
-	box.size = SHED_BODY * 2.0
-	var shape := CollisionShape3D.new()
-	shape.shape = box
-	shape.position.y = SHED_BODY.y
-	body.add_child(shape)
-	_shed.add_child(body)
+	solid(_shed, SHED_BODY, SHED_BODY.y)
 	model.free()
-	_step_aside()
-	_stock = Stock.of(self)
-	_stock.changed.connect(func(_kind: StringName, _count: int) -> void: _stack())
-	_stack()
+	Player.make_way(_shed, Vector2(SHED_BODY.x, SHED_BODY.z))
+	_show_stock(_pile, Stock.LUMBER, PER_TIER)
 	_node.fallen.connect(_on_fallen)
 	Style.now().dress(self, &"lumberyard")
 	_stood = _shed.position.y
@@ -102,48 +80,14 @@ func _ready() -> void:
 	_next = FIRST + COMES * LUMBERJACKS
 
 
-func _shown(model: Node, named: String) -> MeshInstance3D:
-	var shown := MeshInstance3D.new()
-	shown.name = named.capitalize()
-	shown.mesh = (model.find_child(named) as MeshInstance3D).mesh
-	return shown
-
-
-## The knight, if she stands where the shed rises, steps out of its way, as she does where a tower rises.
-func _step_aside() -> void:
-	var hero := get_tree().get_first_node_in_group(&"player") as Node3D
-	if not hero:
-		return
-	var at := _shed.to_local(hero.global_position)
-	var half := Vector2(SHED_BODY.x, SHED_BODY.z) + Vector2.ONE * CLEAR
-	var out := Vector2(at.x, at.z) / half
-	if maxf(absf(out.x), absf(out.y)) >= 1.0:
-		return
-	if out.length() < 0.01:
-		out = Vector2.UP
-	out /= maxf(absf(out.x), absf(out.y))
-	hero.global_position = _shed.to_global(Vector3(out.x * half.x, at.y, out.y * half.y))
-
-
-## The ground's height under `at`, as its node's.
-func ground(at: Vector3) -> float:
-	return _node.ground(at)
-
-
-## Round obstacles for its lumberjacks to steer by, each (x, z, radius) in the world: the trunks and stumps and
-## the knight. Worked out once a frame. They go round the shed by toward().
-func obstacles() -> Array[Vector3]:
-	if _obstacles_at == Engine.get_process_frames():
-		return _obstacles
-	_obstacles_at = Engine.get_process_frames()
-	_obstacles.clear()
+## The trunks and stumps, and the knight. They go round the shed by toward().
+func _rounds() -> Array[Vector3]:
+	var rounds: Array[Vector3] = []
 	for k in _node.trees().size():
 		var at := _node.foot(k)
-		_obstacles.append(Vector3(at.x, at.z, _node.trunk(k) + 0.08))
-	var hero := get_tree().get_first_node_in_group(&"player") as Node3D
-	if hero:
-		_obstacles.append(Vector3(hero.global_position.x, hero.global_position.z, 0.35))
-	return _obstacles
+		rounds.append(Vector3(at.x, at.z, _node.trunk(k) + 0.08))
+	rounds.append_array(_hero_round())
+	return rounds
 
 
 ## Where a lumberjack at `here` bound for `to` heads: straight there, or, while the woodshed stands in the way, for
@@ -156,7 +100,7 @@ func toward(here: Vector3, to: Vector3) -> Vector3:
 	if not _crosses(p, q, half):
 		return to
 	var corners: Array[Vector2] = []
-	for c: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+	for c in CORNERS:
 		corners.append(c * (half + Vector2.ONE * 0.02))
 	var inside := absf(p.x) < half.x and absf(p.y) < half.y
 	var best := INF
@@ -207,16 +151,14 @@ func _process(dt: float) -> void:
 	_t += dt
 	if _t < RISES + dt:
 		_shed.position.y = _stood - SINKS * (1.0 - _overshoot(clampf(_t / RISES, 0.0, 1.0)))
-	var due := 0 if _t < FIRST else mini(LUMBERJACKS, 1 + int((_t - FIRST) / COMES))
-	while _jacks.size() < due:
+	while _jacks.size() < _due(LUMBERJACKS):
 		_wake()
 	if _felling < 0 and _t >= _next and not _any(LumberNode.FALLING):
 		_choose()
 	for jack in _jacks:
-		var job: Dictionary = _jobs.get(jack, {})
-		if job.is_empty() or job[&"kind"] == &"rest" and not jack.walking() and int(_t * 2.0) != int((_t - dt) * 2.0):
+		if _seeks_work(jack, dt):
 			_assign(jack)
-		elif job[&"kind"] == &"watch" and _t >= job[&"until"]:
+		elif _jobs[jack][&"kind"] == &"watch" and _t >= _jobs[jack][&"until"]:
 			_jobs[jack] = {}
 
 
@@ -233,10 +175,7 @@ func _wake() -> void:
 	add_child(jack)
 	var front := _shed.global_basis.z
 	var door := _shed.global_position + front * (SHED.y + 0.3) + _shed.global_basis.x * (0.3 * (_jacks.size() - 1))
-	jack.global_position = Vector3(door.x, ground(door), door.z)
-	jack.rotation.y = atan2(front.x, front.z)
-	jack.scale = Vector3.ONE * 0.2
-	create_tween().tween_property(jack, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_spring(jack, Vector3(door.x, ground(door), door.z), front)
 	jack.arrived.connect(_on_arrived.bind(jack))
 	jack.struck.connect(_on_struck.bind(jack))
 	_jacks.append(jack)
@@ -291,7 +230,7 @@ func _choose() -> void:
 ## `skip`, and other sites near.
 func _keep_clear(skip: Array[Lumberjack] = []) -> Array[Vector3]:
 	var clear: Array[Vector3] = [Vector3(_shed.global_position.x, _shed.global_position.z, SHED_CLEAR)]
-	var hero := get_tree().get_first_node_in_group(&"player") as Node3D
+	var hero := Player.of(self)
 	if hero:
 		clear.append(Vector3(hero.global_position.x, hero.global_position.z, 0.7))
 	for jack in _jacks:
@@ -350,10 +289,3 @@ func _on_struck(at: Vector3, jack: Lumberjack) -> void:
 
 func _on_fallen(_k: int) -> void:
 	_stock.add(Stock.LUMBER, LUMBER)
-
-
-## Shows the woodpile as high as the stock is.
-func _stack() -> void:
-	var tiers := ceili(float(_stock.count(Stock.LUMBER)) / PER_TIER)
-	for k in _pile.size():
-		_pile[k].visible = k < tiers

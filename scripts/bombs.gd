@@ -4,8 +4,8 @@ extends MultiMeshInstance3D
 ## throws one, and when `most` are up the oldest goes.
 ##
 ## A bomb flies under gravity, tumbling, its middle followed by a ray each frame, and trails wisps of fume. Where
-## it meets the ground, or the Hurtbox of a living foe of its side, it bursts in the scene's Blasts, which does
-## the harm; it flies between the timbers of whatever only stands in figures' way, such as a tower.
+## it meets what stops missiles (Layers.stops_missiles), or the Hurtbox of a living foe of its side, it bursts in
+## the scene's Blasts, which does the harm.
 
 const GROUP := &"bombs"
 ## Seconds a bomb may fly.
@@ -50,16 +50,21 @@ static func over(near: Node3D, mesh: Mesh) -> Bombs:
 		return bombs)
 
 
+## The green elixir a bomb holds, as a lobber tower's retort glows with it.
+static func elixir() -> ShaderMaterial:
+	return Looks.elixir(Color(0.01, 0.16, 0.03), Color(0.42, 1.0, 0.30))
+
+
 func _build(mesh: Mesh) -> void:
 	top_level = true
 	layers = Layers.CHARACTERS
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	material_override = Looks.elixir(Color(0.01, 0.16, 0.03), Color(0.42, 1.0, 0.30))
+	material_override = elixir()
 	multimesh = MultiMesh.new()
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.mesh = mesh
 	multimesh.instance_count = most
-	multimesh.custom_aabb = AABB(Vector3.ONE * -2000.0, Vector3.ONE * 4000.0)
+	multimesh.custom_aabb = Shared.EVERYWHERE
 	for slot in most:
 		_hide(slot)
 	_ray.collide_with_areas = true
@@ -115,7 +120,7 @@ func _process(dt: float) -> void:
 
 
 func _hide(slot: int) -> void:
-	multimesh.set_instance_transform(slot, Transform3D(Basis.from_scale(Vector3.ZERO), Vector3.DOWN * 1000.0))
+	multimesh.set_instance_transform(slot, Shared.NOWHERE)
 
 
 func _draw(f: Flight) -> void:
@@ -137,8 +142,7 @@ func _fly(f: Flight, dt: float, space: PhysicsDirectSpaceState3D) -> bool:
 		if not met:
 			break
 		var box := met.collider as Hurtbox
-		var bursts := box.health.side != f.side and box.health.alive() if box \
-			else not (met.collider as CollisionObject3D).collision_layer & Layers.CHARACTERS
+		var bursts := box.health.side != f.side and box.health.alive() if box else Layers.stops_missiles(met.collider)
 		if bursts:
 			_blasts.burst(met.position, f.side, f.damage, f.radius, f.knock)
 			return false

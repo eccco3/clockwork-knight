@@ -21,6 +21,8 @@ const BRIGHTNESS := 1.6
 const MUD := "brown_mud_02"
 const MOSS := "forrest_ground_01"
 const TEX := "res://assets/textures/%s/%s.jpg"
+## How much wider than a ragged round of earth or sand its clearing reaches: its trodden fringe.
+const FRINGE := 1.2
 
 ## Where the knight starts, along the ground, and the way she faces.
 var start := Vector2.ZERO
@@ -34,6 +36,12 @@ var _swell := FastNoiseLite.new()
 var _moss: PackedByteArray
 var _moss_tex: ImageTexture
 var _noise_tex: ImageTexture
+
+
+## The clearing, as `clearings` takes it, about a ragged round `radius` across its middle at `at`, whose edge wanders
+## in and out by `ragged`, a share of its radius: as far as its edge wanders out, and `fringe` further.
+static func clearing(at: Vector3, radius: float, ragged: float, fringe := FRINGE) -> Vector3:
+	return Vector3(at.x, at.z, radius * (1.0 + ragged) * fringe)
 
 
 ## The relief is ready before _ready, so that a scene shaping its own ground (dev/siege.gd) can read it first.
@@ -167,14 +175,9 @@ func _build_ground() -> void:
 	var body := StaticBody3D.new()
 	body.name = "Ground"
 	add_child(body)
-	# heights on a one-metre grid, with a border row so every vertex has neighbours for its normal
 	var n := int(HALF * 2.0)
 	var w := n + 3
-	var hs := PackedFloat32Array()
-	hs.resize(w * w)
-	for j in w:
-		for i in w:
-			hs[j * w + i] = laid(i - 1 - HALF, j - 1 - HALF)
+	var hs := _heights(w)
 	for cz in range(0, n, CHUNK):
 		for cx in range(0, n, CHUNK):
 			var mesh := _ground_chunk(hs, w, cx, cz, look)
@@ -187,6 +190,17 @@ func _build_ground() -> void:
 				var cs := CollisionShape3D.new()
 				cs.shape = mesh.create_trimesh_shape()
 				body.add_child(cs)
+
+
+## The ground's heights, laid(), on a one-metre grid `w` points a side: the ground's own points and a border row
+## round them, so that every vertex has neighbours for its normal.
+func _heights(w: int) -> PackedFloat32Array:
+	var hs := PackedFloat32Array()
+	hs.resize(w * w)
+	for j in w:
+		for i in w:
+			hs[j * w + i] = laid(i - 1 - HALF, j - 1 - HALF)
+	return hs
 
 
 func _ground_chunk(hs: PackedFloat32Array, w: int, cx: int, cz: int, mat: Material) -> ArrayMesh:
