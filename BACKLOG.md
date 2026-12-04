@@ -169,11 +169,67 @@ Grinners walk 30% faster everywhere, woken or not. Buildings (towers, the lumber
 
 Waits on the snake, which moves the grinner's fighting into `scripts/enemy.gd`.
 
+## Camps: groups round a chest
+
+### Task description
+
+A camp wakes 20% nearer: `Camp.wake` (`scripts/camp.gd`) drops from 18 to 14.4 metres. Camps stop looking like camps: no fire, stones, logs or seats, just a group of enemies standing round a chest. A chest holds 10 lumber for now, added to `Stock`. Each nearer camp has 20% fewer walking grinners: six instead of eight, beside its four scuttlers (`dev/siege.gd`'s `CAMPERS`).
+
+### Open questions
+
+- How does she open a chest? Unless the dev says otherwise, a blow opens it once its group has fallen.
+
+### Status
+
+Waits on the snake, which moves the grinner's fighting into `scripts/enemy.gd`.
+
+## Stronger camps
+
+### Task description
+
+Add a few stronger camps (say three), each four walking grinners, two scuttlers and two snakes round a chest. They stand on a wider circle centred on the hill than the nearer camps' (`dev/siege.gd`'s `CAMPS`, about 35 metres out), at angles of their own between them.
+
+### Open questions
+
+- None.
+
+### Status
+
+Waits on the snake and on Camps: groups round a chest.
+
+## Grinner pits
+
+### Task description
+
+A second kind of enemy source: pits in the ground that every so often send out a walking grinner. Each walks toward the clockwork core on the hill top, and attacks whatever it meets on the way (her, her buildings) rather than making only for the core.
+
+### Open questions
+
+- None.
+
+### Status
+
+Waits on the snake and on The clockwork core.
+
+## The clockwork core
+
+### Task description
+
+The top of the siege's hill becomes the clockwork core: a very intricate tower, the goal the grinner pits' grinners walk toward. Its design is the agent's own take, in the game's art style.
+
+### Open questions
+
+- None.
+
+### Status
+
+Waits for a free slot.
+
 ## Lumberjacks and a second grove
 
 ### Task description
 
-In the dev's playtest the jacks felled one tree, then stood waiting until it had half regrown before starting on a second. They should go straight on to another standing tree, idling only when none is left to fell (`scripts/lumberjack.gd`, `lumberyard.gd`, `lumber_node.gd`). Add a second grove on top of the siege's hill (`dev/siege.gd`), where she can build another lumberyard.
+In the dev's playtest the jacks felled one tree, then stood waiting until it had half regrown before starting on a second. They should go straight on to another standing tree, idling only when none is left to fell (`scripts/lumberjack.gd`, `lumberyard.gd`, `lumber_node.gd`). Add a second grove halfway down the siege's hill (`dev/siege.gd`), below the clockwork core, where she can build another lumberyard.
 
 ### Open questions
 
