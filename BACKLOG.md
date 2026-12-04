@@ -57,6 +57,20 @@ Audit `tools/folio/`, `tools/tower/`, the hall tools and the top-level `tools/` 
 
 Waits on retiring the realistic look, which renames `tools/folio/`.
 
+## Tech debt: CLAUDE.md
+
+### Task description
+
+Prune `CLAUDE.md` to what most sessions need. Cut what few sessions use, and what a session will read anyway when it needs it, such as a script's header, a tool's arguments or a scene's metadata. Keep what a session could not find unaided, or would get wrong without being told. Where a pruned line holds a fact found nowhere else, move it into the file it concerns.
+
+### Open questions
+
+- None.
+
+### Status
+
+Waits until the other tech debt and native style items have rewritten their parts of `CLAUDE.md`.
+
 ## Native style: the knight
 
 ### Task description
