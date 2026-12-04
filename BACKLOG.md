@@ -212,6 +212,20 @@ Add a few stronger camps (say three), each four walking grinners, two scuttlers 
 
 Waits on Camps: groups round a chest.
 
+## The clockwork core's follow-ups
+
+### Task description
+
+The core (`scripts/clockwork_core.gd`) stands on the hill top. Its open works storey stops arrows and bombs as if solid; let them through. From her start the camera sees only its stone storey: start her further back or tilt the camera so the whole tower shows. Its dials could show the run's real clock. Enemies slide off its body rather than steering round it.
+
+### Open questions
+
+- None.
+
+### Status
+
+Waits on Tech debt: game scripts.
+
 ## Grinner pits
 
 ### Task description
@@ -224,21 +238,7 @@ A second kind of enemy source: pits in the ground that every so often send out a
 
 ### Status
 
-Waits on The clockwork core.
-
-## The clockwork core
-
-### Task description
-
-The top of the siege's hill becomes the clockwork core: a very intricate tower, the goal the grinner pits' grinners walk toward. Its design is the agent's own take, in the game's art style.
-
-### Open questions
-
-- None.
-
-### Status
-
-Started on Fable, high.
+Ready: walk grinners to `ClockworkCore.approach()`.
 
 ## Lumberjacks and a second grove
 

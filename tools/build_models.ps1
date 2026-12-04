@@ -45,9 +45,11 @@ try {
     '--', '--out', 'assets/models/folio_lumberjack.glb')
   Invoke-Step 'miner' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/folio/build_worker.py',
     '--', '--kind', 'miner', '--out', 'assets/models/folio_miner.glb')
+  Invoke-Step 'core' $blender @('--background', '--python-exit-code', '1', '--python', 'tools/folio/build_core.py',
+    '--', '--out', 'assets/models/folio_core.glb')
   foreach ($model in 'hall', 'knight', 'grinner', 'scuttler', 'folio_grinner', 'folio_scuttler', 'folio_snake', 'arrow_tower',
     'lobber_tower', 'folio_arrow_tower', 'folio_lobber_tower', 'folio_grove', 'folio_vein',
-    'folio_lumberjack', 'folio_miner') {
+    'folio_lumberjack', 'folio_miner', 'folio_core') {
     if (-not (Test-Path "assets\models\$model.glb")) { throw "$model.glb was not written" }
   }
   Invoke-Step 'import' $godot @('--path', '.', '--headless', '--import')

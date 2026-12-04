@@ -44,7 +44,7 @@ The dev's game design is in `DESIGN.md`.
 - `tools/sculpt/levels.gd` chains detail levels, proven by `dev/detail_check.gd -- <model>`.
 - Towers: `scripts/tower.gd`, `tower_site.gd`, `scenes/*_tower.tscn`; Folio's: `tools/folio/belvedere.py`, `derrick.py`; `arrows.gd`, `bombs.gd`, `blasts.gd` draw missiles.
 - Resource nodes, `scripts/resource_node.gd`: lumber, `lumber_node.gd`, `lumberyard.gd`; metal, `metal_node.gd`, `mine.gd`; workers, `worker.gd`; `build_menu.gd`, charging `stock.gd`'s prices; `tools/folio/build_grove.py`, `build_vein.py`, `build_worker.py`.
-- Camps, `scripts/camp.gd`: enemies rest until she nears or strikes one; `dev/siege.gd` places camps, nodes, sites.
+- Camps, `scripts/camp.gd`: enemies rest until she nears or strikes one; `dev/siege.gd` places camps, nodes, sites, core: `clockwork_core.gd`, `tools/folio/core.py`, `core_works.py`.
 
 ## Repository
 

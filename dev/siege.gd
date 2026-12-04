@@ -1,8 +1,9 @@
 class_name Siege
 extends Outdoors
 ## Siege test, for what a crowd of grinners under tower fire costs: a grassy hill thrice the knight's height on the
-## outdoors' scanned ground and grass, hazed lightly so it shows whole, and the plain about it. She starts on the
-## summit and may walk anywhere within the walls. She can die; with `mortal` off she heals after every blow, which still staggers
+## outdoors' scanned ground and grass, hazed lightly so it shows whole, and the plain about it. On the summit,
+## levelled CORE_SINKS below its top, stands the clockwork core (scripts/clockwork_core.gd), its door to +X; she
+## starts before the door and may walk anywhere within the walls. She can die; with `mortal` off she heals after every blow, which still staggers
 ## her. R starts the siege over.
 ##
 ## The grinners wait in CAMPS (scripts/camp.gd) round the land's edge, CAMPERS to a camp, milling about each, its
@@ -36,8 +37,8 @@ extends Outdoors
 ##
 ##   python -I dev/quiet.py --timing --path . res://dev/drive.tscn --fixed-fps 60 --disable-vsync --max-fps 0
 ##       --resolution 1920x1080 -- scene=res://dev/siege.tscn do="0.1:call:towers;3:perf:start;13:perf:stop;13.1:quit"
-##   ... do="0.1:call:towers;0.1:call:spawn:60,1.5,9;0.1:dist:6;0.1:pitch:-0.4;3.5:perf:start;4.5:call:blast:3,5;
-##       6:call:blast:3,5;7.5:call:blast:3,5;7.6:call:tally;9.5:perf:stop;9.6:quit"
+##   ... do="0.05:set:./:mortal:false;0.1:call:towers;0.1:call:spawn:60,1.5,9;0.1:dist:6;0.1:pitch:-0.4;
+##       3.5:perf:start;4.5:call:blast:3,5;6:call:blast:3,5;7.5:call:blast:3,5;7.6:call:tally;9.5:perf:stop;9.6:quit"
 ##
 ## Clips comparing Cadence's distances, the mob astride the near ring and the far ring behind her:
 ##
@@ -53,6 +54,10 @@ const HUMMOCKS := 0.35
 ## The share of the outdoors' rolling relief kept under and around the hill.
 const RELIEF := 0.5
 
+## How far below the bare summit the core's ground is levelled, and how far beyond its court that blends back
+## into the slope.
+const CORE_SINKS := 0.45
+const CORE_BLEND := 3.0
 const ARROW := &"arrow"
 const LOBBER := &"lobber"
 ## Each site: degrees round the summit from +Z towards +X, metres from it, and the kind of tower
@@ -102,6 +107,7 @@ const BUDGET := {
 	&"waddlers": {"each": [38_000, 21_000, 2, 5_000], "all": [1_300_000, 750_000, 130, 550_000]},
 	&"towers": {"each": [35_000, 39_000, 9, 2_000], "all": [250_000, 275_000, 63, 14_000]},
 	&"knight": {"each": [334_000, 194_000, 9, 5_000], "all": [334_000, 194_000, 9, 5_000]},
+	&"core": {"each": [30_000, 26_000, 4, 500], "all": [30_000, 26_000, 4, 500]},
 }
 const GOLDEN := PI * (3.0 - sqrt(5.0))
 ## rings(): how finely and how wide each is drawn, and in what colours.
@@ -116,12 +122,14 @@ const RING_FAR := Color(0.2, 0.7, 1.0)
 @export var mortal := true
 @export var lumber_node: PackedScene
 @export var metal_node: PackedScene
+@export var core: PackedScene
 
 var _rim := FastNoiseLite.new()
 var _hummocks := FastNoiseLite.new()
 ## Each levelled round: its middle at its level, and its level radius and blend.
 var _terraces: Array[Array] = []
 var _vein: MetalNode
+var _core: ClockworkCore
 var _pack: Node3D
 var _meter := Meter.new()
 var _up := 0
@@ -205,7 +213,8 @@ func spawn(spec: String) -> void:
 		var kind := Kind.SCUTTLER if (k + 1) * few / waddlers > k * few / waddlers \
 			else Kind.SNAKE if ((k + 1) * many + waddlers - 1) / waddlers > (k * many + waddlers - 1) / waddlers \
 			else Kind.WADDLER
-		_add_waddler(centre + Vector3(sin(a), 0.0, cos(a)) * r, kind)
+		var at := centre + Vector3(sin(a), 0.0, cos(a)) * r
+		_add_waddler(_core.approach(at) if _core and _core.covers(at, ClockworkCore.CLEAR) else at, kind)
 	print("siege: %d waddlers, %d of them scuttlers and %d snakes, from %.1f to %.1f m" % [waddlers, few, many, from, to])
 
 
@@ -288,7 +297,7 @@ func tally() -> void:
 	for site in sites():
 		if is_instance_valid(site.tower):
 			built.append(site.tower)
-	var figures := {&"waddlers": _pack.get_children(), &"towers": built, &"knight": [_knight()]}
+	var figures := {&"waddlers": _pack.get_children(), &"towers": built, &"knight": [_knight()], &"core": [_core] if _core else []}
 	for kind: StringName in BUDGET:
 		var levels := {}
 		var unseen := 0
@@ -360,6 +369,7 @@ func _knight() -> Player:
 ## game's Style.
 func _raise() -> void:
 	_terraces.clear()
+	_place_core()
 	var sites := _place_sites()
 	var grove := _place_grove()
 	var camps := _place_camps()
@@ -372,6 +382,8 @@ func _raise() -> void:
 		add_child(grove)
 	if vein:
 		add_child(vein)
+	if _core:
+		add_child(_core)
 	_pack = Node3D.new()
 	_pack.name = "Waddlers"
 	add_child(_pack)
@@ -379,6 +391,21 @@ func _raise() -> void:
 	knight.health.hurt.connect(func(_hit: Hit) -> void:
 		if not mortal:
 			knight.health.left = knight.health.most)
+
+
+## The clockwork core on the summit, on ground levelled out to its court, its door to +X, and her start before
+## the door, facing it; not yet in the scene, its court kept clear of grass; none while `core` is unset.
+func _place_core() -> void:
+	_core = null
+	if not core:
+		return
+	_core = core.instantiate()
+	_core.position = Vector3(0.0, height(0.0, 0.0) - CORE_SINKS, 0.0)
+	_core.rotation.y = PI / 2.0
+	_terraces.append([_core.position, Vector2(_core.radius, CORE_BLEND)])
+	clearings.append_array(_core.bare())
+	start = Vector2(_core.radius + 2.5, 0.0)
+	start_facing = -PI / 2.0
 
 
 ## The foot's radius in the direction of x, z.
