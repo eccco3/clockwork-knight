@@ -7,7 +7,7 @@ extends MultiMeshInstance3D
 ## Hurtbox.lodge() says, or flies on if that finds no flesh in its way; the blow lands and the arrow lodges there
 ## and rides the bone it struck, unless the foe carries CARRIED already or it glances, when it tumbles to the
 ## ground and lies. In the ground it sticks, or skids on if it came in flatter than SKIDS. Only arrows in flight
-## and arrows lodged in figures cost anything a frame.
+## and arrows lodged in figures cost anything a frame. The snake's needles (scripts/needles.gd) fly alike.
 
 const GROUP := &"arrows"
 ## Metres an arrow sinks into flesh and into the ground.
@@ -66,11 +66,12 @@ static func over(near: Node3D, mesh: Mesh) -> Arrows:
 	return Shared.of(near, GROUP, func() -> Node:
 		var arrows := Arrows.new()
 		arrows.name = "Arrows"
-		arrows._build(mesh)
+		arrows._build(mesh, GROUP)
 		return arrows)
 
 
-func _build(mesh: Mesh) -> void:
+## Makes the mesh of `most` missiles of `mesh`, which the Style dresses as `kind`.
+func _build(mesh: Mesh, kind: StringName) -> void:
 	top_level = true
 	process_priority = 100  # after the figures have moved their bones
 	layers = Layers.CHARACTERS
@@ -90,7 +91,7 @@ func _build(mesh: Mesh) -> void:
 		_hide(slot)
 	_ray.collide_with_areas = true
 	_rng.seed = 7
-	Style.now().dress(self, GROUP)
+	Style.now().dress(self, kind)
 
 
 ## Looses an arrow from `from` at `velocity`, for a tower of `side`, meant for `foe`.
@@ -189,7 +190,7 @@ func _fly(f: Flight, dt: float, space: PhysicsDirectSpaceState3D) -> bool:
 	if f.age > FLIES:
 		_drop(f.slot)
 		return false
-	f.velocity.y -= Ballistics.GRAVITY * dt
+	f.velocity.y -= _pull(f) * dt
 	var to := f.at + f.velocity * dt
 	var way := f.velocity.normalized()
 	_ray.from = f.at
@@ -234,7 +235,7 @@ func _strike(f: Flight, box: Hurtbox, entry: Vector3, way: Vector3) -> bool:
 	for l in _lodged:
 		if l.health == box.health and l.slot >= 0:
 			carried += 1
-	if carried >= CARRIED or _rng.randf() < GLANCES:
+	if carried >= CARRIED or _rng.randf() < GLANCES or not _lodges(found):
 		_glance(f, -way)
 		return true
 	var l := Lodged.new()
@@ -247,6 +248,16 @@ func _strike(f: Flight, box: Hurtbox, entry: Vector3, way: Vector3) -> bool:
 	_slots[f.slot] = l
 	_lodged.append(l)
 	multimesh.set_instance_transform(l.slot, Transform3D(_along(way), found.at))
+	return true
+
+
+## How hard gravity pulls a missile down: always, on an arrow.
+func _pull(_f: Flight) -> float:
+	return Ballistics.GRAVITY
+
+
+## Whether a missile may lodge where Hurtbox.lodge() `found` it: an arrow lodges anywhere.
+func _lodges(_found: Dictionary) -> bool:
 	return true
 
 

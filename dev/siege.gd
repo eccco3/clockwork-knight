@@ -6,8 +6,8 @@ extends Outdoors
 ## her. R starts the siege over.
 ##
 ## The grinners wait in CAMPS (scripts/camp.gd) round the land's edge, CAMPERS to a camp, milling about each, its
-## ground levelled: `scuttlers` of them in all, spread among the camps, are scuttlers on all fours, the others
-## waddle. A camp wakes when she comes within its `wake` of it or a blow lands on one of its members, and they all
+## ground levelled: `scuttlers` of them in all, spread among the camps, are scuttlers on all fours, `snakes`
+## likewise snakes that spit needles (scripts/snake.gd), the others waddle. A camp wakes when she comes within its `wake` of it or a blow lands on one of its members, and they all
 ## come for her. None come after them: each that falls lies a while, sinks away and is laid by.
 ##
 ## Frame time shows at the top right (dev/meter.gd).
@@ -26,7 +26,7 @@ extends Outdoors
 ##
 ## dev/drive.tscn: call:spawn:<count>[,<from>,<to>] takes the grinners from the camps and scatters <count> awake
 ## afresh from <from> to <to> metres round her (by default SCATTER), for the worst of it; call:census prints how
-## many stand and how many of those scuttle, how many near her, how many lie dead, how many are laid by, how many
+## many stand and how many of those scuttle and slither, how many near her, how many lie dead, how many are laid by, how many
 ## were ever built and how many camps are awake, and how many figures have animated a frame since the last;
 ## call:blast:<count>[,<metres>] bursts that many harmless blasts at once, evenly round her and <metres> from her
 ## (by default BLAST), the first straight along +Z; call:cadence:<near>,<far> sets the distances of Cadence's rates
@@ -76,9 +76,11 @@ const CAMP_LEVEL := 6.5
 const CAMP_BLEND := 4.0
 
 const WADDLERS := 60
-## How many of them are scuttlers.
+## How many of them are scuttlers and how many snakes.
 const SCUTTLERS := 4
+const SNAKES := 3
 const SCUTTLER := preload("res://assets/models/scuttler.glb")
+enum Kind { WADDLER, SCUTTLER, SNAKE }
 ## Awake, the waddlers see her this far off, from anywhere on the land.
 const SIGHT := 80.0
 ## How far from her call:spawn scatters them by default.
@@ -110,6 +112,7 @@ const RING_FAR := Color(0.2, 0.7, 1.0)
 
 @export var waddlers := WADDLERS
 @export var scuttlers := SCUTTLERS
+@export var snakes := SNAKES
 @export var mortal := true
 @export var lumber_node: PackedScene
 @export var metal_node: PackedScene
@@ -194,27 +197,33 @@ func spawn(spec: String) -> void:
 	_clear()
 	var centre := _knight().position
 	var few := _few()
+	var many := _snaking()
 	for k in waddlers:
-		# even over the ring's area, in golden-angle turns, the scuttlers evenly among the rest
+		# even over the ring's area, in golden-angle turns, the scuttlers and the snakes evenly among the rest
 		var r := sqrt(lerpf(from * from, to * to, (k + 0.5) / waddlers))
 		var a := k * GOLDEN + _rng.randf_range(-0.3, 0.3)
-		_add_waddler(centre + Vector3(sin(a), 0.0, cos(a)) * r, (k + 1) * few / waddlers > k * few / waddlers)
-	print("siege: %d waddlers, %d of them scuttlers, from %.1f to %.1f m" % [waddlers, few, from, to])
+		var kind := Kind.SCUTTLER if (k + 1) * few / waddlers > k * few / waddlers \
+			else Kind.SNAKE if ((k + 1) * many + waddlers - 1) / waddlers > (k * many + waddlers - 1) / waddlers \
+			else Kind.WADDLER
+		_add_waddler(centre + Vector3(sin(a), 0.0, cos(a)) * r, kind)
+	print("siege: %d waddlers, %d of them scuttlers and %d snakes, from %.1f to %.1f m" % [waddlers, few, many, from, to])
 
 
 func census() -> void:
 	var near := 0
 	var scuttling := 0
+	var snaking := 0
 	var at := _knight().position
 	for g in _pack.get_children():
-		if g is Grinner and g.health.alive():
+		if g is Enemy and g.health.alive():
 			near += int(g.position.distance_to(at) < NEAR)
 			scuttling += int(g.model == SCUTTLER)
+			snaking += int(g is Snake)
 	var now := Vector2i(Engine.get_process_frames(), Cadence.steps)
 	var animated := float(now.y - _counted.y) / maxi(now.x - _counted.x, 1)
-	print("siege: %d standing, %d of them scuttlers, %d within %.0f m of her, %d fallen, %d laid by, %d ever built, %d of %d camps awake; %.1f figures animated a frame"
-			% [_up, scuttling, near, NEAR, _down, _gone, _built, camps().filter(func(c: Camp) -> bool: return c.awake).size(),
-			camps().size(), animated])
+	print("siege: %d standing, %d of them scuttlers and %d snakes, %d within %.0f m of her, %d fallen, %d laid by, %d ever built, %d of %d camps awake; %.1f figures animated a frame"
+			% [_up, scuttling, snaking, near, NEAR, _down, _gone, _built,
+			camps().filter(func(c: Camp) -> bool: return c.awake).size(), camps().size(), animated])
 	_counted = now
 
 
@@ -417,19 +426,22 @@ func _place_camps() -> Node3D:
 	return holder
 
 
-## Fills each camp with CAMPERS grinners resting about it, `scuttlers` of them in all spread among the camps.
+## Fills each camp with CAMPERS grinners resting about it, `scuttlers` and `snakes` of them in all spread among the
+## camps.
 func _muster() -> void:
 	var all := camps()
 	var few := _few()
+	var many := _snaking()
 	for k in all.size():
 		var camp := all[k]
 		var scuttling := (k + 1) * few / all.size() - k * few / all.size()
+		var snaking := scuttling + (k + 1) * many / all.size() - k * many / all.size()
 		for j in CAMPERS:
 			var at := camp.spot(j, CAMPERS)
-			var g := _add_waddler(at, j < scuttling, _rng.randf() * TAU)
-			camp.enlist(g)
+			var kind := Kind.SCUTTLER if j < scuttling else Kind.SNAKE if j < snaking else Kind.WADDLER
+			camp.enlist(_add_waddler(at, kind, _rng.randf() * TAU))
 	waddlers = _up
-	print("siege: %d camps of %d, %d of them scuttlers" % [all.size(), CAMPERS, few])
+	print("siege: %d camps of %d, %d of them scuttlers and %d snakes" % [all.size(), CAMPERS, few, many])
 
 
 ## The lumber node at GROVE on its terrace, which reaches TERRACE beyond its round, turned as GROVE says; not yet
@@ -512,9 +524,13 @@ func _stand_by(middle: Vector3, radius: float) -> void:
 	knight.camera.yaw = atan2(at.x - middle.x, at.z - middle.z)
 
 
-## How many of the waddlers scuttle.
+## How many of the waddlers scuttle, and how many slither.
 func _few() -> int:
 	return mini(scuttlers, waddlers)
+
+
+func _snaking() -> int:
+	return mini(snakes, waddlers - _few())
 
 
 ## Takes every grinner away and leaves the camps empty.
@@ -529,10 +545,10 @@ func _clear() -> void:
 	_gone = 0
 
 
-## Stands a new waddler, a scuttler if `scuttling`, at `at`, turned to `facing` or, without one, to face her.
-func _add_waddler(at: Vector3, scuttling: bool, facing := NAN) -> Grinner:
-	var g := Grinner.new()
-	if scuttling:
+## Stands a new waddler of `kind` at `at`, turned to `facing` or, without one, to face her.
+func _add_waddler(at: Vector3, kind: Kind, facing := NAN) -> Enemy:
+	var g: Enemy = Snake.new() if kind == Kind.SNAKE else Grinner.new()
+	if kind == Kind.SCUTTLER:
 		g.model = SCUTTLER
 	g.sight = SIGHT
 	g.position = Vector3(at.x, height(at.x, at.z), at.z)
@@ -545,7 +561,7 @@ func _add_waddler(at: Vector3, scuttling: bool, facing := NAN) -> Grinner:
 	return g
 
 
-func _on_waddler_died(g: Grinner) -> void:
+func _on_waddler_died(g: Enemy) -> void:
 	_up -= 1
 	_down += 1
 	var rest := g.create_tween()

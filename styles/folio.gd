@@ -195,8 +195,8 @@ func dress(made: Node3D, kind: StringName) -> void:
 		_built(made)
 		return
 	match kind:
-		&"grinner", &"scuttler":
-			if not _own(kind):
+		&"grinner", &"scuttler", &"folio_snake":
+			if not _own(kind) and kind != &"folio_snake":
 				for mesh: MeshInstance3D in made.find_children("*", "MeshInstance3D", true, false):
 					_repaint(mesh)
 				return
@@ -211,6 +211,11 @@ func dress(made: Node3D, kind: StringName) -> void:
 			var arrows := made as Arrows
 			arrows.multimesh.mesh = _arrow(arrows.multimesh.mesh.get_aabb())
 			arrows.material_override = _paint()
+		&"needles":
+			var black := Needles.BLACK.srgb_to_linear()
+			black.a = _part("needle")
+			(made as Needles).multimesh.mesh = Needles.shaped(black)
+			(made as Needles).material_override = _paint()
 		&"bombs":
 			var bombs := made as Bombs
 			var flask := SphereMesh.new()

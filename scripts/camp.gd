@@ -1,10 +1,10 @@
 class_name Camp
 extends Node3D
-## A camp of grinners: a trodden round of earth `radius` metres across its middle, which the Style draws on the
+## A camp of enemies: a trodden round of earth `radius` metres across its middle, which the Style draws on the
 ## ground (Folio: styles/folio/ground.gdshader), round a cold fire ring of stones and charred sticks with logs
 ## laid about it for seats. Its members, taken in by enlist(), rest about it, milling within ROAM of its middle
-## (Grinner.rest()), until it wakes: when the hero comes within `wake` metres of its middle, or a blow lands on
-## any of them, felling it or not. Then all of them come for her (Grinner.wake()), and it stays awake.
+## (Enemy.rest()), until it wakes: when the hero comes within `wake` metres of its middle, or a blow lands on
+## any of them, felling it or not. Then all of them come for her (Enemy.wake()), and it stays awake.
 ##
 ## It stands where it is put and joins GROUP. Whatever lays the ground leaves bare() bare of grass: dev/siege.gd
 ## passes it to Outdoors.clearings.
@@ -33,7 +33,7 @@ const LOG := Color(0.45, 0.34, 0.25)
 @export var wake := 18.0
 var awake := false
 
-var _members: Array[Grinner] = []
+var _members: Array[Enemy] = []
 var _look := 0.0
 var _rng := RandomNumberGenerator.new()
 
@@ -60,7 +60,7 @@ func spot(k: int, count: int) -> Vector3:
 
 
 ## Takes `g`, standing in the world, in as a member: it rests about the camp, or comes for her if the camp is awake.
-func enlist(g: Grinner) -> void:
+func enlist(g: Enemy) -> void:
 	_members.append(g)
 	g.health.hurt.connect(_on_member_hurt)
 	g.health.died.connect(_on_member_hurt)
@@ -79,7 +79,7 @@ func disband() -> void:
 	_members.clear()
 
 
-func members() -> Array[Grinner]:
+func members() -> Array[Enemy]:
 	return _members
 
 

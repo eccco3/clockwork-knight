@@ -207,10 +207,9 @@ func _choose_target() -> void:
 		_drift = Vector3.ZERO
 
 
-## Where a missile should strike `foe`: the middle of its Hurtbox, or a metre above its feet.
+## Where a missile should strike `foe`.
 func _mark(foe: Health) -> Vector3:
-	var box := foe.figure().get_node_or_null(^"Hurtbox") as Hurtbox
-	return foe.figure().global_position + Vector3.UP * (box.height * 0.55 if box else 1.0)
+	return Hurtbox.mark_on(foe)
 
 
 ## Whether its cradle tips far enough for the arc to `foe`, and that arc clears the ground.

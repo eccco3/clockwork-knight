@@ -82,7 +82,11 @@ func _world(distance: float) -> SubViewport:
 	world.own_world_3d = true
 	world.mesh_lod_threshold = 0.0
 	world.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-	world.add_child(_model.instantiate())
+	var figure := _model.instantiate()
+	# held in its rest pose, whose bounds _place() measures from: the renderer measures from the posed ones
+	for mixer: AnimationMixer in figure.find_children("*", "AnimationMixer", true, false):
+		mixer.active = false
+	world.add_child(figure)
 	var camera := Camera3D.new()
 	world.add_child(camera)
 	camera.current = true

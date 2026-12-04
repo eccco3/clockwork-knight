@@ -1,13 +1,15 @@
 class_name Hurtbox
 extends Area3D
 ## Where blows can land on a figure: an upright capsule from its feet, on the Hurtboxes physics layer, the child
-## of the figure whose Health takes them. A figure may say with flesh() what a missile lodges in.
+## of the figure whose Health takes them. A figure may say with flesh() what a missile lodges in, and with aim()
+## where missiles aim.
 
 var health: Health
 var radius := 0.0
 var height := 0.0
 var skeleton: Skeleton3D
 var _flesh := {}
+var _aimed := -1
 
 
 func _init(of: Health, girth: float, tall: float) -> void:
@@ -34,6 +36,24 @@ func flesh(bones: Skeleton3D, girths: Dictionary) -> void:
 	for bone: StringName in girths:
 		if bones.find_bone(bone) >= 0:
 			_flesh[bones.find_bone(bone)] = girths[bone]
+
+
+## Has missiles aim at `bone` of the skeleton flesh() was given, a bone the capsule holds as the figure moves.
+func aim(bone: StringName) -> void:
+	_aimed = skeleton.find_bone(bone) if skeleton else -1
+
+
+## Where a missile should strike the figure: the bone aim() named, or the middle of the capsule.
+func mark() -> Vector3:
+	if _aimed >= 0:
+		return skeleton.global_transform * skeleton.get_bone_global_pose(_aimed).origin
+	return global_position + Vector3.UP * height * 0.55
+
+
+## Where a missile should strike `foe`: its Hurtbox's mark(), or a metre above its feet.
+static func mark_on(foe: Health) -> Vector3:
+	var box := foe.figure().get_node_or_null(^"Hurtbox") as Hurtbox
+	return box.mark() if box else foe.figure().global_position + Vector3.UP
 
 
 ## Where a missile that comes into the capsule at `entry`, flying along `way`, lodges `bite` metres deep in the

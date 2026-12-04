@@ -40,11 +40,11 @@ The dev's game design is in `DESIGN.md`.
 - `tools/sculpt/` is the characters' shared toolkit.
 - `tools/knight/` builds the knight, `assets/textures/knight/face_paint.png` and its placement `face_paint.json`; `tools/build_hall.py` and `builders/hall_*.gd` build the hall, which Folio repaints from the bake in `styles/folio/hall.gd`.
 - Only stand-ins such as `KnightShadow` (`tools/knight/shadow.py`) cast figures' shadows.
-- `tools/grinner/` builds the grinner and four-legged scuttler, and `tools/folio/` Folio's on their designs; `import_grinner.gd` adds its AnimationTree; `scripts/grinner.gd` moves both. `dev/stage.tscn` stands models, `dev/waddler.tscn` or `scuttler.tscn` moving.
+- `tools/grinner/` builds the grinner and four-legged scuttler, `tools/folio/` Folio's and the snake; `import_grinner.gd` adds their AnimationTree; `scripts/enemy.gd` moves them, extended by `grinner.gd`, `snake.gd`. `dev/stage.tscn` stands models, `dev/waddler.tscn`, `scuttler.tscn`, `snake.tscn` moving.
 - `tools/sculpt/levels.gd` chains detail levels, proven by `dev/detail_check.gd -- <model>`.
 - Towers: `scripts/tower.gd`, `tower_site.gd`, `scenes/*_tower.tscn`; Folio's: `tools/folio/belvedere.py`, `derrick.py`; `arrows.gd`, `bombs.gd`, `blasts.gd` draw missiles.
 - Resource nodes, `scripts/resource_node.gd`: lumber, `lumber_node.gd`, `lumberyard.gd`; metal, `metal_node.gd`, `mine.gd`; workers, `worker.gd`; `build_menu.gd`, charging `stock.gd`'s prices; `tools/folio/build_grove.py`, `build_vein.py`, `build_worker.py`.
-- Camps, `scripts/camp.gd`: grinners rest until she nears or strikes one; `dev/siege.gd` places camps, nodes, sites.
+- Camps, `scripts/camp.gd`: enemies rest until she nears or strikes one; `dev/siege.gd` places camps, nodes, sites.
 
 ## Repository
 

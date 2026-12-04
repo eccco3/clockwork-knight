@@ -12,7 +12,7 @@ Once the art style draws the knight, towers, grinner, scuttler and hall, delete 
 
 ### Status
 
-Next: starts once the snake, the build menu by site and the metal node have landed, since each edits `styles/folio.gd`.
+Ready: the snake, the build menu and the metal node have landed.
 
 
 ## Tech debt: game scripts
@@ -27,7 +27,7 @@ Audit `scripts/` for tech debt: duplicated prose, tangled or oversized scripts, 
 
 ### Status
 
-Waits on the snake, which moves the grinner's code into `scripts/enemy.gd`.
+Ready.
 
 ## Tech debt: styles, builders and dev tests
 
@@ -113,20 +113,6 @@ Build and light the hall for the game's art style directly, instead of baking it
 
 Waits on retiring the realistic look.
 
-## The snake
-
-### Task description
-
-A third enemy: a snake about three times as long as the grinner is tall, slithering in curves tight enough that it spans only the grinner's height. It has a human woman's face with black eyes and no grin, and an unstriped body the colour of her skin. It attacks by spitting black needles straight ahead at a single target, reaching about three times as far as the grinner's pounce. In the game's art style.
-
-### Open questions
-
-- None.
-
-### Status
-
-Resumed on Fable in `.claude/worktrees/agent-a814b2936336e7bd3`, merging current main.
-
 ## The mine's design
 
 ### Task description
@@ -155,6 +141,20 @@ The lumberjacks and miners (`scripts/worker.gd`) steer by summing pushes away fr
 
 Waits for a free slot.
 
+## The snake's tuning
+
+### Task description
+
+The snake (`scripts/snake.gd`) is in: 40 health, spitting volleys of three 6-damage needles from up to 15 m every 4 to 5 seconds, each needle staggering her. Three snakes sit in camps 2, 4 and 5 (`dev/siege.gd`'s `SNAKES`). The 3 snakes add about 0.4 ms of main-thread time; trimming her 52-bone skeleton may win it back.
+
+### Open questions
+
+- Do her health, damage, range, aim and the stagger per needle suit the dev once he has played her?
+
+### Status
+
+Waits on the dev's answer.
+
 ## Prices and starting stock
 
 ### Task description
@@ -182,7 +182,7 @@ Grinners walk 30% faster everywhere, woken or not. Buildings (towers, the lumber
 
 ### Status
 
-Waits on the snake, which moves the grinner's fighting into `scripts/enemy.gd`.
+Ready: enemies' shared behaviour is in `scripts/enemy.gd`.
 
 ## Camps: groups round a chest
 
@@ -196,7 +196,7 @@ A camp wakes 20% nearer: `Camp.wake` (`scripts/camp.gd`) drops from 18 to 14.4 m
 
 ### Status
 
-Waits on the snake, which moves the grinner's fighting into `scripts/enemy.gd`.
+Ready: enemies' shared behaviour is in `scripts/enemy.gd`.
 
 ## Stronger camps
 
@@ -210,7 +210,7 @@ Add a few stronger camps (say three), each four walking grinners, two scuttlers 
 
 ### Status
 
-Waits on the snake and on Camps: groups round a chest.
+Waits on Camps: groups round a chest.
 
 ## Grinner pits
 
@@ -224,7 +224,7 @@ A second kind of enemy source: pits in the ground that every so often send out a
 
 ### Status
 
-Waits on the snake and on The clockwork core.
+Waits on The clockwork core.
 
 ## The clockwork core
 
