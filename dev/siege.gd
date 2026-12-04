@@ -2,7 +2,7 @@ class_name Siege
 extends Outdoors
 ## Siege test, for what a crowd of grinners under tower fire costs: a grassy hill thrice the knight's height on the
 ## outdoors' scanned ground and grass, hazed lightly so it shows whole, and the plain about it. She starts on the
-## summit and may walk anywhere within the walls. Unless `mortal`, she heals after every blow, which still staggers
+## summit and may walk anywhere within the walls. She can die; with `mortal` off she heals after every blow, which still staggers
 ## her. R starts the siege over.
 ##
 ## The grinners wait in CAMPS (scripts/camp.gd) round the land's edge, CAMPERS to a camp, milling about each, its
@@ -107,7 +107,7 @@ const RING_FAR := Color(0.2, 0.7, 1.0)
 
 @export var waddlers := WADDLERS
 @export var scuttlers := SCUTTLERS
-@export var mortal := false
+@export var mortal := true
 @export var lumber_node: PackedScene
 @export var metal_node: PackedScene
 
