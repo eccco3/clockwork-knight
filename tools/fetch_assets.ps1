@@ -7,20 +7,13 @@ $ua = @{ 'User-Agent' = 'scene-builder/1.0' }
 $res = '2k'
 
 $textures = @(
-  # character
-  'fine_grained_wood','rosewood_veneer1','oak_veneer_01','dark_wood','brown_leather',
-  # hall: floor / walls / stone
-  'dark_wooden_planks','wood_floor_worn','plank_flooring_04','plastered_wall_04','beige_wall_001',
-  'painted_plaster_wall','medieval_blocks_03','rustic_stone_wall_02','castle_wall_slates',
-  'monastery_stone_floor',
+  # hall (builders/hall_materials.gd): stone and plaster
+  'painted_plaster_wall','white_rough_plaster','rock_surface','rough_concrete',
   # hall: timber and furniture
-  'rough_wood','weathered_brown_planks','brown_planks_03','wood_cabinet_worn_long','wood_table_001',
-  'wood_table_worn','planks_brown_10','bark_brown_02',
+  'fine_grained_wood','oak_veneer_01','dark_wood','rough_wood','wood_cabinet_worn_long','wood_table_worn',
+  'planks_brown_10','bark_brown_02',
   # hall: soft goods and props
-  'velour_velvet','fabric_pattern_07','floral_jacquard','quatrefoil_jacquard_fabric','rough_linen',
-  'wool_boucle','hessian_230','book_pattern','leather_red_02','rusty_metal_02','metal_plate',
-  # hall: extra plain stone / plaster / roof boards
-  'rock_surface','sandstone_cracks','white_rough_plaster','white_plaster_rough_01','roof_planks','rough_concrete','leather_red_03',
+  'brown_leather','floral_jacquard','rough_linen','wool_boucle','hessian_230','rusty_metal_02',
   # outdoors: bare earth and its mossy patches
   'brown_mud_02','forrest_ground_01'
 )

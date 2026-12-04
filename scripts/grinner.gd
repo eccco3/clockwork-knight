@@ -89,8 +89,6 @@ const MILL_GIVES_UP := 6.0
 		gait = value
 		if _tree:
 			_tree[GAIT] = gait
-## Whether it seeks out foes and fights them.
-@export var fights := true
 ## How far off it sees foes. dev/siege.gd's waddlers, once awake, see the knight from across the land.
 @export var sight := SIGHT
 ## While true it seeks no foe but mills about its home, as rest() has it, until wake().
@@ -197,7 +195,7 @@ func _process(dt: float) -> void:
 			rotation.y = rotate_toward(rotation.y, _fall_yaw, FALL_TURN * step)
 	elif resting:
 		_mill(step)
-	elif fights:
+	else:
 		_fight(step)
 	_tree.advance(step)
 	_travel(step)

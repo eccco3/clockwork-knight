@@ -13,8 +13,7 @@ const MODEL := preload("res://assets/models/knight.glb")
 const FACE_PAINT := preload("res://assets/textures/knight/face_paint.png")
 const FACE_PAINT_PLACEMENT := preload("res://assets/textures/knight/face_paint.json")
 
-## Natural ground speed and cycle length of the gait clips (measured from their root motion).
-const WALK_NATURAL := 0.975
+## Stride of the gait clips, the ground one cycle covers (measured from their root motion).
 const WALK_STRIDE := 1.300
 const JOG_STRIDE := 5.000
 const WALK_FULL_AT := 0.9          ## speed at which idle has fully given way to the walk
@@ -237,10 +236,6 @@ func stop(blend := 0.2) -> void:
 	if action != "":
 		anim.inertialize(blend)
 		action = ""
-
-
-func action_length() -> float:
-	return anim.length(action) if action != "" else 0.0
 
 
 ## Which blow of the current action can land now, counting its windows in BLOWS from 0, or -1 if none can.

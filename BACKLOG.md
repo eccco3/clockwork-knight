@@ -29,11 +29,11 @@ Once the art style draws the knight, towers, grinner, scuttler and hall, delete 
 Next: starts once the snake, the build menu by site and the metal node have landed, since each edits `styles/folio.gd`.
 
 
-## Cleanup
+## Tech debt
 
 ### Task description
 
-Search the repo for artifacts, tools, code and docs that are no longer used or needed, and delete them, along with their mentions in CLAUDE.md and the build scripts. Known: `Grinner.fights` is unused since the heavy-fog scene was cut. Leave the realistic look's builds to "Retire the realistic look". The art style's own knight, `tools/folio/knight/` and `folio_knight.glb`, is unused.
+Identify and resolve more general tech debt across the repo: duplicated code, tangled or oversized scripts, stale workarounds, fragile build steps, slow tools and gaps in the dev tests. Refactor code and packages for extensibility and single responsibility. Resolve what is safe to fix; list the rest as backlog items. The cleanup left `tools/knight/preview_head.py`, an unreferenced but working turnaround of the realistic knight's face sculpt: keep it as a tool or delete it.
 
 ### Open questions
 
@@ -42,20 +42,6 @@ Search the repo for artifacts, tools, code and docs that are no longer used or n
 ### Status
 
 Waits for a free slot.
-
-## Tech debt
-
-### Task description
-
-Identify and resolve more general tech debt across the repo: duplicated code, tangled or oversized scripts, stale workarounds, fragile build steps, slow tools and gaps in the dev tests. Refactor code and packages for extensibility and single responsibility. Resolve what is safe to fix; list the rest as backlog items.
-
-### Open questions
-
-- None.
-
-### Status
-
-Waits on the cleanup.
 
 ## The snake
 
