@@ -21,13 +21,15 @@ extends Outdoors
 ## grass, listed by sites(); they stand empty until she builds on them with F. call:towers builds on each the kind
 ## TOWERS gives it: four arrow towers and three lobbers. call:site:<n> puts her by the n-th, from 1.
 ##
-## Between the sites and the camps stand a lumber node (scripts/lumber_node.gd) at GROVE, on a terrace, where F
-## builds a lumberyard within it, and a metal node (scripts/metal_node.gd), its pit dug into its own shelf, at VEIN,
-## where F builds a mine. call:grove and call:vein put her by them, call:lumberyard and call:mine build one each,
-## call:stock prints what they have yielded, call:camp:<n> puts her by the n-th camp just beyond its wake, and call:wake wakes every camp. call:site,
+## Two lumber nodes (scripts/lumber_node.gd) stand at GROVES, each on a terrace, where F builds a lumberyard within
+## it: one out between the sites and the camps, one halfway down the hill below the core. A metal node
+## (scripts/metal_node.gd), its pit dug into its own shelf, stands at VEIN, where F builds a mine. call:grove:<n> and
+## call:vein put her by them, call:lumberyard:<n> and call:mine build on them, <n> counting groves from 1 and the
+## first without it; call:stock prints what they have yielded, call:camp:<n> puts her by the n-th camp just beyond its wake, and call:wake wakes every camp. call:site,
 ## call:grove and call:camp stand her on the summit's side of the round, the camera behind her turned to it, so
 ## that a step forward turns her to it. call:rout:<n> fells the n-th camp's grinners where they stand, and
-## call:chest:<n> stands her before its chest likewise.
+## call:chest:<n> stands her before its chest likewise. tell:Lumberyard:census, or tell:Lumberyard#1:census for the
+## second built, prints what a lumberyard's trees and lumberjacks are doing.
 ##
 ## dev/drive.tscn: call:spawn:<count>[,<from>,<to>] takes the grinners from the camps and scatters <count> awake
 ## afresh from <from> to <to> metres round her (by default SCATTER), for the worst of it; call:census prints how
@@ -70,9 +72,10 @@ const LOBBER := &"lobber"
 ## (TowerSite.KINDS) call:towers builds on it. The first three stand on the hill's flanks.
 const TOWERS := [[20.0, 10.0, ARROW], [140.0, 10.5, LOBBER], [260.0, 10.0, ARROW], [82.0, 22.4, LOBBER],
 	[226.0, 23.0, ARROW], [298.0, 22.4, LOBBER], [345.0, 24.2, ARROW]]
-## The lumber node's place: degrees round the summit, as the towers', and metres from it; and the degrees round
-## from the way to the summit that a lumberyard's woodshed stands (LumberNode.SHED).
-const GROVE := [190.0, 26.0, 90.0]
+## Each lumber node's place: degrees round the summit, as the towers', and metres from it; and the degrees round
+## from the way to the summit that a lumberyard's woodshed stands (LumberNode.SHED). The second stands halfway down
+## the hill, between the second and third sites, away from the core's door.
+const GROVES := [[190.0, 26.0, 90.0], [200.0, 12.5, 90.0]]
 ## The metal node's place, as the lumber node's, and the degrees its lane, where a mine's crane stands, turns from
 ## the way to the summit.
 const VEIN := [46.0, 26.6, 90.0]
@@ -378,14 +381,14 @@ func _raise() -> void:
 	_terraces.clear()
 	_place_core()
 	var sites := _place_sites()
-	var grove := _place_grove()
+	var groves := _place_groves()
 	var camps := _place_camps()
 	var vein := _place_vein()
 	_check_apart()
 	super._ready()
 	add_child(sites)
 	add_child(camps)
-	if grove:
+	for grove in groves:
 		add_child(grove)
 	if vein:
 		add_child(vein)
@@ -488,26 +491,35 @@ func _share(total: int, k: int, among: int) -> int:
 	return (k + 1) * total / among - k * total / among
 
 
-## The lumber node at GROVE on its terrace, which reaches TERRACE beyond its round, turned as GROVE says; not yet
-## in the scene, its round kept clear of grass; none while lumber_node is unset.
-func _place_grove() -> LumberNode:
+## The lumber nodes at GROVES, Grove1 on, each on its terrace, which reaches TERRACE beyond its round, turned as its
+## place says; not yet in the scene, their rounds kept clear of grass; none while lumber_node is unset.
+func _place_groves() -> Array[LumberNode]:
+	var groves: Array[LumberNode] = []
 	if not lumber_node:
-		return null
-	var grove: LumberNode = lumber_node.instantiate()
-	grove.position = _at(GROVE)
-	grove.rotation.y = atan2(-grove.position.x, -grove.position.z) + deg_to_rad(GROVE[2] - LumberNode.SHED.x)
-	_terraces.append([grove.position, Vector2(grove.radius + TERRACE, TERRACE_BLEND)])
-	clearings.append_array(grove.bare())
-	return grove
+		return groves
+	for k in GROVES.size():
+		var grove: LumberNode = lumber_node.instantiate()
+		grove.name = "Grove%d" % (k + 1)
+		grove.position = _at(GROVES[k])
+		grove.rotation.y = atan2(-grove.position.x, -grove.position.z) + deg_to_rad(GROVES[k][2] - LumberNode.SHED.x)
+		_terraces.append([grove.position, Vector2(grove.radius + TERRACE, TERRACE_BLEND)])
+		clearings.append_array(grove.bare())
+		groves.append(grove)
+	return groves
 
 
-func grove() -> void:
-	var node := get_tree().get_first_node_in_group(LumberNode.GROUP) as LumberNode
+func grove(n := "1") -> void:
+	var node := _grove(n)
 	_stand_by(node.position, node.radius)
 
 
-func lumberyard() -> void:
-	(get_tree().get_first_node_in_group(LumberNode.GROUP) as LumberNode).build(&"lumberyard")
+func lumberyard(n := "1") -> void:
+	_grove(n).build(&"lumberyard")
+
+
+## The n-th lumber node, from 1.
+func _grove(n: String) -> LumberNode:
+	return get_node("Grove" + n) as LumberNode
 
 
 ## call:lumber:<count> adds that much lumber to the stock; call:towers, call:lumberyard and call:mine build free.

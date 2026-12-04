@@ -95,11 +95,11 @@ func _spring(worker: Worker, at: Vector3, front: Vector3) -> void:
 			Tween.EASE_OUT)
 
 
-## Whether `worker` should be found work this frame of `dt`: it has no job, or it rests, has arrived where it rests,
-## and a half second has just struck.
+## Whether `worker` should be found work this frame of `dt`: it has no job, or it rests, even on its way to where it
+## rests, and a half second has just struck.
 func _seeks_work(worker: Worker, dt: float) -> bool:
 	var job: Dictionary = _jobs.get(worker, {})
-	return job.is_empty() or job[&"kind"] == &"rest" and not worker.walking() and int(_t * 2.0) != int((_t - dt) * 2.0)
+	return job.is_empty() or job[&"kind"] == &"rest" and int(_t * 2.0) != int((_t - dt) * 2.0)
 
 
 ## Takes the scene's Stock and shows how much of `kind` it holds in `pile`, as many of its tiers from the bottom as

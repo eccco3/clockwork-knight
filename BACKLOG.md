@@ -159,7 +159,7 @@ Ready.
 
 ### Task description
 
-Buildings now cost lumber, all in `Stock.PRICES` (`scripts/stock.gd`), which the build menu shows and charges: lumberyard 10, mine 15, arrow tower 12, lobber tower 18. She starts with 10 (`Stock.START`): her first lumberyard, and no tower, so she cannot spend her way out of ever affording one. At about 5.6 lumber a minute, a tower takes two to three minutes' felling; all seven siege sites, about eighteen. A mine yields about 17 metal a minute, which nothing costs yet. Retune once the dev has played it.
+Buildings now cost lumber, all in `Stock.PRICES` (`scripts/stock.gd`), which the build menu shows and charges: lumberyard 10, mine 15, arrow tower 12, lobber tower 18. She starts with 10 (`Stock.START`): her first lumberyard, and no tower, so she cannot spend her way out of ever affording one. Since the jacks stopped resting, a lumberyard yields about 13 lumber a minute (two groves, about 28), and each camp's chest 10: a tower takes about a minute's felling. A mine yields about 17 metal a minute, which nothing costs yet. Retune once the dev has played it.
 
 ### Open questions
 
@@ -225,20 +225,6 @@ A second kind of enemy source: pits in the ground that every so often send out a
 ### Status
 
 Ready: walk grinners to `ClockworkCore.approach()`.
-
-## Lumberjacks and a second grove
-
-### Task description
-
-In the dev's playtest the jacks felled one tree, then stood waiting until it had half regrown before starting on a second. They should go straight on to another standing tree, idling only when none is left to fell (`scripts/lumberyard.gd`, `lumber_node.gd`; the jacks walk and work through `worker.gd`, which the mine's miners share). Add a second grove halfway down the siege's hill (`dev/siege.gd`), below the clockwork core, where she can build another lumberyard.
-
-### Open questions
-
-- None.
-
-### Status
-
-Started on Opus, xhigh.
 
 ## Tech debt: game scripts, second pass
 

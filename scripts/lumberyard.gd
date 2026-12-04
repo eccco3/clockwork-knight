@@ -4,11 +4,12 @@ extends Works
 ## woodshed in the towers' livery (tools/folio/woodshed.py) rises out of the ground at the node's shed_at(), among the
 ## trees on the rim, its front to the middle, and out of it come LUMBERJACKS clockwork lumberjacks
 ## (scripts/lumberjack.gd) to fell the grove for ever. Of the trees standing with a clear way down out of the grove
-## (LumberNode.fall_way), clear too of the shed, the knight and any other site near (the scene's tower sites), they
-## pick the one felled longest ago; the middle tree, hemmed in, never has one. They chop at it from behind that way,
-## one at each of CHOP_AT, and after FELLS blows it falls as soon as its way is still clear, fading as it goes, and
-## once it is gone adds LUMBER to the scene's Stock. They watch it go, then rest by the shed until REST has passed
-## since it fell. The woodpile in the shed shows the stock, a tier for every PER_TIER.
+## (LumberNode.fall_way), clear too of the shed, the knight and any other site near (the scene's tower sites and its
+## clockwork core's court), they pick the one felled longest ago; the middle tree, hemmed in, never has one. They
+## chop at it from behind that way, one at each of CHOP_AT, and after FELLS blows it falls as soon as its way is
+## still clear, fading as it goes, and once it is gone adds LUMBER to the scene's Stock. They watch it go, then go
+## straight on to the next, resting by the shed only while no tree stands with a clear way down. The woodpile in the
+## shed shows the stock, a tier for every PER_TIER. census() prints what its trees and lumberjacks are doing.
 ##
 ## Its lumberjacks go round the woodshed by toward(), and steer round the trunks and stumps.
 
@@ -20,9 +21,8 @@ const PER_TIER := 4
 const TIERS := 5
 ## Degrees round from straight behind the way a tree will fall that each of its choppers stands.
 const CHOP_AT: Array[float] = [0.0, 70.0, -70.0]
-## Seconds the choppers watch a tree fall, and seconds from one tree's fall until the next is picked.
+## Seconds the choppers watch a tree fall.
 const WATCH := 2.5
-const REST := 24.0
 ## The woodshed: half its width and depth between its posts' middles, the half size of its body, the half
 ## thickness of its posts and how far the lumberjacks keep from them as they go round it.
 const SHED := Vector2(0.52, 0.28)
@@ -47,7 +47,6 @@ var _jacks: Array[Lumberjack] = []
 var _felling := -1
 var _way := Vector3.ZERO
 var _blows := 0
-var _next := 0.0  ## when the next tree may be picked
 var _felled := {}  ## when each tree last fell
 
 
@@ -77,7 +76,6 @@ func _ready() -> void:
 	Style.now().dress(self, &"lumberyard")
 	_stood = _shed.position.y
 	_shed.position.y -= SINKS
-	_next = FIRST + COMES * LUMBERJACKS
 
 
 ## The trunks and stumps, and the knight. They go round the shed by toward().
@@ -147,13 +145,29 @@ static func _crosses(a: Vector2, b: Vector2, half: Vector2) -> bool:
 	return t.y - t.x > 1e-4
 
 
+## Prints, by the seconds since it was built: the tree being felled and the blows it has taken, each tree's life,
+## and each lumberjack's job, with the tree it fells and whether it is on its way.
+func census() -> void:
+	var lives := ["standing", "falling", "stump", "growing"]
+	var trees := range(_node.trees().size()).map(func(k: int) -> String: return "%d %s" % [k + 1, lives[_node.life(k)]])
+	var jobs := _jacks.map(func(jack: Lumberjack) -> String:
+		var job: Dictionary = _jobs.get(jack, {})
+		var doing := String(job.get(&"kind", &"none"))
+		if job.has(&"tree"):
+			doing += " %d" % (job[&"tree"] + 1)
+		return doing + (" walking" if jack.walking() else ""))
+	var felling := "tree %d, %d blows" % [_felling + 1, _blows] if _felling >= 0 else "none"
+	print("lumberyard %s at %.1f s: felling %s; trees %s; jacks %s" % [_node.name, _t, felling, ", ".join(trees),
+		", ".join(jobs)])
+
+
 func _process(dt: float) -> void:
 	_t += dt
 	if _t < RISES + dt:
 		_shed.position.y = _stood - SINKS * (1.0 - _overshoot(clampf(_t / RISES, 0.0, 1.0)))
 	while _jacks.size() < _due(LUMBERJACKS):
 		_wake()
-	if _felling < 0 and _t >= _next and not _any(LumberNode.FALLING):
+	if _felling < 0 and not _any(LumberNode.FALLING):
 		_choose()
 	for jack in _jacks:
 		if _seeks_work(jack, dt):
@@ -227,7 +241,7 @@ func _choose() -> void:
 
 
 ## What a falling tree must keep clear of, each (x, z, radius): the shed, the knight, the lumberjacks but those of
-## `skip`, and other sites near.
+## `skip`, other sites near and the clockwork core's court, if it is near.
 func _keep_clear(skip: Array[Lumberjack] = []) -> Array[Vector3]:
 	var clear: Array[Vector3] = [Vector3(_shed.global_position.x, _shed.global_position.z, SHED_CLEAR)]
 	var hero := Player.of(self)
@@ -240,6 +254,9 @@ func _keep_clear(skip: Array[Lumberjack] = []) -> Array[Vector3]:
 		var at: Vector3 = (site as Node3D).global_position
 		if at.distance_to(global_position) < SITES_NEAR:
 			clear.append(Vector3(at.x, at.z, SITE_CLEAR))
+	var core := ClockworkCore.of(self)
+	if core and core.global_position.distance_to(global_position) < SITES_NEAR:
+		clear.append(Vector3(core.global_position.x, core.global_position.z, core.radius))
 	return clear
 
 
@@ -281,7 +298,6 @@ func _on_struck(at: Vector3, jack: Lumberjack) -> void:
 	_node.fell(_felling, clear)
 	_felled[_felling] = _t
 	_felling = -1
-	_next = _t + REST
 	for other in choppers:
 		other.rest()
 		_jobs[other] = {&"kind": &"watch", &"until": _t + WATCH}
