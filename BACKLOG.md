@@ -19,7 +19,7 @@ Next: starts once the snake, the build menu by site and the metal node have land
 
 ### Task description
 
-Audit `scripts/` for tech debt: duplicated code, tangled or oversized scripts, stale workarounds and gaps in the dev tests. Refactor for extensibility and single responsibility. Audit DEV.md's "code over comments": where a comment explains what code does, let clearer names, constants and functions say it, keeping comments for why. Behaviour and looks stay the same. Resolve what is safe; list the rest, including debt shared with other portions, as backlog items.
+Audit `scripts/` for tech debt: duplicated prose, tangled or oversized scripts, stale workarounds and gaps in the dev tests. Refactor for extensibility and single responsibility. Audit DEV.md's "code over comments": where a comment explains what code does, let clearer names, constants and functions say it, keeping comments for why. Behaviour and looks stay the same. Resolve what is safe; list the rest, including debt shared with other portions, as backlog items.
 
 ### Open questions
 
