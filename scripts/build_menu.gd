@@ -1,8 +1,8 @@
 class_name BuildMenu
 extends CanvasLayer
 ## The build menu, which the Player makes. While the knight stands within NEAR of a build site that has something
-## to build, a prompt names the site and says B builds there; B (the `build` action) opens a list of what can be
-## built there, a number key builds that one, and B again, or walking off, closes it. Each site offers only what
+## to build, a prompt names the site and says F builds there; F (the `use` action) opens a list of what can be
+## built there, a number key builds that one, and F again, or walking off, closes it. Each site offers only what
 ## fits it: a lumber node a lumberyard, a tower site any tower.
 ##
 ## Each offer shows what it costs (Stock.PRICES), the scene's Stock, made once there are build sites, paying. One
@@ -80,7 +80,7 @@ func _process(_dt: float) -> void:
 			_close()
 	_prompt.visible = _site != null and not _panel.visible
 	if _prompt.visible:
-		_prompt.text = "B  build at the %s" % _title(_site).to_lower()
+		_prompt.text = "F  build at the %s" % _title(_site).to_lower()
 		_prompt.reset_size()
 		_stand(_prompt)
 
@@ -127,7 +127,7 @@ func _faced() -> Node3D:
 
 
 func _unhandled_input(e: InputEvent) -> void:
-	if e.is_action_pressed(&"build", false, true):
+	if e.is_action_pressed(&"use", false, true):
 		if _panel.visible:
 			_close()
 		elif _site and not _site.call(&"builds").is_empty():

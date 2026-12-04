@@ -131,7 +131,7 @@ Stopped partway to save usage; its unfinished work is in `.claude/worktrees/agen
 
 ### Task description
 
-The knight builds a mine on the metal node through the build menu opened with B. The mine's design is the agent's own take, in the game's art style.
+The knight builds a mine on the metal node through the build menu opened with F. The mine's design is the agent's own take, in the game's art style.
 
 ### Open questions
 
@@ -173,11 +173,11 @@ Waits on the snake, which moves the grinner's fighting into `scripts/enemy.gd`.
 
 ### Task description
 
-A camp wakes 20% nearer: `Camp.wake` (`scripts/camp.gd`) drops from 18 to 14.4 metres. Camps stop looking like camps: no fire, stones, logs or seats, just a group of enemies standing round a chest. A chest holds 10 lumber for now, added to `Stock`. Each nearer camp has 20% fewer walking grinners: about nine instead of eleven or twelve (`dev/siege.gd`'s `CAMPERS`). Each keeps one scuttler; the camp without one gains one (`SCUTTLERS` 4 to 5).
+A camp wakes 20% nearer: `Camp.wake` (`scripts/camp.gd`) drops from 18 to 14.4 metres. Camps stop looking like camps: no fire, stones, logs or seats, just a group of enemies standing round a chest. Once its group has fallen, F (the `use` action) opens the chest: 10 lumber for now, added to `Stock`. Each nearer camp has 20% fewer walking grinners: about nine instead of eleven or twelve (`dev/siege.gd`'s `CAMPERS`). Each keeps one scuttler; the camp without one gains one (`SCUTTLERS` 4 to 5).
 
 ### Open questions
 
-- How does she open a chest? Unless the dev says otherwise, a blow opens it once its group has fallen.
+- None.
 
 ### Status
 
