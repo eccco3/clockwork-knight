@@ -125,7 +125,7 @@ A third enemy: a snake about three times as long as the grinner is tall, slither
 
 ### Status
 
-Stopped partway to save usage; its unfinished work is in `.claude/worktrees/agent-a814b2936336e7bd3`.
+Resumed on Fable in `.claude/worktrees/agent-a814b2936336e7bd3`, merging current main.
 
 ## The mine's design
 
