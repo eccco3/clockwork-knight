@@ -41,7 +41,7 @@ Identify and resolve more general tech debt across the repo: duplicated code, ta
 
 ### Status
 
-Waits for a free slot.
+Waits on the snake, as the dev decided.
 
 ## The snake
 
