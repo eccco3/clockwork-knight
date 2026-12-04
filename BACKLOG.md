@@ -130,16 +130,16 @@ Camps (`scripts/camp.gd`) wake at 18 m, and woken grinners walk about 1.3 m/s, s
 
 Waits on the open questions. The dev: towers may shoot sleeping camps within reach, waking them.
 
-## The knight's sprint
+## The sprint's tuning
 
 ### Task description
 
-A sprint for the knight: it starts at her current run speed and accelerates to twice it. Her animation changes smoothly as her speed rises, from her run toward a sprinter's form.
+The sprint landed with choices the dev has not made: the pad sprints on LB; a full bar lasts five seconds of sprinting (`SPRINT_COST` in `scripts/player.gd`); she reaches full speed in about 1.6 s; once the bar runs dry she sprints again only when Shift is pressed afresh. DESIGN.md ties sprint acceleration and top speed to Dexterity and Agility, which `SPRINT_ACCEL` and `SPRINT_SPEED` would carry.
 
 ### Open questions
 
-- None.
+- Keep these, or change any?
 
 ### Status
 
-Waits for a free slot. The dev: she sprints on Shift, which leaves the roll, and it consumes stamina (`scripts/stamina.gd`); she rolls by right click (and Q, K and the pad's B).
+Waits on the open question.

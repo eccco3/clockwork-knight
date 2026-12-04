@@ -1,7 +1,7 @@
 class_name Player
 extends CharacterBody3D
-## The knight's controller: camera-relative movement, jump, dodge-roll, a three-hit sword combo
-## and a slash in the air. Rolls and ground attacks travel by the root motion of their clips, so
+## The knight's controller: camera-relative movement, a sprint, jump, dodge-roll, a three-hit sword
+## combo and a slash in the air. Rolls and ground attacks travel by the root motion of their clips, so
 ## feet stay planted; the air slash keeps the jump's motion.
 ##
 ## She fights with a Health, a Stamina and a Strike. Swings and rolls spend stamina and need some
@@ -9,9 +9,17 @@ extends CharacterBody3D
 ## blows pass through her for most of a roll. An attack turns her toward the nearest foe within
 ## REACH of the way she aims it. A blow staggers her, and with no health left she collapses, the
 ## screen fades and the scene starts over.
+##
+## Held, the sprint carries her on from her run to twice its speed, quickly at first and easing as she nears
+## it, and spends SPRINT_COST stamina a second. When it runs out she drops back to a run until sprint is
+## pressed again.
 
 const WALK_SPEED := 1.3
 const RUN_SPEED := 4.6
+const SPRINT_SPEED := RUN_SPEED * 2.0
+const SPRINT_ACCEL := Vector2(4.6, 1.6)       ## m/s² leaving her run speed, and nearing her sprint's top
+const SPRINT_DECEL := 9.0
+const SPRINT_COST := 20.0
 const ACCEL := 32.0
 const DECEL := 40.0
 const CORNER_RATE := 14.0
@@ -84,6 +92,7 @@ var _stop := 0.0
 var _shove := Vector3.ZERO
 var _shove_t := 0.0
 var _dead_t := 0.0
+var _winded := false
 
 
 func _ready() -> void:
@@ -164,7 +173,12 @@ func _physics_process(dt: float) -> void:
 	wish.y = 0.0
 	wish = wish.normalized() if wish.length_squared() > 1e-6 else Vector3.ZERO
 	var walking := Input.is_action_pressed("walk") != walk_toggle
-	var top := WALK_SPEED if walking else RUN_SPEED
+	var held := Input.is_action_pressed("sprint")
+	_winded = held and (_winded or stamina.left <= 0.0)
+	var sprinting := held and not _winded and not walking and amount > 0.65 and state == State.GROUND and is_on_floor()
+	if sprinting and not stamina.spend(SPRINT_COST * dt):
+		sprinting = false
+	var top := WALK_SPEED if walking else (SPRINT_SPEED if sprinting else RUN_SPEED)
 	# a part-tilted stick walks; the last third of its travel runs
 	var want_speed := minf(top, WALK_SPEED) * minf(amount / 0.65, 1.0)
 	if amount > 0.65:
@@ -273,9 +287,15 @@ func _physics_process(dt: float) -> void:
 
 
 ## Ground velocity toward `goal`. Into a corner she swings her heading round at speed; past
-## CORNER_MAX she brakes through a standstill, planting and pushing off the other way.
+## CORNER_MAX she brakes through a standstill, planting and pushing off the other way. Past her run
+## speed she gathers speed and sheds it slowly, as a sprinter does.
 func _run(hvel: Vector3, goal: Vector3, dt: float) -> Vector3:
-	var rate := ACCEL if goal.length() > hvel.length() else DECEL
+	var now := hvel.length()
+	var rate := ACCEL if goal.length() > now else DECEL
+	if now > RUN_SPEED - 0.05 and goal.length() > now:
+		rate = lerpf(SPRINT_ACCEL.x, SPRINT_ACCEL.y, (now - RUN_SPEED) / (SPRINT_SPEED - RUN_SPEED))
+	elif now > RUN_SPEED + 0.05:
+		rate = SPRINT_DECEL
 	if hvel.length() < 0.5 or goal == Vector3.ZERO or hvel.angle_to(goal) > CORNER_MAX:
 		return hvel.move_toward(goal, rate * dt)
 	var heading := hvel.normalized().slerp(goal.normalized(), 1.0 - exp(-CORNER_RATE * dt))
