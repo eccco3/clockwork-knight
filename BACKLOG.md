@@ -113,20 +113,6 @@ Lumber pays for every building: towers on their sites, the lumberyard, and later
 
 Waits for a free slot.
 
-## The lumberyard's tuning
-
-### Task description
-
-The lumberyard now stands within the grove (`scripts/lumberyard.gd`): a small open woodshed in the gap on the rim, its front to the middle; three lumberjacks chop each tree from behind; it falls out of the round, fading away before it lands, for three lumber, a tree about every 32 seconds. Choices the dev has not made: the trees fade rather than being shorter; the middle tree, hemmed in, is never felled; in the siege the shed stands a quarter turn round the grove from the way to the summit.
-
-### Open questions
-
-- Keep these, or change any?
-
-### Status
-
-Waits on the open question.
-
 ## Camps: pace, pursuit and the end
 
 ### Task description
