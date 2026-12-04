@@ -27,7 +27,7 @@ Audit `scripts/` for tech debt: duplicated prose, tangled or oversized scripts, 
 
 ### Status
 
-Ready.
+Started on Opus, xhigh.
 
 ## Tech debt: styles, builders and dev tests
 
