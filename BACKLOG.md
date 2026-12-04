@@ -155,6 +155,20 @@ Grinners walk 30% faster everywhere, woken or not. Buildings (towers, the lumber
 
 Waits on the snake, which moves the grinner's fighting into `scripts/enemy.gd`.
 
+## Lumberjacks and a second grove
+
+### Task description
+
+In the dev's playtest the jacks felled one tree, then stood waiting until it had half regrown before starting on a second. They should go straight on to another standing tree, idling only when none is left to fell (`scripts/lumberjack.gd`, `lumberyard.gd`, `lumber_node.gd`). Add a second grove on top of the siege's hill (`dev/siege.gd`), where she can build another lumberyard.
+
+### Open questions
+
+- None.
+
+### Status
+
+Waits for a free slot.
+
 ## The sprint's form
 
 ### Task description
