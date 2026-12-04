@@ -18,6 +18,11 @@ extends Harness
 ##                                   metres, +h or +dx,dy,dz. <eye> may be +dx,dy,dz from <at>.
 ##   cam:orbit                       back to the orbit camera
 ##   track:<frames>                  prints the knight's body, ankles, balls and pelvis each frame
+##   round:<node>:<metres>           while move_left or move_right is held she runs round the node (named as
+##                                   cam: names them) that many metres from it, the orbit camera turned to it
+##   round:off                       steers her no more
+##   watch:<node>:<frames>           prints each frame which way the node faces, her bearing from it and how
+##                                   far she stands
 ##   fps                             prints frames per second and process time
 ##   perf:start, perf:stop           frame times and the worst frames; run with --disable-vsync --max-fps 0
 ##   hide:<node name>, free:<node name>   hides it, or takes it out of the scene
@@ -45,6 +50,10 @@ var _subjects := {}
 var _busy := false
 var _track := 0
 var _perf: Perf
+var _round := ""
+var _round_r := 0.0
+var _watched := ""
+var _watch := 0
 
 
 func _ready() -> void:
@@ -210,6 +219,12 @@ func _physics_process(dt: float) -> void:
 				_cut_to(ev.slice(1))
 			"track":
 				_track = int(ev[1])
+			"round":
+				_round = "" if ev[1] == "off" else ev[1]
+				_round_r = float(ev[2]) if ev.size() > 2 else 0.0
+			"watch":
+				_watched = ev[1]
+				_watch = int(ev[2])
 			"fps":
 				print("fps: ", Engine.get_frames_per_second(), "  frame ms: ", snappedf(Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0, 0.01))
 			"hide", "free":
@@ -254,10 +269,39 @@ func _physics_process(dt: float) -> void:
 					_perf = null
 			"quit":
 				_finish()
+	if _round != "":
+		_steer_round()
+	if _watch > 0:
+		_watch -= 1
+		_print_watch()
 	if _pending_snaps > 0 and _t >= _snap_next:
 		_pending_snaps -= 1
 		_snap_next += _snap_dt
 		_snap()
+
+
+## Turns the orbit camera to face the node `_round` names from her, as far aside as brings her back to `_round_r`
+## metres from it: so the way move_left or move_right runs her bends round it.
+func _steer_round() -> void:
+	var pl := _player()
+	var hub := _subject(_round)
+	if not pl or not hub:
+		return
+	var out := (pl.global_position - hub.global_position) * Vector3(1, 0, 1)
+	var side := signf(Input.get_axis("move_left", "move_right"))
+	pl.camera.yaw = atan2(out.x, out.z) + side * clampf((out.length() - _round_r) * 0.5, -0.7, 0.7)
+
+
+func _print_watch() -> void:
+	var n := _subject(_watched)
+	var pl := _player()
+	if not n or not pl:
+		return
+	var to := (pl.global_position - n.global_position) * Vector3(1, 0, 1)
+	var faces := n.global_rotation.y
+	var bearing := atan2(to.x, to.z)
+	print("watch %.3f  faces %.2f  her bearing %.2f  off %.1f deg  %.2f m" % [_t, rad_to_deg(faces), rad_to_deg(bearing),
+			rad_to_deg(angle_difference(faces, bearing)), to.length()])
 
 
 class Tracker extends Node:

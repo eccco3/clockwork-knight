@@ -136,24 +136,11 @@ The snake (`scripts/snake.gd`) is in: 40 health, spitting volleys of three 6-dam
 ### Open questions
 
 - Do her health, damage, range, aim and the stagger per needle suit the dev once he has played her?
+- A volley's needles fly 0.06 s apart, so their steam lasts 0.03 s (`scripts/steam.gd`), a flicker of inked puffs. Should it linger longer? Her turn is now 2.2; she still trails a knight sprinting round her close, and stops turning mid-spit.
 
 ### Status
 
 Waits on the dev's answer.
-
-## The snake's needles and turn
-
-### Task description
-
-Make the snake's needles (`scripts/needles.gd`) a bit larger than `LONG` 0.24 m by `THICK` 0.012 m, and darker than `BLACK`. Each leaves a trail of black steam behind it that thins away quickly, gone well before the volley's next needle flies. Let her turn more quickly than `TURN` 1.2 in `scripts/snake.gd`, so she keeps up with the knight circling her. Fix the "axis must be normalized" errors from `_lean.slerp()` on flat ground (`snake.gd:117`).
-
-### Open questions
-
-- None.
-
-### Status
-
-Started on Opus, xhigh.
 
 ## Prices and starting stock
 

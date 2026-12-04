@@ -8,7 +8,8 @@ extends Style
 ## tools/folio, its round trees, arrows and bombs, and the realistic knight, which keeps her model, each finish
 ## repainted from the palette and her face and eyes by its variant styles/folio/face.gdshader, which lights her face
 ## as one smooth egg. The ground is a sage meadow in flat patches, the grass a few pen flicks to a tuft, the sky a
-## wash with rows of inked clouds and far hills, blasts opaque puffs that the lens inks round. The haze of distance
+## wash with rows of inked clouds and far hills, blasts opaque puffs and the needles' steam black strokes that wear
+## away into flecks, which the lens inks round. The haze of distance
 ## is the paper showing through, as thick as HAZES of the fog each scene asks for. A blow spatters blue-black ink for
 ## ichor, and flicks brass sparks and chips of wood off the knight, each inked round by the lens.
 ##
@@ -215,6 +216,12 @@ func dress(made: Node3D, kind: StringName) -> void:
 			black.a = _part("needle")
 			(made as Needles).multimesh.mesh = Needles.shaped(black)
 			(made as Needles).material_override = _paint()
+		&"steam":
+			var steam := _shaded("steam.gdshader")
+			steam.set_shader_parameter("black", Needles.BLACK)
+			steam.set_shader_parameter("thinned", DEEP)
+			steam.set_shader_parameter("part", _part("needle"))
+			(made as Steam).material_override = steam
 		&"bombs":
 			var bombs := made as Bombs
 			var flask := SphereMesh.new()

@@ -74,12 +74,14 @@ var health := Health.new()
 
 ## Each kind's own, set in its _init(): the harm it takes before it dies; its body, for blocking others and for
 ## taking blows, an upright capsule `girth` round and `tall` high, its Hurtbox `wider` still; radians a second it
-## turns at its full pace; and radians a second it turns, as it falls, to face the blow that felled it.
+## turns at its full pace, and the share of that it turns at standing; and radians a second it turns, as it falls,
+## to face the blow that felled it.
 var toughness := 30.0
 var girth := 0.3
 var tall := 1.25
 var wider := 0.05
 var turning := 2.2
+var turning_standing := 0.35
 var fall_turn := 12.0
 ## Each attack by move: from reach.x to reach.y metres away (centre to centre) it may start it, and again `rest`
 ## seconds (give or take a fifth) after it ends. While it winds up it turns after its target at `track` radians a
@@ -355,7 +357,7 @@ func _mill(step: float) -> void:
 		_mill_left = _rng.randf_range(MILL_STANDS.x, MILL_STANDS.y)
 		return
 	gait = move_toward(gait, MILL_GAIT, step * 2.0)
-	_turn(to, turning * (0.35 + 0.65 * gait), step)
+	_turn(to, _turn_rate(), step)
 
 
 func _choose_target() -> void:
@@ -389,7 +391,7 @@ func _close_on(to: Vector3, step: float) -> void:
 			held = true
 	var going := held or far > _near - (STAND_IN if gait >= 0.5 else 0.0)
 	gait = move_toward(gait, 1.0 if going else 0.0, step * 2.5)
-	_turn(_heading(to), turning * (0.35 + 0.65 * gait), step)
+	_turn(_heading(to), _turn_rate(), step)
 
 
 ## The way it heads for a target `to` away along the ground: straight there, or round the clockwork core.
@@ -416,6 +418,11 @@ func _begin(attack: StringName) -> void:
 
 func _turn(to: Vector3, rate: float, step: float) -> void:
 	rotation.y = rotate_toward(rotation.y, atan2(to.x, to.z), rate * step)
+
+
+## Radians a second it turns at its gait.
+func _turn_rate() -> float:
+	return turning * lerpf(turning_standing, 1.0, gait)
 
 
 ## How far a move's root travels from its start to its end.

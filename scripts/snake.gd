@@ -5,9 +5,10 @@ extends Enemy
 ##
 ## spit() rears her up and spits VOLLEY needles (scripts/needles.gd) from her lips, evenly from the hit window's
 ## opening to its close, each straight at where her target is to be struck (Hurtbox.mark) when it flies, or
-## straight ahead if the target stands more than AHEAD off it. She spits only while her lips see that mark past the
-## ground, as the hill's brow hides it from her below: else she comes on. As she rears she shrugs blows off. She
-## lies along the ground, leant to its slope, and turns only her whole coil, slowly.
+## straight ahead if the target stands more than AHEAD off it; the steam each trails is gone well before the next
+## flies. She spits only while her lips see that mark past the ground, as the hill's brow hides it from her below:
+## else she comes on. As she rears she shrugs blows off. She lies along the ground, leant to its slope, and turns
+## only her whole coil, as quickly lying still as slithering, so that she keeps up with the knight running round her.
 
 const MODEL := preload("res://assets/models/folio_snake.glb")
 ## Four of the knight's sword blows fell her.
@@ -16,11 +17,13 @@ const HEALTH := 40.0
 ## bone that missiles aim at (Hurtbox.mark) wherever her coils lie.
 const GIRTH := 0.4
 const HEIGHT := 0.9
-const TURN := 1.2
+const TURN := 2.2
 ## Her spit, as Enemy's `attacks`, and the harm each of its needles does: she spits from up to three times as far
 ## as a grinner pounces.
-const ATTACKS := {&"Spit": {"reach": Vector2(0.0, 15.0), "rest": 3.0, "damage": 6.0, "track": 2.0, "lands": 0.0}}
+const ATTACKS := {&"Spit": {"reach": Vector2(0.0, 15.0), "rest": 3.0, "damage": 6.0, "track": TURN, "lands": 0.0}}
 const VOLLEY := 3
+## The share of the time between one needle of a volley and the next that a needle's steam lingers.
+const STEAMS := 0.5
 ## Metres a second a needle flies, and radians it may stray from its aim.
 const SPEED := 26.0
 const STRAY := 0.012
@@ -43,6 +46,7 @@ func _init() -> void:
 	girth = GIRTH
 	tall = HEIGHT
 	turning = TURN
+	turning_standing = 1.0
 	fall_turn = 0.0
 	attacks = ATTACKS
 
@@ -51,6 +55,7 @@ func _ready() -> void:
 	super()
 	_mouth = _skel.find_bone(MOUTH)
 	_needles = Needles.spat(self)
+	_needles.steam.lingers = _gap() * STEAMS
 	_sight.collision_mask = Layers.SCENERY
 
 
@@ -84,20 +89,25 @@ func _lips() -> Vector3:
 
 
 ## Spits each needle of the volley as its time comes. One whose time came between her steps, far off where she
-## steps every few frames, starts as far along as it would have flown.
+## steps every few frames, flies on at once as far as it would have flown.
 func _land_blows() -> void:
 	if move() != &"Spit" or not health.alive():
 		return
-	var clip := _clips.get_animation(&"Spit")
 	var now := _playback.get_current_play_position()
-	var opens := clip.get_marker_time(HIT)
-	var gap := (clip.get_marker_time(RECOVER) - opens) / VOLLEY
+	var opens := _clips.get_animation(&"Spit").get_marker_time(HIT)
+	var gap := _gap()
 	if now < opens:
 		_spat = 0
 		return
 	while _spat < mini(floori((now - opens) / gap + 0.5), VOLLEY):
 		_spit_one(now - opens - (_spat + 0.5) * gap)
 		_spat += 1
+
+
+## Seconds from one needle of a volley to the next.
+func _gap() -> float:
+	var clip := _clips.get_animation(&"Spit")
+	return (clip.get_marker_time(RECOVER) - clip.get_marker_time(HIT)) / VOLLEY
 
 
 func _spit_one(late: float) -> void:
@@ -108,11 +118,12 @@ func _spit_one(late: float) -> void:
 		if to.dot(way) > cos(AHEAD):
 			way = to
 	way = Ballistics.stray(way, STRAY, _rng)
-	_needles.loose(lips + way * SPEED * late, way * SPEED, attacks[&"Spit"].damage, health.side, target)
+	_needles.spit(lips, way * SPEED, late, attacks[&"Spit"].damage, health.side, target)
 
 
-## Travels as any Enemy, then leans her to the ground beneath.
+## Travels as any Enemy, then leans her toward the ground beneath, along the chord between the two: slerp() would
+## ask for an axis between ways all but alike, which it cannot find on flat ground.
 func _travel(step: float) -> void:
 	super(step)
-	_lean = _lean.slerp(global_basis.inverse() * _floor, minf(LEANS * step, 1.0)).normalized()
+	_lean = _lean.lerp(global_basis.inverse() * _floor, minf(LEANS * step, 1.0)).normalized()
 	_figure.basis = Basis(Quaternion(Vector3.UP, _lean))

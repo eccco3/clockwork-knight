@@ -282,7 +282,8 @@ func _ground(f: Flight, at: Vector3, normal: Vector3, way: Vector3) -> bool:
 		_glance(f, normal)
 		_draw(f)
 		return true
-	multimesh.set_instance_transform(f.slot, Transform3D(_along(way), at + way * _rng.randf_range(DIGS.x, DIGS.y)))
+	f.at = at + way * _rng.randf_range(DIGS.x, DIGS.y)
+	multimesh.set_instance_transform(f.slot, Transform3D(_along(way), f.at))
 	_slots[f.slot] = null
 	return false
 
