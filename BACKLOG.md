@@ -129,3 +129,17 @@ The sprint landed with choices the dev has not made: the pad sprints on LB; a fu
 ### Status
 
 Waits on the open question.
+
+## The sprint's form
+
+### Task description
+
+Refine the knight's sprint (`scripts/knight.gd`, `scripts/player.gd`). Her arms swing more forward and back and a little less side to side. She leans forward a little more. She can slow down much faster when she stops or turns around: today `SPRINT_DECEL` makes her shed speed gently from a full sprint.
+
+### Open questions
+
+- None.
+
+### Status
+
+Low priority: waits for a free slot.
