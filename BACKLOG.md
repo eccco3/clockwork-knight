@@ -182,7 +182,7 @@ A camp wakes 20% nearer: `Camp.wake` (`scripts/camp.gd`) drops from 18 to 14.4 m
 
 ### Status
 
-Ready: enemies' shared behaviour is in `scripts/enemy.gd`.
+Started on Opus, xhigh.
 
 ## Stronger camps
 
@@ -210,7 +210,7 @@ The core (`scripts/clockwork_core.gd`) stands on the hill top. Its open works st
 
 ### Status
 
-Ready.
+Started on Opus, xhigh.
 
 ## Grinner pits
 
@@ -238,7 +238,7 @@ In the dev's playtest the jacks felled one tree, then stood waiting until it had
 
 ### Status
 
-Waits for a free slot.
+Started on Opus, xhigh.
 
 ## Tech debt: game scripts, second pass
 
