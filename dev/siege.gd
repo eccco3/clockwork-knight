@@ -14,14 +14,15 @@ extends Outdoors
 ##
 ## Seven tower sites (scripts/tower_site.gd) stand about the land, three on the hill's flanks near her start and
 ## four out on the plain, each on a small terrace and facing away from the summit along its +Z, its sand bare of
-## grass, listed by sites(); they stand empty until she builds on them with B. call:towers builds on each the kind
+## grass, listed by sites(); they stand empty until she builds on them with F. call:towers builds on each the kind
 ## TOWERS gives it: four arrow towers and three lobbers. call:site:<n> puts her by the n-th, from 1.
 ##
-## Between the sites and the camps stand a lumber node (scripts/lumber_node.gd) at GROVE, on a terrace, where B
-## builds a lumberyard within it, and a metal node (scripts/metal_node.gd), its pit dug into its own shelf, at VEIN.
-## call:grove and call:vein put her by them, call:lumberyard builds one, call:camp:<n> puts her by the n-th camp
-## just beyond its wake, and call:wake wakes every camp. call:site, call:grove and call:camp stand her on the
-## summit's side of the round, the camera behind her turned to it, so that a step forward turns her to it.
+## Between the sites and the camps stand a lumber node (scripts/lumber_node.gd) at GROVE, on a terrace, where F
+## builds a lumberyard within it, and a metal node (scripts/metal_node.gd), its pit dug into its own shelf, at VEIN,
+## where F builds a mine. call:grove and call:vein put her by them, call:lumberyard and call:mine build one each,
+## call:camp:<n> puts her by the n-th camp just beyond its wake, and call:wake wakes every camp. call:site,
+## call:grove and call:camp stand her on the summit's side of the round, the camera behind her turned to it, so
+## that a step forward turns her to it.
 ##
 ## dev/drive.tscn: call:spawn:<count>[,<from>,<to>] takes the grinners from the camps and scatters <count> awake
 ## afresh from <from> to <to> metres round her (by default SCATTER), for the worst of it; call:census prints how
@@ -61,7 +62,8 @@ const TOWERS := [[20.0, 10.0, ARROW], [140.0, 10.5, LOBBER], [260.0, 10.0, ARROW
 ## The lumber node's place: degrees round the summit, as the towers', and metres from it; and the degrees round
 ## from the way to the summit that a lumberyard's woodshed stands (LumberNode.SHED).
 const GROVE := [190.0, 26.0, 90.0]
-## The metal node's place, as the lumber node's, and the degrees its boards' lane turns from the way to the summit.
+## The metal node's place, as the lumber node's, and the degrees its lane, where a mine's crane stands, turns from
+## the way to the summit.
 const VEIN := [46.0, 26.6, 90.0]
 ## Each camp's place, as the lumber node's: out on the plain beyond the sites, between the nodes. Sites, nodes and
 ## camps off the hill stand 30% as far beyond its foot (FOOT) as they first did.
@@ -452,7 +454,7 @@ func lumberyard() -> void:
 	(get_tree().get_first_node_in_group(LumberNode.GROUP) as LumberNode).build(&"lumberyard")
 
 
-## call:lumber:<count> adds that much lumber to the stock; call:towers and call:lumberyard build free.
+## call:lumber:<count> adds that much lumber to the stock; call:towers, call:lumberyard and call:mine build free.
 func lumber(count: String) -> void:
 	Stock.of(self).add(Stock.LUMBER, int(count))
 
@@ -485,6 +487,10 @@ func _place_vein() -> MetalNode:
 func vein() -> void:
 	var at := _vein.position + Vector3(_vein.position.x, 0.0, _vein.position.z).normalized() * (_vein.radius + 0.5)
 	_knight().global_position = Vector3(at.x, height(at.x, at.z) + 0.05, at.z)
+
+
+func mine() -> void:
+	_vein.build(&"mine")
 
 
 ## Warns of any two rounds bare of grass that overlap: sites, nodes and camps each keep their own ground.

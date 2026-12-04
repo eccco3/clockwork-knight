@@ -1,10 +1,10 @@
 class_name Burst
 extends CPUParticles3D
 ## A spray thrown once where a blow lands, freed when the last of it has settled: dark ichor from a grinner's
-## wound, sparks and splinters off the knight's brass and wood, and chips where an axe bites. Each kind's look is
-## made once and shared, and every bit shrinks away at the end of its life; the Style in use dresses each as
-## &"ichor", &"sparks" or &"splinters" before it is thrown. No more than MOST are thrown in one frame: where a
-## blast strikes a crowd at once, the rest go unseen in it.
+## wound, sparks and splinters off the knight's brass and wood, chips where an axe bites and sparks where a pick
+## strikes. Each kind's look is made once and shared, and every bit shrinks away at the end of its life; the Style
+## in use dresses each as &"ichor", &"sparks" or &"splinters" before it is thrown. No more than MOST are thrown in
+## one frame: where a blast strikes a crowd at once, the rest go unseen in it.
 
 const MOST := 6
 
@@ -30,6 +30,12 @@ static func ichor(parent: Node, at: Vector3, way: Vector3, much := 1.0) -> void:
 
 ## Hot sparks off brass and steel, and pale splinters off the wood beneath.
 static func splinters(parent: Node, at: Vector3, way: Vector3, much := 1.0) -> void:
+	sparks(parent, at, way, much)
+	chips(parent, at, way, much)
+
+
+## Hot sparks alone, as where a pick strikes ore.
+static func sparks(parent: Node, at: Vector3, way: Vector3, much := 1.0) -> void:
 	var streak := BoxMesh.new()
 	streak.size = Vector3(0.004, 0.05, 0.004)
 	_throw(parent, &"sparks", at, way + Vector3.UP * 0.3, streak, _look(&"sparks", func() -> Material:
@@ -40,7 +46,6 @@ static func splinters(parent: Node, at: Vector3, way: Vector3, much := 1.0) -> v
 		m.emission = Color(1.0, 0.55, 0.2)
 		m.emission_energy_multiplier = 6.0
 		return m), roundi(14 * much), 0.32, Vector2(2.5, 6.0), 50.0, Vector2(0.5, 1.4), true)
-	chips(parent, at, way, much)
 
 
 ## Pale splinters of wood alone, as where an axe bites.

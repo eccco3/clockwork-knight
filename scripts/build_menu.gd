@@ -3,7 +3,7 @@ extends CanvasLayer
 ## The build menu, which the Player makes. While the knight stands within NEAR of a build site that has something
 ## to build, a prompt names the site and says F builds there; F (the `use` action) opens a list of what can be
 ## built there, a number key builds that one, and F again, or walking off, closes it. Each site offers only what
-## fits it: a lumber node a lumberyard, a tower site any tower.
+## fits it: a lumber node a lumberyard, a metal node a mine, a tower site any tower.
 ##
 ## Each offer shows what it costs (Stock.PRICES), the scene's Stock, made once there are build sites, paying. One
 ## she cannot afford shows its cost in Hud.SHORT; picking it builds nothing and keeps the list open, saying what she
@@ -15,8 +15,8 @@ extends CanvasLayer
 ## radians nearer her facing, and while the list is open it stays that site's.
 ##
 ## A build site is any Node3D in the group SITES with `radius`, the metres it spans from its middle, builds(), a
-## list of {id, title, about}, build(id), and `title`, what it is called, by default its name: scripts/lumber_node.gd
-## and tower_site.gd are.
+## list of {id, title, about}, build(id), and `title`, what it is called, by default its name: scripts/lumber_node.gd,
+## metal_node.gd and tower_site.gd are.
 
 const SITES := &"build_sites"
 const NEAR := 2.5  ## metres beyond a site's radius she may build from
@@ -186,7 +186,7 @@ func _open(note := "") -> void:
 		_style(said, 13, Hud.SHORT)
 		_list.add_child(said)
 	var close := Label.new()
-	close.text = "B  close"
+	close.text = "F  close"
 	_style(close, 13, FAINT)
 	_list.add_child(close)
 	_panel.reset_size()

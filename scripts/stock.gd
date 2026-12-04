@@ -1,10 +1,11 @@
 class_name Stock
 extends Node
 ## The scene's store of what things are built with, lumber, which a lumberyard (scripts/lumberyard.gd) adds as its
-## lumberjacks fell trees, and metal, which nothing yields yet. It starts with START. Every building costs what
-## PRICES asks, by the id its build site offers it under; the build menu (scripts/build_menu.gd) spend()s it, and
-## a build she cannot afford is refused, `short` telling the Hud which kind fell short. One to a scene, made when
-## first wanted: of(). The Hud shows it once there is one.
+## lumberjacks fell trees, and metal, which a mine (scripts/mine.gd) adds as its crane tips the ore its miners break
+## into its bin. It starts with START. Every building costs what PRICES asks, by the id its build site offers it
+## under; the build menu (scripts/build_menu.gd) spend()s it, and a build she cannot afford is refused, `short`
+## telling the Hud which kind fell short. One to a scene, made when first wanted: of(). The Hud shows it once there
+## is one.
 
 signal changed(kind: StringName, count: int)
 signal short(kind: StringName)
@@ -12,10 +13,12 @@ signal short(kind: StringName)
 const GROUP := &"stock"
 const LUMBER := &"lumber"
 const METAL := &"metal"
-## What each building costs, by its id: TowerSite.KINDS' towers, LumberNode's lumberyard. A lumberyard yields
-## about 5.6 lumber a minute, so after the first a tower takes two to three minutes' felling.
+## What each building costs, by its id: TowerSite.KINDS' towers, LumberNode's lumberyard, MetalNode's mine. A
+## lumberyard yields about 5.6 lumber a minute, so after the first a tower takes two to three minutes' felling; a
+## mine yields about 17 metal a minute, which nothing costs yet.
 const PRICES := {
 	&"lumberyard": {LUMBER: 10},
+	&"mine": {LUMBER: 15},
 	&"arrow": {LUMBER: 12},
 	&"lobber": {LUMBER: 18},
 }

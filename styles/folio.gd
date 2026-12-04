@@ -251,6 +251,8 @@ func dress(made: Node3D, kind: StringName) -> void:
 		&"metal_node":
 			_built(made)
 			_lay(&"earth", made.global_position, MetalNode.OUT * 0.95, ResourceNode.RAGGED)
+		&"mine", &"miner":
+			_built(made)
 
 
 ## Fades a figure out in see-through paint (styles/folio/fading.gdshader) inked round by its own rim

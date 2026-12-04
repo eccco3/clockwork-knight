@@ -1,9 +1,9 @@
 @tool
 extends EditorScenePostImport
-## Import script of Folio's clockwork lumberjack (tools/folio/build_lumberjack.py). Shows one detail level at a time,
-## chosen by distance from the camera, and leaves the casting of its shadow to the stand-in, which draws nowhere
-## else. The build says in the skeleton's extras which clips loop, `loops`, and gives each clip's markers their
-## seconds, `marks`: scripts/lumberjack.gd counts a blow as Chop passes `hit`.
+## Import script of Folio's clockwork workers, the lumberjack and the miner (tools/folio/build_worker.py). Shows one
+## detail level at a time, chosen by distance from the camera, and leaves the casting of its shadow to the stand-in,
+## which draws nowhere else. The build says in the skeleton's extras which clips loop, `loops`, and gives each clip's
+## markers their seconds, `marks`, which scripts/worker.gd hears as the clips pass them.
 
 const Levels := preload("res://tools/sculpt/levels.gd")
 const BEGIN: Array[float] = [0.0, 9.0, 20.0]

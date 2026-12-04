@@ -43,7 +43,7 @@ The dev's game design is in `DESIGN.md`.
 - `tools/grinner/` builds the grinner and four-legged scuttler, and `tools/folio/` Folio's on their designs; `import_grinner.gd` adds its AnimationTree; `scripts/grinner.gd` moves both. `dev/stage.tscn` stands models, `dev/waddler.tscn` or `scuttler.tscn` moving.
 - `tools/sculpt/levels.gd` chains detail levels, proven by `dev/detail_check.gd -- <model>`.
 - Towers: `scripts/tower.gd`, `tower_site.gd`, `scenes/*_tower.tscn`; Folio's: `tools/folio/belvedere.py`, `derrick.py`; `arrows.gd`, `bombs.gd`, `blasts.gd` draw missiles.
-- Resource nodes, `scripts/resource_node.gd`: lumber, `lumber_node.gd`, `lumberyard.gd`, `lumberjack.gd`, `build_menu.gd`, charging `stock.gd`'s prices, `tools/folio/build_grove.py`; metal, `metal_node.gd`'s pit, `build_vein.py`.
+- Resource nodes, `scripts/resource_node.gd`: lumber, `lumber_node.gd`, `lumberyard.gd`; metal, `metal_node.gd`, `mine.gd`; workers, `worker.gd`; `build_menu.gd`, charging `stock.gd`'s prices; `tools/folio/build_grove.py`, `build_vein.py`, `build_worker.py`.
 - Camps, `scripts/camp.gd`: grinners rest until she nears or strikes one; `dev/siege.gd` places camps, nodes, sites.
 
 ## Repository

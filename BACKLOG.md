@@ -127,11 +127,25 @@ A third enemy: a snake about three times as long as the grinner is tall, slither
 
 Stopped partway to save usage; its unfinished work is in `.claude/worktrees/agent-a814b2936336e7bd3`.
 
-## Mine
+## The mine's design
 
 ### Task description
 
-The knight builds a mine on the metal node through the build menu opened with F. The mine's design is the agent's own take, in the game's art style.
+The mine (`scripts/mine.gd`, `tools/folio/pithead.py`, `miner.py`) is the agent's own design, as the dev asked: a clockwork crane on a stone plinth on the pit's rim lets a kibble down into the pit, three clockwork miners pick the ores and lob the lumps in, and the crane winds it up, swings it round and tips it into an ore bin, whose heap grows with the stock. Change it as the dev wishes once he has seen it.
+
+### Open questions
+
+- Does the design suit the dev?
+
+### Status
+
+Waits on the dev's playtest.
+
+## Workers' steering
+
+### Task description
+
+The lumberjacks and miners (`scripts/worker.gd`) steer by summing pushes away from and round each obstacle, which cancel out in a gap too narrow for them, so they squeeze through it: in the dev tests a miner walking between an ore and another miner brushes past it about once every two minutes. Let them go round a tight pair of obstacles as one, or find a short way round.
 
 ### Open questions
 
@@ -139,17 +153,18 @@ The knight builds a mine on the metal node through the build menu opened with F.
 
 ### Status
 
-Waits for a free slot after retiring the realistic look. Build on `scripts/metal_node.gd`: `ores()`, `take()`, `middle()`, `rim_at()`, `lane()`; and on `scripts/build_menu.gd`, giving `MetalNode` a `title` and the mine a price in `Stock.PRICES`.
+Waits for a free slot.
 
 ## Prices and starting stock
 
 ### Task description
 
-Buildings now cost lumber, all in `Stock.PRICES` (`scripts/stock.gd`), which the build menu shows and charges: lumberyard 10, arrow tower 12, lobber tower 18. She starts with 10 (`Stock.START`): her first lumberyard, and no tower, so she cannot spend her way out of ever affording one. At about 5.6 lumber a minute, a tower takes two to three minutes' felling; all seven siege sites, about eighteen. Retune once the dev has played it.
+Buildings now cost lumber, all in `Stock.PRICES` (`scripts/stock.gd`), which the build menu shows and charges: lumberyard 10, mine 15, arrow tower 12, lobber tower 18. She starts with 10 (`Stock.START`): her first lumberyard, and no tower, so she cannot spend her way out of ever affording one. At about 5.6 lumber a minute, a tower takes two to three minutes' felling; all seven siege sites, about eighteen. A mine yields about 17 metal a minute, which nothing costs yet. Retune once the dev has played it.
 
 ### Open questions
 
 - Do these prices and the starting stock suit the dev?
+- Do the mine's price and yield suit him, and what should metal buy?
 
 ### Status
 
@@ -159,7 +174,7 @@ Waits on the dev's answer.
 
 ### Task description
 
-Grinners walk 30% faster everywhere, woken or not. Buildings (towers, the lumberyard, later the mine) get Health and can be destroyed. When she flees far enough from a woken camp, it turns on her buildings instead. The siege starts over once every camp falls. She is now mortal in the siege by default (`dev/siege.gd`'s `mortal`). Towers may shoot sleeping camps within reach, waking them. Camp props have no collision. Smarter enemy behaviour is a later task.
+Grinners walk 30% faster everywhere, woken or not. Buildings (towers, the lumberyard, the mine) get Health and can be destroyed. When she flees far enough from a woken camp, it turns on her buildings instead. The siege starts over once every camp falls. She is now mortal in the siege by default (`dev/siege.gd`'s `mortal`). Towers may shoot sleeping camps within reach, waking them. Camp props have no collision. Smarter enemy behaviour is a later task.
 
 ### Open questions
 
@@ -229,7 +244,7 @@ Waits for a free slot.
 
 ### Task description
 
-In the dev's playtest the jacks felled one tree, then stood waiting until it had half regrown before starting on a second. They should go straight on to another standing tree, idling only when none is left to fell (`scripts/lumberjack.gd`, `lumberyard.gd`, `lumber_node.gd`). Add a second grove halfway down the siege's hill (`dev/siege.gd`), below the clockwork core, where she can build another lumberyard.
+In the dev's playtest the jacks felled one tree, then stood waiting until it had half regrown before starting on a second. They should go straight on to another standing tree, idling only when none is left to fell (`scripts/lumberyard.gd`, `lumber_node.gd`; the jacks walk and work through `worker.gd`, which the mine's miners share). Add a second grove halfway down the siege's hill (`dev/siege.gd`), below the clockwork core, where she can build another lumberyard.
 
 ### Open questions
 

@@ -10,13 +10,13 @@ extends ResourceNode
 ## by under(), for the pit draws its earth itself, finer, in the ground's look, and stands it in a body of its own,
 ## so the knight walks down into it and out again. It must be placed, and turned, before its parent reckons a height.
 ##
-## Metal comes from it only through a building on it: it is a build site (BuildMenu.SITES) that offers nothing yet.
-## A mine lays its boards along the node's +Z, from the rim at rim_at(0) down to middle(), a lane the ores keep
-## clear of.
+## Metal comes from it only through a mine (scripts/mine.gd): it is a build site (BuildMenu.SITES) whose builds()
+## offer one until it is built, its crane on the rim beyond rim_at(0), letting its kibble down along lane() into the
+## lane along the node's +Z that the ores and stones keep clear of.
 ##
 ## It joins GROUP. Each ore is a Node3D of ores(), its metadata `kind` tan or grey, with a body the knight walks
-## round. take() mines a share of one away, shrinking it into the ground; once all is taken it is `worked_out`, and
-## after REFILLS seconds it rises again, `restored` once it is whole.
+## round. take() mines a share of one away, shrinking it into the ground, reach() saying how far it still reaches;
+## once all is taken it is `worked_out`, and after REFILLS seconds it rises again, `restored` once it is whole.
 
 signal worked_out(ore: int)
 signal restored(ore: int)
@@ -43,17 +43,22 @@ const SPOKES := 72
 const ORES := [[Vector2(0.95, 0.35), 20.0], [Vector2(0.05, -0.85), 140.0], [Vector2(-0.86, 0.22), 75.0],
 	[Vector2(1.45, -0.62), 200.0], [Vector2(-0.62, -1.3), 310.0], [Vector2(-1.62, -0.45), 15.0],
 	[Vector2(0.92, -1.48), 260.0], [Vector2(-1.25, 1.12), 100.0]]
-## Loose stones strewn over the pit and its lip, kept off the boards' lane.
+## Loose stones strewn over the pit and its lip, kept off the lane.
 const STONES := 16
-const LANE := 0.45  ## half the boards' lane's width
+const LANE := 0.45  ## half the lane's width
 ## Seconds a worked-out ore lies gone, and seconds it takes to rise again; the share of its size it starts at.
 const REFILLS := 40.0
 const RISES := 10.0
 const LEAST := 0.3
 
+## What the build menu calls it.
+var title := "Metal node"
+
 var _shape := FastNoiseLite.new()
+var _mine: Node3D
 var _ores: Array[Node3D] = []
 var _left: Array[float] = []
+var _reach: Array[float] = []
 var _tall: Array[float] = []
 var _gone: Array[float] = []
 var _bodies: Array[CollisionShape3D] = []
@@ -119,7 +124,7 @@ func rim_at(degrees: float) -> Vector3:
 	return at
 
 
-## The way a mine's boards run, from the rim at rim_at(0) down to middle(), level.
+## The way from the rim at rim_at(0) to middle(), level: the way a mine's crane faces.
 func lane() -> Vector3:
 	var way := -global_basis.z
 	return Vector3(way.x, 0.0, way.z).normalized()
@@ -156,6 +161,7 @@ func _ready() -> void:
 		ore.add_child(body)
 		_ores.append(ore)
 		_left.append(1.0)
+		_reach.append(float(extras.get("reach", 0.4)))
 		_tall.append(float(extras.get("tall", 0.4)))
 		_gone.append(0.0)
 		_bodies.append(held)
@@ -182,7 +188,7 @@ func _normal(p: Vector3) -> Vector3:
 			ground(p - Vector3(0, 0, E)) - ground(p + Vector3(0, 0, E))).normalized()
 
 
-## Strews the model's stones over the pit and its lip, clear of the ores and the boards' lane.
+## Strews the model's stones over the pit and its lip, clear of the ores and the lane.
 func _strew(model: Node3D) -> void:
 	var stones := Node3D.new()
 	stones.name = "Stones"
@@ -259,6 +265,26 @@ func _dig() -> void:
 	add_child(body)
 
 
+# ---------------------------------------------------------------- the build site
+
+## What can be built here: a mine, until one is. Each is {id, title, about}.
+func builds() -> Array[Dictionary]:
+	if is_instance_valid(_mine):
+		return []
+	return [{&"id": &"mine", &"title": "Mine",
+		&"about": "Clockwork miners break the pit's ore for metal, and it grows back."}]
+
+
+## Builds what `id` names, if it may be built here, and gives it back.
+func build(id: StringName) -> Node3D:
+	if id != &"mine" or is_instance_valid(_mine):
+		return null
+	_mine = Mine.new()
+	_mine.name = "Mine"
+	add_child(_mine)
+	return _mine
+
+
 # ---------------------------------------------------------------- its ores
 
 ## Its ores' nodes, whole or not.
@@ -278,6 +304,11 @@ func left(k: int) -> float:
 ## Where ore k lies, at its foot, in the world.
 func foot(k: int) -> Vector3:
 	return _ores[k].global_position
+
+
+## How far ore k reaches from its foot, as much of it as is left; 0 while it is gone.
+func reach(k: int) -> float:
+	return _reach[k] * lerpf(LEAST, 1.0, _left[k]) if _ores[k].visible else 0.0
 
 
 ## Mines `share` of ore k away, shrinking it into the ground; once all of it is taken it is worked out.
