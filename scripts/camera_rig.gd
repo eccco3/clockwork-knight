@@ -2,11 +2,13 @@ class_name CameraRig
 extends Node3D
 ## Third-person orbit camera. The mouse turns it about the character, the wheel
 ## zooms, and it pulls in smoothly when a wall or beam would come between it and her. shake()
-## jolts the view when blows land.
+## jolts the view when blows land; tilt_to_show() frames something tall above her.
 
 ## Degrees the view turns at the most shaken, about each axis, and how fast shaking dies away.
 const SHAKE_ANGLES := Vector3(1.4, 1.4, 0.9)
 const SHAKE_FADE := 1.6
+## Radians the view tips down at the most, and up.
+const PITCHES := Vector2(-1.25, 0.9)
 
 @export var target: Node3D
 @export var pivot_height := 1.36
@@ -52,7 +54,7 @@ func _ready() -> void:
 func _unhandled_input(e: InputEvent) -> void:
 	if e is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		yaw -= e.relative.x * mouse_sensitivity
-		pitch = clampf(pitch - e.relative.y * mouse_sensitivity, -1.25, 0.9)
+		pitch = clampf(pitch - e.relative.y * mouse_sensitivity, PITCHES.x, PITCHES.y)
 	elif e is InputEventMouseButton and e.pressed:
 		if e.button_index == MOUSE_BUTTON_WHEEL_UP:
 			distance = maxf(min_distance, distance * 0.9)
@@ -85,6 +87,17 @@ func _process(dt: float) -> void:
 	else:
 		_cam_dist = lerpf(_cam_dist, hit, 1.0 - exp(-dt * 5.0))
 	camera.global_transform = Transform3D(b * _shake(dt), pivot + b.z * _cam_dist)
+
+
+## Tips the view, as it orbits her where she stands, until `point` in the world shows just within its top edge,
+## `margin` of the way from there to the middle. The view's middle stays on her.
+func tilt_to_show(point: Vector3, margin := 0.06) -> void:
+	var pivot := target.global_position + Vector3.UP * pivot_height
+	var edge := atan((1.0 - margin) * tan(deg_to_rad(camera.fov) * 0.5))
+	for settle in 4:  # where the eye orbits to depends on the tilt
+		var eye := pivot + (Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch)).z * distance
+		var rise := atan2(point.y - eye.y, Vector2(point.x - eye.x, point.z - eye.z).length())
+		pitch = clampf(rise - edge, PITCHES.x, PITCHES.y)
 
 
 ## Shakes the view by `amount`, 1 being the most; shakes add up to that.

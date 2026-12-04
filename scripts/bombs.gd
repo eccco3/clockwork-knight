@@ -13,6 +13,8 @@ const FLIES := 12.0
 ## Radians a second it tumbles, and seconds between its wisps.
 const TUMBLES := Vector2(3.0, 7.0)
 const WISP_EVERY := 0.05
+## Metres out from what a bomb meets that it bursts: clear of a wall, so the blast finds the ground below.
+const BURSTS_OFF := 0.05
 
 ## How many bombs may be up at once.
 @export var most := 24
@@ -144,7 +146,7 @@ func _fly(f: Flight, dt: float, space: PhysicsDirectSpaceState3D) -> bool:
 		var box := met.collider as Hurtbox
 		var bursts := box.health.side != f.side and box.health.alive() if box else Layers.stops_missiles(met.collider)
 		if bursts:
-			_blasts.burst(met.position, f.side, f.damage, f.radius, f.knock)
+			_blasts.burst(met.position + met.normal * BURSTS_OFF, f.side, f.damage, f.radius, f.knock)
 			return false
 		f.passed.append(met.rid)
 		_ray.exclude = f.passed

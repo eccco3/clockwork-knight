@@ -9,10 +9,10 @@ Each level is one mesh painted on its points, each point's colour and its part's
 (styles/folio/figure.gdshader), each corner's place on its face in metres in its UV; glowing paint, the heart, the
 lamps, the oculi and the armillary's orb, is its mesh's second material `folio_glow`. The skeleton's extras say how
 the game moves each bone about its own length: `spins`, radians a second; `swings`, degrees either way and the seconds
-a swing takes; `ticks`, degrees a tick and the seconds between ticks; and `tick_takes`, the share of that wait a tick
-moves in; and its size: `court`, how far its flagstones reach, `tall`, and `solids`, the boxes of its body, each its
-half width, foot and top. tools/folio/import_core.gd makes the levels and the stand-in work in Godot;
-scripts/clockwork_core.gd moves it.
+a swing takes; `ticks`, degrees a tick and the seconds between ticks; and `tick_takes`, the seconds a tick moves in;
+and its size: `court`, how far its flagstones reach, `tall`, `solids`, the boxes of its body about its middle, each
+its half width, foot and top, and `posts`, the works' four posts, as core.posts() gives them.
+tools/folio/import_core.gd makes the levels and the stand-in work in Godot; scripts/clockwork_core.gd moves it.
 
 --shots renders turnarounds of the finest level whole, close on each storey and each face of the stone storey, and
 of every coarser level and the stand-in, the works as they stand --at seconds on (by default 415); --looks picks which.
@@ -127,6 +127,7 @@ def main():
         skeleton["court"] = float(core.COURT)
         skeleton["tall"] = float(works.ORB[2] + works.RINGS[0])
         skeleton["solids"] = [[float(v) for v in box] for box in core.solids()]
+        skeleton["posts"] = [float(v) for v in core.posts()]
         bl.export_glb(opt("--out"), [skeleton] + models, active=skeleton, export_animations=False, export_extras=True, export_skins=True,
                       export_tangents=False, export_vertex_color="ACTIVE", export_all_vertex_colors=False,
                       export_active_vertex_color_when_no_material=True)

@@ -145,7 +145,7 @@ Waits on the dev's answer.
 
 ### Task description
 
-Make the snake's needles (`scripts/needles.gd`) a bit larger than `LONG` 0.24 m by `THICK` 0.012 m, and darker than `BLACK`. Each leaves a trail of black steam behind it that thins away quickly, gone well before the volley's next needle flies. Let her turn more quickly than `TURN` 1.2 in `scripts/snake.gd`, so she keeps up with the knight circling her.
+Make the snake's needles (`scripts/needles.gd`) a bit larger than `LONG` 0.24 m by `THICK` 0.012 m, and darker than `BLACK`. Each leaves a trail of black steam behind it that thins away quickly, gone well before the volley's next needle flies. Let her turn more quickly than `TURN` 1.2 in `scripts/snake.gd`, so she keeps up with the knight circling her. Fix the "axis must be normalized" errors from `_lean.slerp()` on flat ground (`snake.gd:117`).
 
 ### Open questions
 
@@ -174,7 +174,7 @@ Waits on the dev's answer.
 
 ### Task description
 
-Grinners walk 30% faster everywhere, woken or not. Buildings (towers, the lumberyard, the mine) get Health and can be destroyed. When she flees far enough from a woken camp, it turns on her buildings instead. The siege starts over once every camp falls. She is now mortal in the siege by default (`dev/siege.gd`'s `mortal`). Towers may shoot sleeping camps within reach, waking them. Grinners milling round a camp's solid chest steer round it rather than being pushed aside. Smarter enemy behaviour is a later task.
+Grinners walk 30% faster everywhere, woken or not. Buildings (towers, the lumberyard, the mine) get Health and can be destroyed. When she flees far enough from a woken camp, it turns on her buildings instead. The siege starts over once every camp falls. She is now mortal in the siege by default (`dev/siege.gd`'s `mortal`). Towers may shoot sleeping camps within reach, waking them. Smarter enemy behaviour is a later task.
 
 ### Open questions
 
@@ -198,11 +198,11 @@ Add a few stronger camps (say three), each four walking grinners, two scuttlers 
 
 Ready: the chest (`scripts/chest.gd`) and `CAMPERS` carry over.
 
-## The clockwork core's follow-ups
+## Obstacles: steering and sight
 
 ### Task description
 
-The core (`scripts/clockwork_core.gd`) stands on the hill top. Its open works storey stops arrows and bombs as if solid; let them through. From her start the camera sees only its stone storey: start her further back or tilt the camera so the whole tower shows. Its dials could show the run's real clock. Enemies slide off its body rather than steering round it.
+Enemies steer round the clockwork core (`ClockworkCore.way_round()`) but still slide along towers, trees, woodsheds and camps' chests. Let them steer round those too, perhaps through one shared way round obstacles in `scripts/enemy.gd`. Towers' sight still counts woodsheds and trees as blocking though their missiles fly through them: make sight and missiles agree.
 
 ### Open questions
 
@@ -210,7 +210,7 @@ The core (`scripts/clockwork_core.gd`) stands on the hill top. Its open works st
 
 ### Status
 
-Started on Opus, xhigh.
+Ready.
 
 ## Grinner pits
 
@@ -244,7 +244,7 @@ Started on Opus, xhigh.
 
 ### Task description
 
-What the first pass left because other items change the same lines. Split `player.gd`'s 130-line `_physics_process` (stick speeds, state machine, lean) and `knight.gd`'s `_setup_extras` (rig extras, grip, carry and leg masks). Make the workers' jobs in `works.gd`, `lumberyard.gd` and `mine.gd` small classes, not string-keyed dictionaries. Give arrows, bombs and blasts one base for their MultiMesh rings; one helper for hand-built static bodies; named entries for `ClockworkCore`'s `_turning`. Enemy's defaults are the grinner's, which Grinner sets again. Name `app.gd`'s harness test.
+What the first pass left because other items change the same lines. Split `player.gd`'s 130-line `_physics_process` (stick speeds, state machine, lean) and `knight.gd`'s `_setup_extras` (rig extras, grip, carry and leg masks). Make the workers' jobs in `works.gd`, `lumberyard.gd` and `mine.gd` small classes, not string-keyed dictionaries. Give arrows, bombs and blasts one base for their MultiMesh rings; one helper for hand-built static bodies, whose `Works.solid` comment wrongly says missiles strike it. Enemy's defaults are the grinner's, which Grinner sets again. Name `app.gd`'s harness test.
 
 ### Open questions
 

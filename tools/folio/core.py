@@ -599,8 +599,15 @@ def build(lod):
 
 
 def solids():
-    """What of it is solid, for the game: boxes, each its half width, its foot and its top."""
-    return [(STEPS[0][0], -0.5, FLOOR), (PIER[0], FLOOR, DECK), (STOREY, DECK, EAVES[1]), (SKIRT[0], EAVES[1], CROWN)]
+    """What of it is solid, for the game: boxes about its upright middle, each its half width, its foot and its top.
+    The open works storey between the stone storey and the clock storey has only its posts()."""
+    return [(STEPS[0][0], -0.5, FLOOR), (PIER[0], FLOOR, DECK), (STOREY, HEAD[0], EAVES[1]), (SKIRT[0], EAVES[1], CROWN)]
+
+
+def posts():
+    """The works' four posts, solid for the game: how far each stands from the middle along either way, its half
+    width, its foot and its top."""
+    return POST, POST_HALF, DECK, HEAD[0]
 
 
 def shadow():

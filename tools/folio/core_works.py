@@ -7,7 +7,8 @@ bone that turns about its own length:
 - in the works, four great wheels about the heart, opposite ones on one axle, a ratchet before each, each driving a
   pinion with a small wheel behind it on its arbor; the heart's
   brass cage; and over it a governor, its two balls flung out;
-- on each dial a long hand that ticks round once a minute and a short one that goes round once in a run's quarter;
+- on each dial a minute hand and an hour hand that tell the run's time as a tower clock does, from twelve as it
+  begins, both ticking on at each minute;
 - on the finial the armillary, three rings each pivoted in the one outside it, about a glowing orb.
 
 The game moves them (scripts/clockwork_core.gd) as SPINS, SWINGS and TICKS say, which the build writes into the
@@ -27,8 +28,8 @@ from .rigging import about, ease
 V = lambda *a: np.array(a, dtype=np.float64)
 ONE = lambda bone: {bone: 1.0}
 
-RUN_QUARTER = 600.0                            # seconds between a run's bosses: once round for a short hand
-TICK_TAKES = 0.22                              # the share of a tick's wait that the hand or wheel is moving
+MINUTE = 60.0                                  # seconds between the hands' ticks
+TICK_TAKES = 0.26                              # seconds a ticking hand or wheel takes to move
 RINGS = 0.66, 0.55, 0.44                       # the armillary's rings' radii, outermost first
 ORB = V(0.0, 0.0, C.SPINDLE + RINGS[0] + 0.06)  # its middle
 TRAIN_TEETH = 40, 12, 22                       # the outer train's wheels, as core.TRAIN places them
@@ -106,15 +107,16 @@ GOVERNOR = V(0.0, 0.0, 4.62)
 _bone("governor", GOVERNOR, Z)
 SPINS["governor"] = 3.4
 
-# the hands, each dial's turning the way of the clock as its face is seen
+# the hands, each dial's turning the way of the clock as its face is seen: the minute hand once round an hour, the
+# hour hand once in twelve
 HANDS = {}
 for _k, _tag in enumerate("flbr"):
     _out, _way = FACES[_k]
     HANDS[_tag] = on_face(_out, _way, C.PANEL + 0.05, 0.0, C.DIAL_Z)
     _bone("long_" + _tag, HANDS[_tag], -_out)
     _bone("short_" + _tag, HANDS[_tag], -_out)
-    TICKS["long_" + _tag] = (6.0, 1.0)
-    SPINS["short_" + _tag] = 2.0 * np.pi / RUN_QUARTER
+    TICKS["long_" + _tag] = (360.0 / 60, MINUTE)
+    TICKS["short_" + _tag] = (360.0 / (12 * 60), MINUTE)
 
 # the armillary
 _bone("ring_a", ORB, Z)
@@ -131,7 +133,8 @@ def turned(bone, t):
         most, period = SWINGS[bone]
         return np.radians(most) * np.sin(2.0 * np.pi * t / period)
     step, every = TICKS[bone]
-    return np.radians(step) * (np.floor(t / every) + ease(0.0, TICK_TAKES, t / every - np.floor(t / every)))
+    ticks = np.floor(t / every)
+    return np.radians(step) * (ticks + ease(0.0, TICK_TAKES, t - ticks * every))
 
 
 def _about_axis(axis, a):

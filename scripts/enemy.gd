@@ -9,8 +9,9 @@ extends Node3D
 ## shrugging() says. striking() is true while an attack's hit window is open. die() cuts into anything and stays
 ## down.
 ##
-## It fights `target`, by default the nearest foe within `sight`: it closes straight on it until it is well within
-## the reach of its attacks from close up, starts whichever attack is ready, in reach and faced, if its kind lets it
+## It fights `target`, by default the nearest foe within `sight`: it closes on it, straight unless the clockwork core
+## stands between (ClockworkCore.way_round), until it is well within the reach of its attacks from close up, starts
+## whichever attack is ready, in reach and faced, if its kind lets it
 ## (_may_start: else it comes on), each ready again a while after it ends, and never waits its turn behind other
 ## enemies. A blow makes it flinch, or, while it shrugs blows off or flinches already, only jolts its `jolted`
 ## bones. It keeps clear of other figures' bodies and stands on the ground beneath it. Once it lies dead and still
@@ -388,7 +389,15 @@ func _close_on(to: Vector3, step: float) -> void:
 			held = true
 	var going := held or far > _near - (STAND_IN if gait >= 0.5 else 0.0)
 	gait = move_toward(gait, 1.0 if going else 0.0, step * 2.5)
-	_turn(to, turning * (0.35 + 0.65 * gait), step)
+	_turn(_heading(to), turning * (0.35 + 0.65 * gait), step)
+
+
+## The way it heads for a target `to` away along the ground: straight there, or round the clockwork core.
+func _heading(to: Vector3) -> Vector3:
+	var core := ClockworkCore.of(self)
+	if not core:
+		return to
+	return (core.way_round(global_position, global_position + to, girth) - global_position) * Vector3(1, 0, 1)
 
 
 ## Whether an attack ready, in reach and faced may start now: any, unless the kind asks more.

@@ -3,7 +3,8 @@ extends Outdoors
 ## Siege test, for what a crowd of grinners under tower fire costs: a grassy hill thrice the knight's height on the
 ## outdoors' scanned ground and grass, hazed lightly so it shows whole, and the plain about it. On the summit,
 ## levelled CORE_SINKS below its top, stands the clockwork core (scripts/clockwork_core.gd), its door to +X; she
-## starts before the door and may walk anywhere within the walls. She can die; with `mortal` off she heals after every blow, which still staggers
+## starts down the slope before the door, the camera tipped up to show the whole core, and may walk anywhere within
+## the walls. She can die; with `mortal` off she heals after every blow, which still staggers
 ## her. R starts the siege over.
 ##
 ## The grinners wait in CAMPS (scripts/camp.gd) round the land's edge, CAMPERS walking round each camp's chest on its
@@ -61,6 +62,8 @@ const RELIEF := 0.5
 ## into the slope.
 const CORE_SINKS := 0.45
 const CORE_BLEND := 3.0
+## Metres beyond the core's court that she starts: far enough that the camera need not crane up to show it whole.
+const START_BACK := 4.5
 const ARROW := &"arrow"
 const LOBBER := &"lobber"
 ## Each site: degrees round the summit from +Z towards +X, metres from it, and the kind of tower
@@ -392,13 +395,15 @@ func _raise() -> void:
 	_pack.name = "Waddlers"
 	add_child(_pack)
 	var knight := _knight()
+	if _core:
+		knight.camera.tilt_to_show(_core.top())
 	knight.health.hurt.connect(func(_hit: Hit) -> void:
 		if not mortal:
 			knight.health.left = knight.health.most)
 
 
-## The clockwork core on the summit, on ground levelled out to its court, its door to +X, and her start before
-## the door, facing it; not yet in the scene, its court kept clear of grass; none while `core` is unset.
+## The clockwork core on the summit, on ground levelled out to its court, its door to +X, and her start START_BACK
+## before the door, facing it; not yet in the scene, its court kept clear of grass; none while `core` is unset.
 func _place_core() -> void:
 	_core = null
 	if not core:
@@ -408,7 +413,7 @@ func _place_core() -> void:
 	_core.rotation.y = PI / 2.0
 	_terraces.append([_core.position, Vector2(_core.radius, CORE_BLEND)])
 	clearings.append_array(_core.bare())
-	start = Vector2(_core.radius + 2.5, 0.0)
+	start = Vector2(_core.radius + START_BACK, 0.0)
 	start_facing = -PI / 2.0
 
 
