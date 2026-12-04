@@ -15,11 +15,11 @@ Once the art style draws the knight, towers, grinner, scuttler and hall, delete 
 Next: starts once the snake, the build menu by site and the metal node have landed, since each edits `styles/folio.gd`.
 
 
-## Tech debt
+## Tech debt: game scripts
 
 ### Task description
 
-Identify and resolve more general tech debt across the repo: duplicated code, tangled or oversized scripts, stale workarounds, fragile build steps, slow tools and gaps in the dev tests. Refactor code and packages for extensibility and single responsibility. Resolve what is safe to fix; list the rest as backlog items. The cleanup left `tools/knight/preview_head.py`, an unreferenced but working turnaround of the realistic knight's face sculpt: keep it as a tool or delete it.
+Audit `scripts/` for tech debt: duplicated code, tangled or oversized scripts, stale workarounds and gaps in the dev tests. Refactor for extensibility and single responsibility. Audit DEV.md's "code over comments": where a comment explains what code does, let clearer names, constants and functions say it, keeping comments for why. Behaviour and looks stay the same. Resolve what is safe; list the rest, including debt shared with other portions, as backlog items.
 
 ### Open questions
 
@@ -27,7 +27,49 @@ Identify and resolve more general tech debt across the repo: duplicated code, ta
 
 ### Status
 
-Waits on the snake, as the dev decided.
+Waits on the snake, which moves the grinner's code into `scripts/enemy.gd`.
+
+## Tech debt: character tools
+
+### Task description
+
+Same audit as "Tech debt: game scripts", over `tools/sculpt/`, `tools/knight/` and `tools/grinner/`, adding fragile build steps and slow builds. Keep or delete `tools/knight/preview_head.py`, an unreferenced but working turnaround of the knight's face sculpt.
+
+### Open questions
+
+- None.
+
+### Status
+
+Waits on the snake.
+
+## Tech debt: styles, builders and dev tests
+
+### Task description
+
+Same audit as "Tech debt: game scripts", over `styles/`, `builders/`, `dev/` and `addons/`, adding fragile or slow dev tests.
+
+### Open questions
+
+- None.
+
+### Status
+
+Waits on retiring the realistic look, which folds `styles/folio.gd` into the game.
+
+## Tech debt: building and hall tools
+
+### Task description
+
+Same audit as "Tech debt: game scripts", over `tools/folio/`, `tools/tower/`, the hall tools and the top-level `tools/` scripts, adding fragile build steps and slow builds.
+
+### Open questions
+
+- None.
+
+### Status
+
+Waits on retiring the realistic look, which renames `tools/folio/`.
 
 ## The snake
 
