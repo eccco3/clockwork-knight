@@ -33,7 +33,7 @@ Waits on the snake, which moves the grinner's code into `scripts/enemy.gd`.
 
 ### Task description
 
-Same audit as "Tech debt: game scripts", over `tools/sculpt/`, `tools/knight/` and `tools/grinner/`, adding fragile build steps and slow builds. Keep or delete `tools/knight/preview_head.py`, an unreferenced but working turnaround of the knight's face sculpt.
+Audit `tools/sculpt/`, `tools/knight/` and `tools/grinner/` for tech debt: duplicated prose, tangled or oversized scripts, stale workarounds, fragile build steps, slow builds and gaps in the dev tests. Refactor for extensibility and single responsibility. Audit DEV.md's "code over comments": where a comment explains what code does, let clearer names, constants and functions say it, keeping comments for why. Behaviour and looks stay the same. Resolve what is safe; list the rest, including debt shared with other portions, as backlog items. Keep or delete `tools/knight/preview_head.py`, an unreferenced but working turnaround of the knight's face sculpt.
 
 ### Open questions
 
@@ -47,7 +47,7 @@ Waits on the snake.
 
 ### Task description
 
-Same audit as "Tech debt: game scripts", over `styles/`, `builders/`, `dev/` and `addons/`, adding fragile or slow dev tests.
+Audit `styles/`, `builders/`, `dev/` and `addons/` for tech debt: duplicated prose, tangled or oversized scripts, stale workarounds, fragile or slow dev tests and gaps in the dev tests. Refactor for extensibility and single responsibility. Audit DEV.md's "code over comments": where a comment explains what code does, let clearer names, constants and functions say it, keeping comments for why. Behaviour and looks stay the same. Resolve what is safe; list the rest, including debt shared with other portions, as backlog items.
 
 ### Open questions
 
@@ -61,7 +61,7 @@ Waits on retiring the realistic look, which folds `styles/folio.gd` into the gam
 
 ### Task description
 
-Same audit as "Tech debt: game scripts", over `tools/folio/`, `tools/tower/`, the hall tools and the top-level `tools/` scripts, adding fragile build steps and slow builds.
+Audit `tools/folio/`, `tools/tower/`, the hall tools and the top-level `tools/` scripts for tech debt: duplicated prose, tangled or oversized scripts, stale workarounds, fragile build steps, slow builds and gaps in the dev tests. Refactor for extensibility and single responsibility. Audit DEV.md's "code over comments": where a comment explains what code does, let clearer names, constants and functions say it, keeping comments for why. Behaviour and looks stay the same. Resolve what is safe; list the rest, including debt shared with other portions, as backlog items.
 
 ### Open questions
 
