@@ -29,20 +29,6 @@ Audit `scripts/` for tech debt: duplicated prose, tangled or oversized scripts, 
 
 Waits on the snake, which moves the grinner's code into `scripts/enemy.gd`.
 
-## Tech debt: character tools
-
-### Task description
-
-Audit `tools/sculpt/`, `tools/knight/` and `tools/grinner/` for tech debt: duplicated prose, tangled or oversized scripts, stale workarounds, fragile build steps, slow builds and gaps in the dev tests. Refactor for extensibility and single responsibility. Audit DEV.md's "code over comments": where a comment explains what code does, let clearer names, constants and functions say it, keeping comments for why. Behaviour and looks stay the same. Resolve what is safe; list the rest, including debt shared with other portions, as backlog items. Keep or delete `tools/knight/preview_head.py`, an unreferenced but working turnaround of the knight's face sculpt.
-
-### Open questions
-
-- None.
-
-### Status
-
-Waits on the snake.
-
 ## Tech debt: styles, builders and dev tests
 
 ### Task description
@@ -75,7 +61,7 @@ Waits on retiring the realistic look, which renames `tools/folio/`.
 
 ### Task description
 
-Build the knight for the game's art style as if it had always been its style. Decide her colour regions and face in `tools/knight/` at build time instead of repainting realistic materials and `face_paint.png` while the game runs, and size her sculpted detail for ink lines. Keep her proportions and outfit. Drop the Style hooks and shader paths that only converted her.
+Build the knight for the game's art style as if it had always been its style. Decide her colour regions and face in `tools/knight/` at build time instead of repainting realistic materials and `face_paint.png` while the game runs, and size her sculpted detail for ink lines. Keep her proportions and outfit. Drop the Style hooks and shader paths that only converted her. Audit the folders you touch for tech debt as you go: duplicated prose, oversized scripts, stale workarounds, fragile or slow builds, and DEV.md's "code over comments". Keep or delete `tools/knight/preview_head.py`, an unreferenced face-sculpt turnaround.
 
 ### Open questions
 
@@ -89,7 +75,7 @@ Waits on retiring the realistic look.
 
 ### Task description
 
-Give each enemy one place for its design and build. Today the grinner and scuttler are designed in `tools/grinner/` and built by the art style's `tools/folio/`. Gather each figure's design and build together, with a shared toolkit behind them, and drop what only bridged the two.
+Give each enemy one place for its design and build. Today the grinner and scuttler are designed in `tools/grinner/` and built by the art style's `tools/folio/`. Gather each figure's design and build together, with a shared toolkit behind them, and drop what only bridged the two. Audit `tools/grinner/`, `tools/sculpt/` and the enemies' builds for tech debt as you go: duplicated prose, oversized scripts, stale workarounds, fragile or slow builds, and DEV.md's "code over comments".
 
 ### Open questions
 
