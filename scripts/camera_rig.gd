@@ -1,6 +1,6 @@
 class_name CameraRig
 extends Node3D
-## Third-person orbit camera. Mouse or right stick turns it about the character, the wheel
+## Third-person orbit camera. The mouse turns it about the character, the wheel
 ## zooms, and it pulls in smoothly when a wall or beam would come between it and her. shake()
 ## jolts the view when blows land.
 
@@ -15,7 +15,6 @@ const SHAKE_FADE := 1.6
 @export var min_distance := 0.55
 @export var max_distance := 6.0
 @export var mouse_sensitivity := 0.0024
-@export var stick_speed := 2.6
 @export var shoulder := 0.22            ## sideways offset so she is not dead centre
 
 var yaw := PI
@@ -64,11 +63,6 @@ func _unhandled_input(e: InputEvent) -> void:
 func _process(dt: float) -> void:
 	if target == null:
 		return
-	var look := Input.get_vector("look_left", "look_right", "look_up", "look_down", 0.18)
-	if look != Vector2.ZERO:
-		yaw -= look.x * absf(look.x) * stick_speed * dt * 1.4
-		pitch = clampf(pitch - look.y * absf(look.y) * stick_speed * dt, -1.25, 0.9)
-
 	var close := 1.0 - smoothstep(0.9, 2.4, _cam_dist)
 	var want := target.get_global_transform_interpolated().origin + Vector3.UP * lerpf(pivot_height, close_pivot_height, close)
 	if not _has_focus:
