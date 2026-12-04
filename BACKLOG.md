@@ -117,7 +117,7 @@ Stopped partway to save usage; its unfinished work is in `.claude/worktrees/agen
 
 ### Task description
 
-The knight builds a mine on the metal node through the build menu opened with B. Boards reach from the rim into the middle of the pit; small automata descend them to mine the metal, carry it back up and stack it into partially filled boxes round the mine's perimeter. In the game's art style.
+The knight builds a mine on the metal node through the build menu opened with B. The mine's design is the agent's own take, in the game's art style.
 
 ### Open questions
 
@@ -125,7 +125,7 @@ The knight builds a mine on the metal node through the build menu opened with B.
 
 ### Status
 
-Waits for a free slot after retiring the realistic look. Build on `scripts/metal_node.gd`: `ores()`, `take()`, `middle()`, `rim_at()`, `lane()`; and on `scripts/build_menu.gd`, giving `MetalNode` a `title` and the mine a price in `Stock.PRICES`. The dev: the boards and boxes are only an idea; the mine may look however works best.
+Waits for a free slot after retiring the realistic look. Build on `scripts/metal_node.gd`: `ores()`, `take()`, `middle()`, `rim_at()`, `lane()`; and on `scripts/build_menu.gd`, giving `MetalNode` a `title` and the mine a price in `Stock.PRICES`.
 
 ## Prices and starting stock
 
