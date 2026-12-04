@@ -131,7 +131,7 @@ Waits for a free slot.
 
 ### Task description
 
-The snake (`scripts/snake.gd`) is in: 40 health, spitting volleys of three 6-damage needles from up to 15 m every 4 to 5 seconds, each needle staggering her. Snakes leave the nearer camps for the stronger ones. The 3 snakes add about 0.4 ms of main-thread time; trimming her 52-bone skeleton may win it back.
+The snake (`scripts/snake.gd`) is in: 40 health, spitting volleys of three 6-damage needles from up to 15 m every 4 to 5 seconds, each needle staggering her. Three snakes sit in camps 2, 4 and 5 (`dev/siege.gd`'s `SNAKES`) until Stronger camps moves them. The 3 snakes add about 0.4 ms of main-thread time; trimming her 52-bone skeleton may win it back.
 
 ### Open questions
 
@@ -188,7 +188,7 @@ Ready: enemies' shared behaviour is in `scripts/enemy.gd`.
 
 ### Task description
 
-A camp wakes 20% nearer: `Camp.wake` (`scripts/camp.gd`) drops from 18 to 14.4 metres. Camps stop looking like camps: no fire, stones, logs or seats, just a group of enemies standing round a chest. Once its group has fallen, F (the `use` action) opens the chest: 10 lumber for now, added to `Stock`. Each nearer camp has 20% fewer walking grinners: about nine instead of eleven or twelve (`dev/siege.gd`'s `CAMPERS`). Each keeps one scuttler; the camp without one gains one (`SCUTTLERS` 4 to 5). Snakes leave these camps (`SNAKES` 3 to 0).
+A camp wakes 20% nearer: `Camp.wake` (`scripts/camp.gd`) drops from 18 to 14.4 metres. Camps stop looking like camps: no fire, stones, logs or seats, just a group of enemies standing round a chest. Once its group has fallen, F (the `use` action) opens the chest: 10 lumber for now, added to `Stock`. Each nearer camp has 20% fewer walking grinners: about nine instead of eleven or twelve (`dev/siege.gd`'s `CAMPERS`). Each keeps one scuttler; the camp without one gains one (`SCUTTLERS` 4 to 5).
 
 ### Open questions
 
