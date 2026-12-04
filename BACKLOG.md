@@ -1,19 +1,5 @@
 # Backlog
 
-## Art style: the last shimmer
-
-### Task description
-
-Lines still step a whole pixel as the camera moves.
-
-### Open questions
-
-- Take temporal anti-aliasing for the last shimmer? It nearly stills the siege but costs 0.55 ms in the worst mob and makes the hall flicker more.
-
-### Status
-
-Waits on the open question.
-
 ## Retire the realistic look
 
 ### Task description
@@ -75,16 +61,15 @@ Waits for a free slot after retiring the realistic look. Build on `scripts/metal
 
 ### Task description
 
-The lumberyard gathers about five lumber a minute into a count on the HUD, and nothing spends it yet. Decide and build what lumber is for, and give build and the menu's picks a gamepad binding (the pad's B already rolls).
+Lumber pays for every building: towers on their sites, the lumberyard, and later the mine. Choose the costs, show them in the build menu, and refuse a build she cannot afford. The HUD already counts lumber.
 
 ### Open questions
 
-- What does lumber buy, and at what cost: towers, the yard itself (free now), something else?
-- Should grinners attack the lumberjacks or the yard?
+- None.
 
 ### Status
 
-Waits on the open questions.
+Waits for a free slot, after the lumberyard within the node lands.
 
 ## Lumberyard within the node
 
@@ -100,35 +85,19 @@ Build the lumberyard within the lumber node itself instead of beside it: the woo
 
 Waits for a free slot.
 
-## Camps: the charge and the end
+## Camps: pace, pursuit and the end
 
 ### Task description
 
-Camps (`scripts/camp.gd`) wake at 18 m, and woken grinners walk about 1.3 m/s, so they take 8 to 10 s to reach her; they chase her to the end and never go home. Campers stand and mill, with no sitting clip. The siege never ends once every camp falls. Camp props have no collision.
+Grinners walk 30% faster everywhere, woken or not. Buildings (towers, the lumberyard, later the mine) get Health and can be destroyed. When she flees far enough from a woken camp, it turns on her buildings instead. The siege starts over once every camp falls. She is now mortal in the siege by default (`dev/siege.gd`'s `mortal`). Towers may shoot sleeping camps within reach, waking them. Camp props have no collision. Smarter enemy behaviour is a later task.
 
 ### Open questions
 
-- Shorten the wake distance, or speed woken grinners up?
-- Should a woken camp give up and go home when she flees far enough?
-- Should the siege end in a win once every camp falls?
+- None.
 
 ### Status
 
-Waits on the open questions. The dev: towers may shoot sleeping camps within reach, waking them.
-
-## The sprint's tuning
-
-### Task description
-
-The sprint landed with choices the dev has not made: the pad sprints on LB; a full bar lasts five seconds of sprinting (`SPRINT_COST` in `scripts/player.gd`); she reaches full speed in about 1.6 s; once the bar runs dry she sprints again only when Shift is pressed afresh. DESIGN.md ties sprint acceleration and top speed to Dexterity and Agility, which `SPRINT_ACCEL` and `SPRINT_SPEED` would carry.
-
-### Open questions
-
-- Keep these, or change any?
-
-### Status
-
-Waits on the open question.
+Waits on the snake, which moves the grinner's fighting into `scripts/enemy.gd`.
 
 ## The sprint's form
 
