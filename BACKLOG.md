@@ -202,7 +202,7 @@ Started on Opus, xhigh.
 
 ### Task description
 
-Add a few stronger camps (say three), each four walking grinners, two scuttlers and two snakes round a chest. They stand on a wider circle centred on the hill than the nearer camps' (`dev/siege.gd`'s `CAMPS`, about 35 metres out), at angles of their own between them.
+Add a few stronger camps (say three), each four walking grinners, two scuttlers and two snakes round a chest. They stand on a wider circle centred on the hill than the nearer camps' (`dev/siege.gd`'s `CAMPS`, about 35 metres out), at angles of their own between them. The nearer camps then lose their snakes.
 
 ### Open questions
 
