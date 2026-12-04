@@ -153,7 +153,7 @@ Make the snake's needles (`scripts/needles.gd`) a bit larger than `LONG` 0.24 m 
 
 ### Status
 
-Ready.
+Started on Opus, xhigh.
 
 ## Prices and starting stock
 
@@ -224,7 +224,7 @@ A second kind of enemy source: pits in the ground that every so often send out a
 
 ### Status
 
-Ready: walk grinners to `ClockworkCore.approach()`.
+Started on Opus, xhigh.
 
 ## Tech debt: game scripts, second pass
 
