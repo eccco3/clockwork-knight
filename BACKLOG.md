@@ -141,6 +141,20 @@ The snake (`scripts/snake.gd`) is in: 40 health, spitting volleys of three 6-dam
 
 Waits on the dev's answer.
 
+## The snake's needles and turn
+
+### Task description
+
+Make the snake's needles (`scripts/needles.gd`) a bit larger than `LONG` 0.24 m by `THICK` 0.012 m, and darker than `BLACK`. Each leaves a trail of black steam behind it that thins away quickly, gone well before the volley's next needle flies. Let her turn more quickly than `TURN` 1.2 in `scripts/snake.gd`, so she keeps up with the knight circling her.
+
+### Open questions
+
+- None.
+
+### Status
+
+Ready.
+
 ## Prices and starting stock
 
 ### Task description
