@@ -238,7 +238,7 @@ The top of the siege's hill becomes the clockwork core: a very intricate tower, 
 
 ### Status
 
-Waits for a free slot.
+Started on Fable, high.
 
 ## Lumberjacks and a second grove
 
