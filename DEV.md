@@ -16,7 +16,7 @@ All tasks that would take more than a minute are processed into backlog items, e
 
 Never ask the dev whether to commit, merge or push: commit, merge and push whenever work is done. Only regressions are not merged.
 
-The standard workflow runs backlog items as background subagents, each in its own worktree: up to three at once, more when they barely load the GPU. Pick items needing neither each other's results nor the same files or modules. Skip planning items and items with open questions for the dev; ones needing investigation go to the agent.
+The standard workflow runs backlog items as background subagents, each in its own worktree. You can spawn up to five, as long as this doesn't create memory pressure. Three is usually safe. Pick items needing neither each other's results nor the same files or modules. Skip planning items and items with open questions for the dev; ones needing investigation go to the agent.
 
 The hardest work (sculpting, rigging, animation, shaders, lighting, cross-cutting judgement) gets Fable, high, or Opus, max, once Fable's usage runs out; moderate work Opus, high; mechanical work Sonnet, medium.
 

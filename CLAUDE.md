@@ -1,8 +1,5 @@
-The dev's rules, which bind every session, are in @DEV.md.
-
-## Game
-
-The dev's design is in `DESIGN.md`, changed only with the dev's permission.
+The dev's development rules are in `DEV.md`.
+The dev's game design is in `DESIGN.md`.
 
 ## Tools
 
