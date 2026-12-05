@@ -211,7 +211,7 @@ A script, `tools/review.ps1`, that has an Opus agent at medium effort review a b
 
 ### Status
 
-Ready.
+Started on Opus, medium.
 
 ## Tech debt: game scripts, second pass
 
