@@ -213,6 +213,20 @@ What the first pass left because other items change the same lines. Split `playe
 
 Waits on The sprint's form, The mine's design and Obstacles: steering and sight.
 
+## Tech debt: enemies
+
+### Task description
+
+`scripts/enemy.gd` is one 600-line class of 38 functions: sleeping in camp, waking, raiding, steering, fighting, climbing out of pits and burying. Split it into parts with one responsibility each, so `grinner.gd`, `snake.gd`, camps and pits use only what they need. Behaviour and looks stay the same; `dev/waddler.tscn`, `scuttler.tscn`, `snake.tscn` and the siege prove it. Update `CLAUDE.md`.
+
+### Open questions
+
+- None.
+
+### Status
+
+Waits on Obstacles: steering and sight and Camps: pace, pursuit and the end, which edit it.
+
 ## Tech debt: the siege
 
 ### Task description
