@@ -199,20 +199,6 @@ Remove the knight's third swing, `Sword_Regular_C`, so her ground combo is two s
 
 Ready.
 
-## Code review: first run
-
-### Task description
-
-`tools/review.ps1` has an Opus agent review a branch by `tools/review.prompt` and commits its fixes once `tools/check.ps1` passes. It has not run end to end: neither claude CLI here is logged in (the desktop app's bundled one, nor WSL's, whose sign-in expired). Once the dev logs one in, run it on a real branch and check its commit step, cost line and that the WSL CLI takes its flags. `check.ps1` waits on other worktrees' `--timing` lock.
-
-### Open questions
-
-- None.
-
-### Status
-
-Waits on the dev logging in a claude CLI.
-
 ## Tech debt: game scripts, second pass
 
 ### Task description
