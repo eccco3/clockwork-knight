@@ -154,7 +154,7 @@ Move the grinner pits (`dev/siege.gd`, `scripts/grinner_pit.gd`), now 30 m from 
 
 ### Status
 
-Ready.
+Started on Sonnet, high.
 
 ## Prices and starting stock
 
