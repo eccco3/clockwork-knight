@@ -113,20 +113,6 @@ The mine (`scripts/mine.gd`, `tools/folio/pithead.py`, `miner.py`) is the agent'
 
 Waits on the dev's playtest.
 
-## Workers' steering
-
-### Task description
-
-The lumberjacks and miners (`scripts/worker.gd`) steer by summing pushes away from and round each obstacle, which cancel out in a gap too narrow for them, so they squeeze through it: in the dev tests a miner walking between an ore and another miner brushes past it about once every two minutes. Let them go round a tight pair of obstacles as one, or find a short way round.
-
-### Open questions
-
-- None.
-
-### Status
-
-Started on Opus, xhigh.
-
 ## The snake's tuning
 
 ### Task description
@@ -183,13 +169,13 @@ Add a few stronger camps (say three), each four walking grinners, two scuttlers 
 
 ### Status
 
-Started on Opus, xhigh.
+Started on Sonnet, high.
 
 ## Obstacles: steering and sight
 
 ### Task description
 
-Enemies steer round the clockwork core (`ClockworkCore.way_round()`) but still slide along towers, trees, woodsheds and camps' chests. Pit raiders crowd the core's corners. Let them steer round those too, perhaps through one shared way round obstacles in `scripts/enemy.gd`. Towers' sight still counts woodsheds and trees as blocking though their missiles fly through them: make sight and missiles agree.
+Enemies steer round the clockwork core (`ClockworkCore.way_round()`) but slide along towers, trees, woodsheds and camps' chests, and pit raiders crowd the core's corners. Lumberjacks and miners (`scripts/worker.gd`) sum pushes round each obstacle, which cancel in a gap too narrow for them, so they squeeze through. Give enemies and workers one shared way round obstacles that goes round a tight pair as one. Towers' sight still counts woodsheds and trees as blocking though their missiles fly through them: make sight and missiles agree.
 
 ### Open questions
 
@@ -211,7 +197,7 @@ What the first pass left because other items change the same lines. Split `playe
 
 ### Status
 
-Waits on The sprint's form, The mine's design and Workers' steering.
+Waits on The sprint's form, The mine's design and Obstacles: steering and sight.
 
 ## Pit raiders' follow-ups
 
@@ -239,4 +225,4 @@ Refine the knight's sprint (`scripts/knight.gd`, `scripts/player.gd`). Her arms 
 
 ### Status
 
-Low priority: waits for a free slot.
+Ready.
