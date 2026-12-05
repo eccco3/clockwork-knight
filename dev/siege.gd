@@ -17,8 +17,8 @@ extends Outdoors
 ## all fallen, F opens its chest (scripts/chest.gd) for the lumber in it. The camps are numbered from 1, the
 ## nearer first.
 ##
-## Three grinner pits (scripts/grinner_pit.gd) lie out on the plain at PITS, between the camps, their fronts to the
-## summit. Every so often a walking grinner climbs out of each and makes for the core, falling on her or on her
+## Three grinner pits (scripts/grinner_pit.gd) lie far out on the plain at PITS, beyond the camps and inside the
+## walls, their fronts to the summit. Every so often a walking grinner climbs out of each and makes for the core, falling on her or on her
 ## buildings on the way, while fewer than GrinnerPit.CAP of theirs stand. call:pit:<n> puts her by the n-th, as
 ## call:site does; call:emerge:<n> has it send one out now, and call:pits:<seconds> sets how often they all do.
 ##
@@ -48,7 +48,7 @@ extends Outdoors
 ## call:blast:<count>[,<metres>] bursts that many harmless blasts at once, evenly round her and <metres> from her
 ## (by default BLAST), the first straight along +Z; call:cadence:<near>,<far> sets the distances of Cadence's rates
 ## for comparing them, and call:rings marks them; call:tally prints what the view holds of each kind of figure;
-## call:meter prints the frame times on screen. Timed with perf:start and perf:stop, the siege at rest and then
+## call:meter prints the frame times on screen; call:plan marks the walls, camps and pits for a view from above. Timed with perf:start and perf:stop, the siege at rest and then
 ## the worst of it, sixty mobbing her under every tower's fire:
 ##
 ##   python -I dev/quiet.py --timing --path . res://dev/drive.tscn --fixed-fps 60 --disable-vsync --max-fps 0
@@ -102,9 +102,10 @@ const STRONG_SCUTTLERS := 2
 const STRONG_SNAKES := 2
 ## The grinners that walk round each nearer camp's chest, its scuttlers among them; its snakes come besides.
 const CAMPERS := 9
-## Each grinner pit's place, as the lumber node's: out on the plain between the camps, clear of the nodes and of
-## the camps' wake.
-const PITS := [[118.0, 30.0], [262.0, 30.0], [334.0, 30.0]]
+## Each grinner pit's place, as the lumber node's: far out on the plain, twice as far as the stronger camps, inside the
+## invisible walls, at angles whose straight walk to the core passes between the camps, clear of their levelled
+## ground (_check_apart() warns of any that does not).
+const PITS := [[118.0, 116.0], [262.0, 116.0], [347.0, 116.0]]
 ## A terrace's level radius, and how far beyond it the ground blends back into the slope; a camp's ground's.
 const TERRACE := 2.0
 const TERRACE_BLEND := 2.5
@@ -138,6 +139,17 @@ const BUDGET := {
 	&"core": {"each": [30_000, 26_000, 4, 500], "all": [30_000, 26_000, 4, 500]},
 }
 const GOLDEN := PI * (3.0 - sqrt(5.0))
+## plan(): how wide its lines are, how far above the ground they lie, how far apart their points are, how many sides
+## a round has, and in what colours.
+const PLAN_WIDTH := 0.8
+const PLAN_LIFT := 0.4
+const PLAN_STEP := 2.0
+const PLAN_SIDES := 64
+const PLAN_WALLS := Color(0.9, 0.1, 0.1)
+const PLAN_GROUND := Color(0.1, 0.1, 0.1)
+const PLAN_GRASS := Color(0.1, 0.5, 0.1)
+const PLAN_CAMP := Color(1.0, 0.85, 0.1)
+const PLAN_PIT := Color(0.1, 0.5, 1.0)
 ## rings(): how finely and how wide each is drawn, and in what colours.
 const RING_STEPS := 256
 const RING_WIDTH := 0.15
@@ -274,11 +286,12 @@ func census() -> void:
 	var brood := _brood()
 	var up := brood.filter(func(g: Enemy) -> bool: return g.health.alive())
 	var count := func(which: Array, test: Callable) -> int: return which.filter(test).size()
-	print("siege: pits: %d of their grinners standing, of at most %d: %d on her, %d at her other buildings, %d within %.0f m of the core; %d fallen, %d laid by, %d ever made"
+	var nearest := up.map(func(g: Enemy) -> float: return Vector2(g.position.x, g.position.z).length())
+	print("siege: pits: %d of their grinners standing, of at most %d: %d on her, %d at her other buildings, %d within %.0f m of the core, the nearest %.0f m from its middle; %d fallen, %d laid by, %d ever made"
 			% [up.size(), GrinnerPit.CAP, count.call(up, func(g: Enemy) -> bool: return g.target != null),
 			count.call(up, func(g: Enemy) -> bool: return not g.target and is_instance_valid(g.raided) and g.raided != _core),
 			count.call(up, func(g: Enemy) -> bool: return _core and _core.approach(g.position, 0.0).distance_to(g.position) < NEAR),
-			NEAR, count.call(brood, func(g: Enemy) -> bool: return g.visible and not g.health.alive()),
+			NEAR, nearest.min() if not nearest.is_empty() else 0.0, count.call(brood, func(g: Enemy) -> bool: return g.visible and not g.health.alive()),
 			count.call(brood, func(g: Enemy) -> bool: return not g.visible), brood.size()])
 
 
@@ -656,9 +669,72 @@ func pits(seconds: String) -> void:
 		at.every = float(seconds)
 
 
+## Draws on the ground, for a view from high above (dev/drive.tscn's cam:0,0,0:0,620,1:0, on a square frame), the
+## invisible walls, the edges of the ground and of the grass, each camp's wake, each pit's earth and its straight walk
+## to the summit, and clears the haze and the ground's fade that would veil a view so far.
+func plan() -> void:
+	Style.now().haze(0.0)
+	for land: MeshInstance3D in get_node("Ground").find_children("*", "MeshInstance3D", true, false):
+		land.visibility_range_end = 0.0
+		var paint := land.mesh.surface_get_material(0) as ShaderMaterial
+		paint.set_shader_parameter("edge_of_page", Vector2(1e5, 2e5))
+		paint.set_shader_parameter("thickens", 0.0)
+	var mesh := ImmediateMesh.new()
+	_trace(mesh, _square(Outdoors.WALL), PLAN_WALLS)
+	_trace(mesh, _square(Outdoors.HALF), PLAN_GROUND)
+	_trace(mesh, _square(Outdoors.GRASS_HALF), PLAN_GRASS)
+	for c in camps():
+		_trace(mesh, _round(c.wake, Vector2(c.position.x, c.position.z)), PLAN_CAMP)
+	for pit in _pits:
+		var from := Vector2(pit.position.x, pit.position.z)
+		_trace(mesh, _round(pit.reach(), from), PLAN_PIT)
+		_trace(mesh, [from, Vector2.ZERO], PLAN_PIT)
+	var shown := MeshInstance3D.new()
+	shown.mesh = mesh
+	shown.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(shown)
+
+
+## The corners of a closed square about the summit, 2 * `half` a side.
+func _square(half: float) -> Array[Vector2]:
+	return [Vector2(-half, -half), Vector2(half, -half), Vector2(half, half), Vector2(-half, half), Vector2(-half, -half)]
+
+
+## The corners of a closed round `radius` from `middle`.
+func _round(radius: float, middle: Vector2) -> Array[Vector2]:
+	var corners: Array[Vector2] = []
+	for k in PLAN_SIDES + 1:
+		corners.append(middle + Vector2.from_angle(TAU * k / PLAN_SIDES) * radius)
+	return corners
+
+
+## Draws a ribbon PLAN_WIDTH wide along the ground below the corners, a step of PLAN_STEP or less between points.
+func _trace(mesh: ImmediateMesh, corners: Array[Vector2], colour: Color) -> void:
+	var paint := StandardMaterial3D.new()
+	paint.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	paint.cull_mode = BaseMaterial3D.CULL_DISABLED
+	paint.albedo_color = colour
+	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, paint)
+	for k in corners.size() - 1:
+		var span := corners[k + 1] - corners[k]
+		var side := span.normalized().orthogonal() * PLAN_WIDTH * 0.5
+		var steps := ceili(span.length() / PLAN_STEP)
+		for i in steps:
+			var ends := [corners[k] + span * i / steps, corners[k] + span * (i + 1) / steps]
+			var quad: Array[Vector3] = []
+			for end: Vector2 in ends:
+				for way in [-1.0, 1.0]:
+					var p: Vector2 = end + side * way
+					quad.append(Vector3(p.x, height(p.x, p.y) + PLAN_LIFT, p.y))
+			for q in [0, 1, 2, 1, 3, 2]:
+				mesh.surface_add_vertex(quad[q])
+	mesh.surface_end()
+
+
 ## Warns of any two rounds bare of grass that overlap: sites, nodes and camps each keep their own ground. Also of any
 ## stronger camp whose levelled ground and blend reach another round bare of grass (a pit's, the vein's, a site's, a
-## grove's or another camp's chest) or the invisible walls.
+## grove's or another camp's chest) or the invisible walls. Also of any pit whose earth reaches the walls, or whose
+## straight walk to the summit passes within a camp's levelled ground.
 func _check_apart() -> void:
 	for i in clearings.size():
 		for j in range(i + 1, clearings.size()):
@@ -675,6 +751,14 @@ func _check_apart() -> void:
 			var apart := Vector2(at.x - round.x, at.z - round.y).length()
 			if apart > 0.01 and apart < reach + round.z:
 				push_warning("siege: the stronger camp at %s reaches the round at %s" % [Vector2(at.x, at.z), Vector2(round.x, round.y)])
+	for pit in _pits:
+		var from := Vector2(pit.position.x, pit.position.z)
+		if maxf(absf(from.x), absf(from.y)) + pit.reach() > Outdoors.WALL:
+			push_warning("siege: the pit at %s reaches the walls" % from)
+		for flat in _terraces.slice(-(CAMPS.size() + STRONG_CAMPS.size())):
+			var camp := Vector2(flat[0].x, flat[0].z)
+			if Geometry2D.get_closest_point_to_segment(camp, from, Vector2.ZERO).distance_to(camp) < flat[1].x + flat[1].y:
+				push_warning("siege: the walk from the pit at %s passes the camp at %s" % [from, camp])
 
 
 ## Stands her on the summit's side of the edge of the round `radius` about `middle`, the camera behind her turned

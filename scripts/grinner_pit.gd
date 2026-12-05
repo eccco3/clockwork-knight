@@ -64,7 +64,7 @@ func _ready() -> void:
 	_rng.seed = hash(position)
 	_next = FIRST * _rng.randf_range(1.0 - VARIES, 1.0 + VARIES)
 	Style.now().dress(self, &"grinner_pit")
-	Outdoors.lay_fine(self, ground, _out(), _mouth, RING, SPOKES)
+	Outdoors.lay_fine(self, ground, reach(), _mouth, RING, SPOKES)
 	_build_body()
 	_brood.name = "Brood"
 	_brood.top_level = true
@@ -126,11 +126,11 @@ func shape(x: float, z: float, h: float) -> float:
 
 ## How much deeper than its height() its parent lays its own ground at x, z.
 func under(x: float, z: float) -> float:
-	return _depth + DEEPER if Vector2(x - position.x, z - position.z).length() < _out() - CELL else 0.0
+	return _depth + DEEPER if Vector2(x - position.x, z - position.z).length() < reach() - CELL else 0.0
 
 
 ## How far out its own earth reaches.
-func _out() -> float:
+func reach() -> float:
 	return _apron + BLEND + CELL
 
 

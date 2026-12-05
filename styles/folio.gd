@@ -46,9 +46,10 @@ const JOINED := {"eye": "wood_face"}
 ## paint is placed (x to her left, y back, z up, from between her eyes). Lit as sculpted, her eyelids, nose and
 ## lips fold into ink lines and break the shade up, a mask from afar; her paint and her eyes' irises draw them.
 const FACE_FORM: Array[Vector3] = [Vector3(0.0, 0.005, -0.03), Vector3(0.08, 0.088, 0.115)]
-## Round trees stand from just outside the walls to where the page fades.
-const TREES := 110
-const BEYOND := Vector2(94.0, 120.0)
+## Round trees stand in a square band, from just outside the walls (Outdoors.WALL) to where the page fades: their
+## nearest and farthest distance beyond them.
+const TREES := 190
+const BEYOND := Vector2(4.0, 30.0)
 ## The forms they come in, each a metre tall: the lobes of its crown, each a middle and its half width and half
 ## height, and its trunk's height, and the green of its leaves. A round crown, a poplar's tall oval, an oak's broad
 ## clump of lobes, a crown with a smaller one on it, and a young tree's small crown high on its trunk.
@@ -511,9 +512,8 @@ func _plant(scene: Node3D) -> void:
 		stands.append(stand)
 		places.append([])
 	for k in TREES:
-		var far := sqrt(lerpf(BEYOND.x * BEYOND.x, BEYOND.y * BEYOND.y, rng.randf()))
-		var a := rng.randf() * TAU
-		var at := Vector3(sin(a) * far, 0.0, cos(a) * far)
+		var far := sqrt(lerpf(pow(Outdoors.WALL + BEYOND.x, 2.0), pow(Outdoors.WALL + BEYOND.y, 2.0), rng.randf()))
+		var at := Vector3(rng.randf_range(-far, far), 0.0, far).rotated(Vector3.UP, rng.randi() % 4 * PI * 0.5)
 		at.y = scene.call(&"height", at.x, at.z) - 0.2
 		var tall := rng.randf_range(6.5, 12.5)
 		var wide := tall * rng.randf_range(0.8, 1.15)

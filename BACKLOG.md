@@ -142,20 +142,6 @@ The snake's steam (`scripts/steam.gd`, `styles/folio/steam.gdshader`) lasts 0.03
 
 Started on Sonnet, high.
 
-## The pits farther out
-
-### Task description
-
-Move the grinner pits (`dev/siege.gd`, `scripts/grinner_pit.gd`), now 30 m from the clockwork core, out to about twice as far as the stronger camps' 58 m: about 116 m. The invisible walls stand at 90 m (`scripts/outdoors.gd`'s `WALL`, the ground 160 m, grass 136 m), so widen them and keep the pits clear of everything else.
-
-### Open questions
-
-- None.
-
-### Status
-
-Started on Sonnet, high.
-
 ## Prices and starting stock
 
 ### Task description
@@ -245,11 +231,11 @@ Waits on The pits farther out, Obstacles: steering and sight and Camps: pace, pu
 
 ### Task description
 
-Grinner pits (`scripts/grinner_pit.gd`) send raiders to the core. A raider that stops at an arrow tower stands inside its 3.5 m least reach, where it cannot be shot. Making a grinner costs a frame about 2 ms; make the pits' few ahead of need. Pits send only walking grinners; perhaps scuttlers too. Pace: one every 24 s a pit, at most 12 standing.
+Grinner pits (`scripts/grinner_pit.gd`) send raiders to the core. A raider that stops at an arrow tower stands inside its 3.5 m least reach, where it cannot be shot. Making a grinner costs a frame about 2 ms; make the pits' few ahead of need. Pits send only walking grinners; perhaps scuttlers too. At 116 m a raider walks about 6.5 minutes to the core, so at one every 24 s a pit the cap of 12 fills and the pits stall: retune `CAP`, `EVERY` and `FIRST`. Pit 3's walk passes a metre inside two camps' wake circles.
 
 ### Open questions
 
-- Do the pits' places, pace and cap suit the dev?
+- Do the pits' places, pace and cap suit the dev? Is a 6.5-minute first arrival right, or should raiders walk faster?
 
 ### Status
 

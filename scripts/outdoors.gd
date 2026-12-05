@@ -5,14 +5,17 @@ extends Node3D
 ## as the Style in use has it. The knight spawns in the middle and invisible walls keep her where there
 ## is ground to see. It places nothing else: dev/siege.gd extends it with a hill, towers and grinners.
 
-const HALF := 160.0
+const HALF := 208.0
 const CHUNK := 32
-const WALL := 90.0
-const GRASS_HALF := 136.0
+const WALL := 130.0
+const GRASS_HALF := 184.0
 const GRASS_CHUNK := 16.0
 const GRASS_CELL := 0.8
 const GRASS_RANGE := 46.0
 const MOSS_EDGE := Vector2(0.42, 0.72)
+## The moss map's noise is read from where the land's middle lay when HALF was this, so that widening the land leaves
+## its patches where they were.
+const MOSS_FROM := 160.0
 const FOG_DENSITY := 0.01
 const FOG_HIGH := Color(0.86, 0.9, 0.96)
 const FOG_LOW := Color(0.6, 0.65, 0.71)
@@ -153,6 +156,7 @@ func _build_maps() -> void:
 	patches.seed = 3
 	patches.frequency = 1.0 / 26.0
 	patches.fractal_octaves = 4
+	patches.offset = Vector3(MOSS_FROM - HALF, MOSS_FROM - HALF, 0.0)
 	var size := int(HALF * 2.0)
 	var img := patches.get_image(size, size, false, false, true)
 	_moss = img.get_data()
