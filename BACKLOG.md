@@ -117,7 +117,7 @@ Waits on the dev's playtest.
 
 ### Task description
 
-The snake (`scripts/snake.gd`) is in: 40 health, spitting volleys of three 6-damage needles from up to 15 m every 4 to 5 seconds, each needle staggering her. Three snakes sit in camps 2, 4 and 5 (`dev/siege.gd`'s `SNAKES`) until Stronger camps moves them. The 3 snakes add about 0.4 ms of main-thread time; trimming her 52-bone skeleton may win it back.
+The snake (`scripts/snake.gd`) is in: 40 health, spitting volleys of three 6-damage needles from up to 15 m every 4 to 5 seconds, each needle staggering her. Six snakes sit in the three stronger camps, two each (`dev/siege.gd`'s `STRONG_SNAKES`). The stronger camps add about 0.5 ms of main-thread time; trimming her 52-bone skeleton may win it back.
 
 ### Open questions
 
@@ -146,7 +146,7 @@ Waits on the dev's answer.
 
 ### Task description
 
-Move the grinner pits (`dev/siege.gd`, `scripts/grinner_pit.gd`), now 30 m from the clockwork core, out to about twice as far from it as the stronger camps stand, keeping them on the ground and clear of everything else.
+Move the grinner pits (`dev/siege.gd`, `scripts/grinner_pit.gd`), now 30 m from the clockwork core, out to about twice as far as the stronger camps' 58 m: about 116 m. The invisible walls stand at 90 m (`scripts/outdoors.gd`'s `WALL`, the ground 160 m, grass 136 m), so widen them and keep the pits clear of everything else.
 
 ### Open questions
 
@@ -154,7 +154,7 @@ Move the grinner pits (`dev/siege.gd`, `scripts/grinner_pit.gd`), now 30 m from 
 
 ### Status
 
-Waits on Stronger camps, which sets their circle.
+Ready.
 
 ## Prices and starting stock
 
@@ -184,20 +184,6 @@ Grinners walk 30% faster everywhere, woken or not. Her buildings (towers, lumber
 ### Status
 
 Ready: enemies' shared behaviour is in `scripts/enemy.gd`.
-
-## Stronger camps
-
-### Task description
-
-Add a few stronger camps (say three), each four walking grinners, two scuttlers and two snakes round a chest. They stand on a wider circle centred on the hill than the nearer camps' (`dev/siege.gd`'s `CAMPS`, about 35 metres out), at angles of their own between them. The nearer camps then lose their snakes.
-
-### Open questions
-
-- None.
-
-### Status
-
-Started on Sonnet, high.
 
 ## Obstacles: steering and sight
 

@@ -9,10 +9,13 @@ extends Outdoors
 ##
 ## The grinners wait in CAMPS (scripts/camp.gd) round the land's edge, CAMPERS walking round each camp's chest on its
 ## levelled ground, `scuttlers` of them in all, spread among the camps, scuttlers on all fours, the others waddlers;
-## besides them `snakes` in all, spread likewise, snakes that spit needles (scripts/snake.gd). A camp wakes when she
-## comes within its `wake` of it or a blow lands on one of its members, and they all come for her. None come after
-## them: each that falls lies a while, sinks away and is laid by. Once a camp's grinners have all fallen, F opens its
-## chest (scripts/chest.gd) for the lumber in it.
+## besides them `snakes` in all, spread likewise, snakes that spit needles (scripts/snake.gd). Three stronger camps
+## stand out at STRONG_CAMPS, on a wider circle, between the nearer camps: each STRONG_WALKERS walking grinners,
+## STRONG_SCUTTLERS scuttlers and STRONG_SNAKES snakes round its chest, the only snakes the siege has by default. A
+## camp wakes when she comes within its `wake` of it or a blow lands on one of its members, and they all come for
+## her. None come after them: each that falls lies a while, sinks away and is laid by. Once a camp's grinners have
+## all fallen, F opens its chest (scripts/chest.gd) for the lumber in it. The camps are numbered from 1, the
+## nearer first.
 ##
 ## Three grinner pits (scripts/grinner_pit.gd) lie out on the plain at PITS, between the camps, their fronts to the
 ## summit. Every so often a walking grinner climbs out of each and makes for the core, falling on her or on her
@@ -89,7 +92,15 @@ const VEIN := [46.0, 26.6, 90.0]
 ## Each camp's place, as the lumber node's: out on the plain beyond the sites, between the nodes. Sites, nodes and
 ## camps off the hill stand 30% as far beyond its foot (FOOT) as they first did.
 const CAMPS := [[10.0, 34.4], [82.0, 35.0], [154.0, 34.4], [226.0, 35.0], [298.0, 34.4]]
-## The grinners that walk round each camp's chest, its scuttlers among them; its snakes come besides.
+## The stronger camps' places, as the camps': on a wider circle, at angles of their own in the gaps between the
+## camps, out of reach of the pits, the nodes and the sites (_check_apart() warns of any that crowd them), and
+## inside the invisible walls (Outdoors.WALL).
+const STRONG_CAMPS := [[46.0, 58.0], [190.0, 58.0], [334.0, 58.0]]
+## What each stronger camp holds round its chest: walking grinners, scuttlers and snakes.
+const STRONG_WALKERS := 4
+const STRONG_SCUTTLERS := 2
+const STRONG_SNAKES := 2
+## The grinners that walk round each nearer camp's chest, its scuttlers among them; its snakes come besides.
 const CAMPERS := 9
 ## Each grinner pit's place, as the lumber node's: out on the plain between the camps, clear of the nodes and of
 ## the camps' wake.
@@ -101,9 +112,10 @@ const CAMP_LEVEL := 6.5
 const CAMP_BLEND := 4.0
 
 const WADDLERS := 60
-## How many of them are scuttlers and how many snakes.
+## How many of the nearer camps' grinners are scuttlers and how many snakes besides: the snakes keep to the stronger
+## camps.
 const SCUTTLERS := 5
-const SNAKES := 3
+const SNAKES := 0
 const SCUTTLER := preload("res://assets/models/scuttler.glb")
 enum Kind { WADDLER, SCUTTLER, SNAKE }
 ## Awake, the waddlers see her this far off, from anywhere on the land.
@@ -228,8 +240,9 @@ func spawn(spec: String) -> void:
 	var to := float(p[2]) if p.size() > 2 else SCATTER.y
 	_clear()
 	var centre := _knight().position
-	var few := _few()
-	var many := _snaking()
+	var mix := _mix()
+	var few := mix.x
+	var many := mix.y
 	for k in waddlers:
 		# even over the ring's area, in golden-angle turns, the scuttlers and the snakes evenly among the rest
 		var r := sqrt(lerpf(from * from, to * to, (k + 0.5) / waddlers))
@@ -478,13 +491,14 @@ func _place_sites() -> Node3D:
 	return holder
 
 
-## The camps at CAMPS, each on its levelled ground, its chest's front to the summit, not yet in the scene, the
-## ground under their chests kept clear of grass.
+## The camps at CAMPS, then the stronger at STRONG_CAMPS, each on its levelled ground, its chest's front to the
+## summit, not yet in the scene, the ground under their chests kept clear of grass.
 func _place_camps() -> Node3D:
 	var holder := Node3D.new()
 	holder.name = "Camps"
-	for k in CAMPS.size():
-		var at := _at(CAMPS[k])
+	var places := CAMPS + STRONG_CAMPS
+	for k in places.size():
+		var at := _at(places[k])
 		_terraces.append([at, Vector2(CAMP_LEVEL, CAMP_BLEND)])
 		var camp := Camp.new()
 		camp.name = "Camp%d" % (k + 1)
@@ -495,23 +509,27 @@ func _place_camps() -> Node3D:
 	return holder
 
 
-## Fills each camp with CAMPERS grinners resting about its chest, `scuttlers` of them in all spread among the camps,
-## and its share of the `snakes` besides.
+## Fills each nearer camp with CAMPERS grinners resting about its chest, `scuttlers` of them in all spread among the
+## camps, and its share of the `snakes` besides; each stronger camp with its walkers, scuttlers and snakes.
 func _muster() -> void:
 	var all := camps()
+	var nearer := CAMPS.size()
 	var few := _few()
 	var many := _snaking()
 	for k in all.size():
-		var camp := all[k]
-		var scuttling := _share(few, k, all.size())
-		var snaking := _share(many, k, all.size())
-		var count := CAMPERS + snaking
+		var scuttling := STRONG_SCUTTLERS
+		var snaking := STRONG_SNAKES
+		var count := STRONG_WALKERS + scuttling + snaking
+		if k < nearer:
+			scuttling = _share(few, k, nearer)
+			snaking = _share(many, k, nearer)
+			count = CAMPERS + snaking
 		for j in count:
 			var kind := Kind.SCUTTLER if j < scuttling else Kind.SNAKE if j < scuttling + snaking else Kind.WADDLER
-			camp.enlist(_add_waddler(camp.spot(j, count), kind, _rng.randf() * TAU))
+			all[k].enlist(_add_waddler(all[k].spot(j, count), kind, _rng.randf() * TAU))
 	waddlers = _up
-	print("siege: %d camps of %d walking grinners round a chest, %d of them scuttlers, and %d snakes besides"
-			% [all.size(), CAMPERS, few, many])
+	print("siege: %d nearer camps of %d walking grinners round a chest, %d of them scuttlers, and %d snakes besides; %d stronger camps of %d walking grinners, %d scuttlers and %d snakes round a chest"
+			% [nearer, CAMPERS, few, many, STRONG_CAMPS.size(), STRONG_WALKERS, STRONG_SCUTTLERS, STRONG_SNAKES])
 
 
 ## The k-th of `among`'s share of `total`, spread evenly among them.
@@ -638,7 +656,9 @@ func pits(seconds: String) -> void:
 		at.every = float(seconds)
 
 
-## Warns of any two rounds bare of grass that overlap: sites, nodes and camps each keep their own ground.
+## Warns of any two rounds bare of grass that overlap: sites, nodes and camps each keep their own ground. Also of any
+## stronger camp whose levelled ground and blend reach another round bare of grass (a pit's, the vein's, a site's, a
+## grove's or another camp's chest) or the invisible walls.
 func _check_apart() -> void:
 	for i in clearings.size():
 		for j in range(i + 1, clearings.size()):
@@ -646,6 +666,15 @@ func _check_apart() -> void:
 			var b := clearings[j]
 			if Vector2(a.x - b.x, a.y - b.y).length() < a.z + b.z:
 				push_warning("siege: the rounds at %s and %s overlap" % [Vector2(a.x, a.y), Vector2(b.x, b.y)])
+	for flat in _terraces.slice(-STRONG_CAMPS.size()):
+		var at: Vector3 = flat[0]
+		var reach: float = flat[1].x + flat[1].y
+		if maxf(absf(at.x), absf(at.z)) + reach > Outdoors.WALL:
+			push_warning("siege: the stronger camp at %s reaches the walls" % Vector2(at.x, at.z))
+		for round in clearings:
+			var apart := Vector2(at.x - round.x, at.z - round.y).length()
+			if apart > 0.01 and apart < reach + round.z:
+				push_warning("siege: the stronger camp at %s reaches the round at %s" % [Vector2(at.x, at.z), Vector2(round.x, round.y)])
 
 
 ## Stands her on the summit's side of the edge of the round `radius` about `middle`, the camera behind her turned
@@ -665,13 +694,20 @@ func _brood() -> Array[Enemy]:
 	return all
 
 
-## How many of the waddlers scuttle, and how many slither.
+## How many of the nearer camps' waddlers scuttle, and how many slither.
 func _few() -> int:
 	return mini(scuttlers, waddlers)
 
 
 func _snaking() -> int:
 	return mini(snakes, waddlers - _few())
+
+
+## How many of `waddlers` scuttle and how many slither across the whole siege, the stronger camps' included, as
+## spawn() scatters them.
+func _mix() -> Vector2i:
+	var few := mini(_few() + STRONG_CAMPS.size() * STRONG_SCUTTLERS, waddlers)
+	return Vector2i(few, mini(_snaking() + STRONG_CAMPS.size() * STRONG_SNAKES, waddlers - few))
 
 
 ## Takes every grinner away, the pits' too, and leaves the camps empty.
