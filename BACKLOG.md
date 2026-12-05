@@ -199,6 +199,20 @@ Remove the knight's third swing, `Sword_Regular_C`, so her ground combo is two s
 
 Ready.
 
+## Code review
+
+### Task description
+
+A script, `tools/review.ps1`, that has an Opus agent at medium effort review a branch's change against `main` for code quality and fix what it finds, in the change or the code round it: god objects, tight coupling, leaky abstractions, duplicated logic, speculative generality, swallowed errors, unmanaged shared state and races, magic numbers and strings, deep inheritance, missing debug tooling, a big ball of mud, and comments saying what code does or no longer does. Each backlog agent runs it on its branch before finishing. Behaviour and looks stay the same.
+
+### Open questions
+
+- None.
+
+### Status
+
+Ready.
+
 ## Tech debt: game scripts, second pass
 
 ### Task description
