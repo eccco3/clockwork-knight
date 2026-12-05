@@ -58,7 +58,9 @@ $json = $prompt | & $exe @rest -p --model $Model --effort $Effort --output-forma
 $minutes = [math]::Round(((Get-Date) - $started).TotalMinutes, 1)
 try { $run = $json | ConvertFrom-Json } catch { $run = $null }
 if (-not $run) { Stop-Review "the agent gave no result:`n$json" }
-if ($run.is_error) { Stop-Review "the agent failed: $($run.result)" }
+if ($run.is_error) {
+	Stop-Review "the agent failed: $($run.result)`nIf it is a login, run ``$($claude.Command -join ' ') auth login``."
+}
 
 $report = $run.result.Trim()
 $tokens = $run.usage.input_tokens + $run.usage.cache_creation_input_tokens + $run.usage.cache_read_input_tokens +
@@ -71,9 +73,10 @@ if (-not (git status --porcelain)) { Write-Output 'review: no changes'; exit 0 }
 powershell -NoProfile -File (Join-Path $PSScriptRoot 'check.ps1')
 if ($LASTEXITCODE -ne 0) { Stop-Review 'the fixes fail the checks; they are left uncommitted' }
 
-$subject = ($report -split "`r?`n" | Where-Object { $_.Trim() } | Select-Object -First 1).Trim()
+$subject, $body = $report -split "`r?`n", 2
 $message = Join-Path ([IO.Path]::GetTempPath()) "review-$PID.txt"
-[IO.File]::WriteAllText($message, "Code review: $subject`n`n$report`n`n$Trailer`n", (New-Object System.Text.UTF8Encoding $false))
+[IO.File]::WriteAllText($message, "Code review: $subject`n`n$("$body".Trim())`n`n$Trailer`n",
+	(New-Object System.Text.UTF8Encoding $false))
 git add -A
 git commit -q -F $message
 Remove-Item $message
