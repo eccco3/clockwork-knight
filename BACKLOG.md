@@ -140,7 +140,7 @@ The snake's steam (`scripts/steam.gd`, `styles/folio/steam.gdshader`) lasts 0.03
 
 ### Status
 
-Ready.
+Started on Sonnet, high.
 
 ## The pits farther out
 
