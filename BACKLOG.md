@@ -225,4 +225,4 @@ Refine the knight's sprint (`scripts/knight.gd`, `scripts/player.gd`). Her arms 
 
 ### Status
 
-Ready.
+Started on Opus, xhigh.
