@@ -203,7 +203,7 @@ Waits on The sprint's form, which edits `player.gd`.
 
 ### Task description
 
-What the first pass left because other items change the same lines. Split `player.gd`'s 130-line `_physics_process` (stick speeds, state machine, lean) and `knight.gd`'s `_setup_extras` (rig extras, grip, carry and leg masks). Make the workers' jobs in `works.gd`, `lumberyard.gd` and `mine.gd` small classes, not string-keyed dictionaries. Give arrows, bombs and blasts one base for their MultiMesh rings; one helper for hand-built static bodies, whose `Works.solid` comment wrongly says missiles strike it. Enemy's defaults are the grinner's, which Grinner sets again. Name `app.gd`'s harness test.
+What the first pass left for other items. Split `player.gd`'s 130-line `_physics_process` (stick speeds, state machine, lean) and `knight.gd`'s `_setup_extras` (rig extras, grip, carry and leg masks). Give each knight swing one entry (clip, cost, hit windows, when she is free, what follows), as `Enemy.ATTACKS` does, not four tables across `player.gd` and `knight.gd`. Make the workers' jobs in `works.gd`, `lumberyard.gd` and `mine.gd` small classes. Give arrows, bombs and blasts one base for their MultiMesh rings; one helper for hand-built static bodies, whose `Works.solid` comment wrongly says missiles strike it. Grinner repeats Enemy's defaults. Name `app.gd`'s harness test.
 
 ### Open questions
 
