@@ -113,7 +113,7 @@ function Format-Age([datetime]$time) {
 }
 
 function Get-Checkouts {
-  $blocks = (Invoke-Git $PSScriptRoot @('worktree', 'list', '--porcelain')) -join "`n" -split "`n`n" | Where-Object { $_ }
+  $blocks = @((Invoke-Git $PSScriptRoot @('worktree', 'list', '--porcelain')) -join "`n" -split "`n`n" | Where-Object { $_ })
   for ($i = 0; $i -lt @($blocks).Count; $i++) {
     $fields = @{}
     foreach ($line in $blocks[$i] -split "`n") { $key, $value = $line -split ' ', 2; $fields[$key] = $value }
