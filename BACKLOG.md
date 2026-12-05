@@ -213,6 +213,20 @@ What the first pass left because other items change the same lines. Split `playe
 
 Waits on The sprint's form, The mine's design and Obstacles: steering and sight.
 
+## Tech debt: the siege
+
+### Task description
+
+`dev/siege.gd` is not a test: it is the game, 748 lines placing the core, camps, pits, groves, veins and tower sites, with the dev harness's calls and tallies mixed in. Move the siege into `scenes/` and `scripts/`, split into modules with one responsibility each (layout, camps, pits, resources, the run), and leave in `dev/` only what tests it. Behaviour and looks stay the same. Update `CLAUDE.md` and the playtest picker.
+
+### Open questions
+
+- None.
+
+### Status
+
+Waits on The pits farther out, Obstacles: steering and sight and Camps: pace, pursuit and the end, which edit it.
+
 ## Pit raiders' follow-ups
 
 ### Task description
