@@ -122,11 +122,39 @@ The snake (`scripts/snake.gd`) is in: 40 health, spitting volleys of three 6-dam
 ### Open questions
 
 - Do her health, damage, range, aim and the stagger per needle suit the dev once he has played her?
-- A volley's needles fly 0.06 s apart, so their steam lasts 0.03 s (`scripts/steam.gd`), a flicker of inked puffs. Should it linger longer? Her turn is now 2.2; she still trails a knight sprinting round her close, and stops turning mid-spit.
+- Her turn is now 2.2; she still trails a knight sprinting round her close, and stops turning mid-spit.
 
 ### Status
 
 Waits on the dev's answer.
+
+## The needles' steam
+
+### Task description
+
+The snake's steam (`scripts/steam.gd`, `styles/folio/steam.gdshader`) reads as a couple of extra needles following each needle. Make it a cloudy, wispy trail of steam: where it leaves the needle, a couple of times the needle's radius, swelling quickly to about ten times it while it thins to nothing.
+
+### Open questions
+
+- It lasts 0.03 s today, gone before the next needle flies 0.06 s later; swelling that fast may barely show. How long should it linger?
+
+### Status
+
+Waits on the dev's answer.
+
+## The pits farther out
+
+### Task description
+
+Move the grinner pits (`dev/siege.gd`, `scripts/grinner_pit.gd`), now 30 m from the clockwork core, out to about twice as far from it as the stronger camps stand, keeping them on the ground and clear of everything else.
+
+### Open questions
+
+- None.
+
+### Status
+
+Waits on Stronger camps, which sets their circle.
 
 ## Prices and starting stock
 
