@@ -3,8 +3,8 @@ extends Node3D
 ## The clockwork core, the tower the knight defends: a great clock, its works open to the weather (Folio's is
 ## tools/folio/core.py). It stands where it is put, its door to its +Z, and joins GROUP, where of() finds it, and
 ## Layers.BUILDING_GROUP.
-## Whatever walks to it makes for approach(), and whatever walks past it goes round it as way_round() says. Whatever
-## lays the ground levels it out to `radius`, the reach of its court of flagstones, and leaves bare() clear of grass.
+## Its plinth stands in figures' way (Obstacles), and whatever walks to it makes for approach(). Whatever lays the
+## ground levels it out to `radius`, the reach of its court of flagstones, and leaves bare() clear of grass.
 ##
 ## Its body is solid to the knight, the grinners and what flies (Layers.SOLID_GROUP), but for its open works storey,
 ## which missiles fly through between the posts. Its works turn while it is in view, each bone about its own length as
@@ -17,14 +17,13 @@ const MODEL := preload("res://assets/models/folio_core.glb")
 const RAGGED := 0.1
 ## Metres clear of its plinth that approach() leaves by default: a grinner's girth and a little.
 const CLEAR := 0.6
-## Metres beyond its plinth, besides their own girth, that way_round() turns what goes round it at its corners.
-const ROUNDS := 0.4
 
 var radius := 4.0
 ## Seconds since the run began.
 var time := 0.0
 
 var _plinth := 2.5  ## its body's half width at the ground
+var _footprint: Footprint
 var _tall := 0.0
 var _skeleton: Skeleton3D
 var _seen := VisibleOnScreenNotifier3D.new()
@@ -60,6 +59,8 @@ func _init() -> void:
 func _ready() -> void:
 	add_to_group(GROUP)
 	add_to_group(Layers.BUILDING_GROUP)
+	_footprint = Footprint.box_of(self, Vector2.ONE * _plinth)
+	Obstacles.stand(self, [_footprint])
 	Style.now().dress(self, &"clockwork_core")
 
 
@@ -89,48 +90,13 @@ func top() -> Vector3:
 
 ## Whether `at`, in the world, lies within `clear` metres of its plinth, whatever its height.
 func covers(at: Vector3, clear := 0.0) -> bool:
-	var here := _plan(at)
-	return maxf(absf(here.x), absf(here.y)) < _plinth + clear
+	return _footprint.gap(Vector2(at.x, at.z)) < clear
 
 
-## Where to walk to from `from` to reach it: the nearest place on its ground, in the world, `clear` metres out
-## from its plinth, or within it if `clear` is negative.
+## Where to walk to from `from` to reach it: the place on its ground, in the world, `clear` metres out from its
+## plinth, or within it if `clear` is negative, on the way from its middle toward `from`.
 func approach(from: Vector3, clear := CLEAR) -> Vector3:
-	var half := _plinth + clear
-	var at := _out_of(_plan(from), half).clamp(-Vector2.ONE * half, Vector2.ONE * half)
-	return to_global(Vector3(at.x, 0.0, at.y))
-
-
-## Where something `girth` round, going from `from` to `to` in the world, heads next: straight for `to`, unless its
-## plinth stands between them, when for the corner it first turns at the shorter way round. It keeps `girth` clear
-## of the plinth, and its corners ROUNDS beyond that.
-func way_round(from: Vector3, to: Vector3, girth: float) -> Vector3:
-	var keep := _plinth + girth
-	var here := _out_of(_plan(from), keep)
-	var goal := _out_of(_plan(to), keep)
-	if _clear(here, goal, keep):
-		return to
-	var out := keep + ROUNDS
-	var corners: Array[Vector2] = [Vector2(out, out), Vector2(-out, out), Vector2(-out, -out), Vector2(out, -out)]
-	var shortest := INF
-	var first := Vector2.ZERO
-	for i in corners.size():
-		if not _clear(here, corners[i], keep):
-			continue
-		for way in [1, -1]:
-			var j := i
-			var length := here.distance_to(corners[i])
-			for turn in corners.size() - 1:
-				if _clear(corners[j], goal, keep):
-					break
-				var next := posmod(j + way, corners.size())
-				length += corners[j].distance_to(corners[next])
-				j = next
-			length += corners[j].distance_to(goal)
-			if length < shortest:
-				shortest = length
-				first = corners[i]
-	return to_global(Vector3(first.x, 0.0, first.y)) if shortest < INF else to
+	return _footprint.toward(from, clear, global_position.y)
 
 
 ## Poses each bone of its works by the motion the extras give it.
@@ -175,39 +141,3 @@ func _box(middle: Vector3, half: float, foot: float, top: float) -> CollisionSha
 	shape.shape = box
 	shape.position = middle + Vector3.UP * (foot + top) * 0.5
 	return shape
-
-
-## Where `at`, in the world, lies on its ground: along its own x and z.
-func _plan(at: Vector3) -> Vector2:
-	var here := to_local(at)
-	return Vector2(here.x, here.z)
-
-
-## `plan`, a place on its ground, moved out to the nearest edge of the square `half` either way of its middle if it
-## lies within.
-static func _out_of(plan: Vector2, half: float) -> Vector2:
-	if maxf(absf(plan.x), absf(plan.y)) >= half:
-		return plan
-	if absf(plan.x) > absf(plan.y):
-		plan.x = half if plan.x > 0.0 else -half
-	else:
-		plan.y = half if plan.y > 0.0 else -half
-	return plan
-
-
-## Whether the straight way from `a` to `b`, places on its ground, keeps out of the square `half` either way of its
-## middle.
-static func _clear(a: Vector2, b: Vector2, half: float) -> bool:
-	var way := b - a
-	var enters := 0.0
-	var leaves := 1.0
-	for axis in 2:
-		if absf(way[axis]) < 1e-6:
-			if absf(a[axis]) >= half:
-				return true
-			continue
-		var near := (-half - a[axis]) / way[axis]
-		var far := (half - a[axis]) / way[axis]
-		enters = maxf(enters, minf(near, far))
-		leaves = minf(leaves, maxf(near, far))
-	return enters >= leaves

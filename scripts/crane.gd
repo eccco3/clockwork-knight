@@ -102,10 +102,10 @@ func waiting() -> bool:
 	return _state == DOWN
 
 
-## The kibble's round in the miners' way, (x, z, radius) in the world, while it is down or on its way down.
-func in_the_way() -> Array[Vector3]:
+## The kibble's round in the miners' way while it is down or on its way down.
+func in_the_way() -> Array[Footprint]:
 	if _state in [DOWN, LETTING_DOWN]:
-		return [Vector3(rests.x, rests.z, _tub_size.z + 0.04)]
+		return [Footprint.round_at(rests, _tub_size.z + 0.04)]
 	return []
 
 

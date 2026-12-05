@@ -6,8 +6,10 @@ extends Node3D
 ## one, the first FIRST seconds after it is built and each next COMES later, springing up to full size as they come.
 ## It keeps each one's job, and shows the scene's Stock of what it yields as a pile, a tier for every so many.
 ##
-## Its workers stand on its ground(), head where toward() says, and steer round its obstacles(), worked out once a
-## frame from what _rounds() gives. It is one of her buildings (Layers.BUILDING_GROUP), whose walls approach() finds.
+## Its workers stand on its ground() and go round what stands in figures' way (Obstacles) and its obstacles(), what
+## moves in their way, worked out once a frame from what _rounds() gives. It is one of her buildings
+## (Layers.BUILDING_GROUP): the blocks it stands in figures' way with _stand_in_way() while it stands are its walls,
+## which approach() finds.
 
 const FIRST := 1.8
 const COMES := 1.0
@@ -20,8 +22,9 @@ var _jobs := {}
 ## Seconds since it was built.
 var _t := 0.0
 var _stock: Stock
-var _obstacles: Array[Vector3] = []
-var _obstacles_at := -1
+var _walls: Array[Footprint] = []
+var _rounds_now: Array[Footprint] = []
+var _rounds_at := -1
 
 
 ## A mesh of `model`'s part `named`, shown.
@@ -58,28 +61,17 @@ static func solid(parent: Node3D, half: Vector3, middle: float) -> void:
 	parent.add_child(body)
 
 
-## The nearest place to `from`, in the world, on the ground `clear` metres out from the walls of a block `half` its
-## width and depth either way of `holder`'s middle, or within them if `clear` is negative.
-static func beside(holder: Node3D, half: Vector2, from: Vector3, clear: float) -> Vector3:
-	var here := holder.to_local(from)
-	var edge := half + Vector2.ONE * clear
-	var at := Vector2(clampf(here.x, -edge.x, edge.x), clampf(here.z, -edge.y, edge.y))
-	var short := edge - at.abs()
-	if minf(short.x, short.y) > 0.0:
-		if short.x < short.y:
-			at.x = edge.x if here.x >= 0.0 else -edge.x
-		else:
-			at.y = edge.y if here.z >= 0.0 else -edge.y
-	return holder.to_global(Vector3(at.x, 0.0, at.y))
-
-
 func _enter_tree() -> void:
 	add_to_group(Layers.BUILDING_GROUP)
 
 
-## The nearest place to `from` `clear` metres out from its walls, as Layers.BUILDING_GROUP has it.
-func approach(_from: Vector3, _clear: float) -> Vector3:
-	return global_position
+## The place `clear` metres out from the nearest of its walls, as Layers.BUILDING_GROUP has it, on the ground.
+func approach(from: Vector3, clear: float) -> Vector3:
+	if _walls.is_empty():
+		return global_position
+	var at := Footprint.nearest_toward(_walls, from, clear, 0.0)
+	at.y = ground(at)
+	return at
 
 
 ## The ground's height under `at`, as its node's.
@@ -87,22 +79,23 @@ func ground(at: Vector3) -> float:
 	return (get_parent() as ResourceNode).ground(at)
 
 
-## Where a worker at `here` bound for `to` heads: straight there, unless the building says otherwise.
-func toward(_here: Vector3, to: Vector3) -> Vector3:
-	return to
+## What moves in its workers' way, as _rounds() gives it.
+func obstacles() -> Array[Footprint]:
+	if _rounds_at != Engine.get_process_frames():
+		_rounds_at = Engine.get_process_frames()
+		_rounds_now = _rounds()
+	return _rounds_now
 
 
-## Round obstacles for its workers to steer by, each (x, z, radius) in the world, as _rounds() gives them.
-func obstacles() -> Array[Vector3]:
-	if _obstacles_at != Engine.get_process_frames():
-		_obstacles_at = Engine.get_process_frames()
-		_obstacles = _rounds()
-	return _obstacles
-
-
-## What its workers steer round, worked out afresh.
-func _rounds() -> Array[Vector3]:
+## What moves in its workers' way, worked out afresh.
+func _rounds() -> Array[Footprint]:
 	return []
+
+
+## Stands `walls` in figures' way while it stands.
+func _stand_in_way(walls: Array[Footprint]) -> void:
+	_walls = walls
+	Obstacles.stand(self, walls)
 
 
 ## How many of its `count` workers should be out by now.
@@ -139,8 +132,8 @@ func _show_stock(pile: Array, kind: StringName, per_tier: int) -> void:
 
 
 ## The knight's round in her workers' way, if she is in the scene.
-func _hero_round() -> Array[Vector3]:
+func _hero_round() -> Array[Footprint]:
 	var hero := Player.of(self)
 	if not hero:
 		return []
-	return [Vector3(hero.global_position.x, hero.global_position.z, Player.ROOM)]
+	return [Footprint.round_at(hero.global_position, Player.ROOM)]

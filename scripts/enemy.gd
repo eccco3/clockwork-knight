@@ -9,19 +9,19 @@ extends Node3D
 ## shrugging() says. striking() is true while an attack's hit window is open. die() cuts into anything and stays
 ## down.
 ##
-## It fights `target`, by default the nearest foe within `sight`: it closes on it, straight unless the clockwork core
-## stands between (ClockworkCore.way_round), until it is well within the reach of its attacks from close up, starts
-## whichever attack is ready, in reach and faced, if its kind lets it
-## (_may_start: else it comes on), each ready again a while after it ends, and never waits its turn behind other
-## enemies. A blow makes it flinch, or, while it shrugs blows off or flinches already, only jolts its `jolted`
-## bones. It keeps clear of other figures' bodies and stands on the ground beneath it. Once it lies dead and still
-## it stops altogether. While resting, as a camp's members do (scripts/camp.gd), it seeks no foe but ambles about
-## its home and stands about there, until woken.
+## It fights `target`, by default the nearest foe within `sight`: it closes on it, round whatever stands between
+## (Obstacles.way), until it is well within the reach of its attacks from close up, starts whichever attack is ready,
+## in reach and faced, if its kind lets it (_may_start: else it comes on), each ready again a while after it ends,
+## and never waits its turn behind other enemies. A blow makes it flinch, or, while it shrugs blows off or flinches
+## already, only jolts its `jolted` bones. It keeps clear of other figures' bodies and stands on the ground beneath
+## it. Once it lies dead and still it stops altogether. While resting, as a camp's members do (scripts/camp.gd), it
+## seeks no foe but ambles about its home, round what stands there, and stands about there, until woken.
 ##
 ## While `raiding`, as a pit's grinners do (scripts/grinner_pit.gd), with no foe it falls on her buildings
 ## (Layers.BUILDING_GROUP): the one it has, or the nearest within `sight`, or else the clockwork core, which it makes
-## for. It attacks a building's nearest wall as it would a foe standing WALL beyond it, and keeps at it while no foe
-## comes in sight, for none can yet be harmed. climb_out() has it climb out of the ground where it stands first.
+## for. It attacks a building's wall where it comes at it (approach) as it would a foe standing WALL beyond it, and
+## keeps at it while no foe comes in sight, for none can yet be harmed. climb_out() has it climb out of the ground
+## where it stands first.
 ##
 ## The Style in use may bring its own scene of the kind, on any rig. This script asks of it the AnimationTree
 ## described above with its clips' markers and root motion, and one Skeleton3D; where its bones are not the
@@ -133,6 +133,8 @@ var _jolt_rate := Vector2.ZERO
 var _box: Hurtbox
 var _clear := PhysicsShapeQueryParameters3D.new()
 var _ground := PhysicsRayQueryParameters3D.new()
+var _obstacles: Obstacles
+var _course := Obstacles.Course.new()
 ## The ground's normal beneath it.
 var _floor := Vector3.UP
 var _home := Vector3.ZERO
@@ -187,6 +189,7 @@ func _ready() -> void:
 	_clear.collision_mask = Layers.CHARACTERS
 	_clear.exclude = [_body.get_rid()]
 	_ground.collision_mask = Layers.SCENERY
+	_obstacles = Obstacles.of(self)
 	_rng.seed = hash(global_position)
 	_look = _rng.randf() * LOOK_EVERY
 	Style.now().dress(_figure, Style.kind(model))
@@ -418,7 +421,7 @@ func _mill(step: float) -> void:
 		_mill_left = _rng.randf_range(MILL_STANDS.x, MILL_STANDS.y)
 		return
 	gait = move_toward(gait, MILL_GAIT, step * 2.0)
-	_turn(to, _turn_rate(), step)
+	_turn(_heading(to, step), _turn_rate(), step)
 
 
 func _choose_target() -> void:
@@ -467,15 +470,14 @@ func _close_on(to: Vector3, step: float) -> void:
 			held = true
 	var going := held or far > _near - (STAND_IN if gait >= 0.5 else 0.0)
 	gait = move_toward(gait, 1.0 if going else 0.0, step * 2.5)
-	_turn(_heading(to), _turn_rate(), step)
+	_turn(_heading(to, step), _turn_rate(), step)
 
 
-## The way it heads for a target `to` away along the ground: straight there, or round the clockwork core.
-func _heading(to: Vector3) -> Vector3:
-	var core := ClockworkCore.of(self)
-	if not core:
-		return to
-	return (core.way_round(global_position, global_position + to, girth) - global_position) * Vector3(1, 0, 1)
+## The way it heads for a place `to` away along the ground, `step` seconds since it last asked: straight there, or
+## round what stands between.
+func _heading(to: Vector3, step: float) -> Vector3:
+	var heads := _obstacles.follow(_course, global_position, global_position + to, girth, step)
+	return (heads - global_position) * Vector3(1, 0, 1)
 
 
 ## Whether an attack ready, in reach and faced may start now: any, unless the kind asks more.

@@ -66,19 +66,10 @@ func _may_start(_attack: StringName) -> bool:
 
 ## Whether a needle would fly straight from `from` to `to` without meeting what stops missiles.
 func _sees(from: Vector3, to: Vector3) -> bool:
-	var space := get_world_3d().direct_space_state
-	var passed: Array[RID] = []
 	_sight.from = from
 	_sight.to = to
-	for tries in 4:
-		_sight.exclude = passed
-		var met := space.intersect_ray(_sight)
-		if not met:
-			return true
-		if Layers.stops_missiles(met.collider):
-			return false
-		passed.append(met.rid)
-	return true
+	_sight.exclude = []
+	return Layers.stopping(get_world_3d().direct_space_state, _sight).is_empty()
 
 
 func _lips() -> Vector3:

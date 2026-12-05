@@ -171,11 +171,11 @@ Grinners walk 30% faster everywhere, woken or not. Her buildings (towers, lumber
 
 Ready: enemies' shared behaviour is in `scripts/enemy.gd`.
 
-## Obstacles: steering and sight
+## Obstacles' follow-ups
 
 ### Task description
 
-Enemies steer round the clockwork core (`ClockworkCore.way_round()`) but slide along towers, trees, woodsheds and camps' chests, and pit raiders crowd the core's corners. Lumberjacks and miners (`scripts/worker.gd`) sum pushes round each obstacle, which cancel in a gap too narrow for them, so they squeeze through. Give enemies and workers one shared way round obstacles that goes round a tight pair as one. Towers' sight still counts woodsheds and trees as blocking though their missiles fly through them: make sight and missiles agree.
+Grinners and workers steer round footprints (`scripts/obstacles.gd`, `footprint.gd`; `dev/obstacle_check.tscn`, `works_check.tscn`). Raiders from one lane end about 0.6 m apart. A grinner can stand on the core's low plinth step. Many grinners planning through a grove at once may need a cheaper search (about 217 µs each), such as fewer sides on round outlines. Miners keep 0.3 m apart, lumberjacks 0.2 m. The snake's sight has no check of its own.
 
 ### Open questions
 
@@ -183,7 +183,7 @@ Enemies steer round the clockwork core (`ClockworkCore.way_round()`) but slide a
 
 ### Status
 
-Started on Opus, xhigh.
+Ready.
 
 ## The knight's two swings
 
@@ -211,7 +211,7 @@ What the first pass left for other items. Split `player.gd`'s 130-line `_physics
 
 ### Status
 
-Waits on Obstacles: steering and sight.
+Ready.
 
 ## Tech debt: enemies
 
@@ -225,7 +225,7 @@ Waits on Obstacles: steering and sight.
 
 ### Status
 
-Waits on Obstacles: steering and sight and Camps: pace, pursuit and the end, which edit it.
+Waits on Camps: pace, pursuit and the end, which edits it.
 
 ## Tech debt: the siege
 
@@ -239,7 +239,7 @@ Waits on Obstacles: steering and sight and Camps: pace, pursuit and the end, whi
 
 ### Status
 
-Waits on The pits farther out, Obstacles: steering and sight and Camps: pace, pursuit and the end, which edit it.
+Waits on Camps: pace, pursuit and the end, which edits it.
 
 ## Pit raiders' follow-ups
 

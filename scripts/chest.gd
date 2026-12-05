@@ -2,7 +2,8 @@ class_name Chest
 extends Node3D
 ## A chest of loot, in the towers' livery (Folio's is tools/folio/chest.py): a box of boards bound in brass under a
 ## barrel lid, its clockwork lock on its front, which faces its +Z, and a bundle of lumber inside. It stands where it
-## is put, `radius` metres across its middle, and is solid to the knight, the grinners and what flies.
+## is put, `radius` metres across its middle, and is solid to the knight, the grinners and what flies. It stands in
+## figures' way (Obstacles).
 ##
 ## While `locked`, as a camp keeps its chest while any of its group stands (scripts/camp.gd), nothing opens it. Then
 ## it is something she uses (BuildMenu.USES): F opens it, its lid swinging up as the lumber springs out of it and
@@ -28,6 +29,7 @@ var shut := true
 
 var _lid := Node3D.new()
 var _lumber := Node3D.new()
+var _half := Vector2.ZERO  ## its body's half width and depth
 
 
 func _init() -> void:
@@ -43,13 +45,15 @@ func _init() -> void:
 	_lumber.visible = false  # unseen in the shut box
 	add_child(_lumber)
 	var half := Works.vector(Works.extras(model, "chest"), "half")
-	radius = Vector2(half.x, half.z).length()
+	_half = Vector2(half.x, half.z)
+	radius = _half.length()
 	Works.solid(self, half, half.y)
 	model.free()
 
 
 func _ready() -> void:
 	add_to_group(BuildMenu.USES)
+	Obstacles.stand(self, [Footprint.box_of(self, _half)])
 	Style.now().dress(self, &"chest")
 
 

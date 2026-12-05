@@ -12,8 +12,8 @@ extends Node3D
 ## every point of the land's one-metre grid whose cells lie wholly within the pit's own earth, which it draws, finer,
 ## open over the mouth, out a CELL beyond the blend (Outdoors.lay_fine). It must be placed, and turned, before its
 ## parent reckons a height. A column on CHARACTERS keeps figures out of the mouth without stopping missiles,
-## and the windlass's posts block them as solids do. It joins GROUP; whatever lays the ground leaves bare() bare of
-## grass: dev/siege.gd passes it to Outdoors.clearings.
+## and the windlass's posts block them as solids do; both stand in figures' way (Obstacles). It joins GROUP;
+## whatever lays the ground leaves bare() bare of grass: dev/siege.gd passes it to Outdoors.clearings.
 
 const GROUP := &"grinner_pits"
 const MODEL := preload("res://assets/models/folio_pit.glb")
@@ -152,7 +152,7 @@ func _hatch(g: Enemy) -> void:
 	_brood.add_child(g)
 
 
-## The column in the mouth, standing in figures' way only, and the posts' bodies.
+## The column in the mouth, standing in figures' way only, and the posts' bodies, and their footprints.
 func _build_body() -> void:
 	var mouth := StaticBody3D.new()
 	mouth.name = "Mouth"
@@ -165,9 +165,12 @@ func _build_body() -> void:
 	held.shape = column
 	mouth.add_child(held)
 	add_child(mouth)
+	var footprints: Array[Footprint] = [Footprint.round_at(global_position, _mouth)]
 	for post: Array in _posts:
 		var stands := Node3D.new()
 		stands.name = "Post"
 		stands.position = Vector3(post[0], 0.0, post[1])
 		add_child(stands)
 		Works.solid(stands, Vector3(post[2], post[3] * 0.5, post[2]), post[3] * 0.5)
+		footprints.append(Footprint.box_of(stands, Vector2.ONE * post[2]))
+	Obstacles.stand(self, footprints)

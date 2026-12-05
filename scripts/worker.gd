@@ -2,8 +2,8 @@ class_name Worker
 extends Node3D
 ## What Folio's clockwork workers share (tools/folio/build_worker.py), the lumberjack (scripts/lumberjack.gd) and the
 ## miner (scripts/miner.gd), each sent about by the Works that winds it up, its parent. go() walks it over the Works'
-## ground() to a place, heading where its toward() says and steering round its obstacles(), and turns it to a way
-## before it is `arrived`; while it `waits` it stands idle on the way. work() plays a clip of its work where it
+## ground() to a place, round whatever stands between (Obstacles.way) and the Works' obstacles(), and turns it to a
+## way before it is `arrived`; while it `waits` it stands idle on the way. work() plays a clip of its work where it
 ## stands: a looping one until it is sent elsewhere, any other once, `done` as it ends. Otherwise it idles, the key in
 ## its back turning. Its own script hears in _mark() each marker a clip passes, and finds with _stance_for() where to
 ## stand to strike something. It is small and solid: the knight bumps into it and the grinners keep clear of it.
@@ -16,8 +16,6 @@ signal done(clip: StringName)
 
 const TURNS := 8.0  ## radians a second it turns at most
 const BLEND := 0.18  ## seconds one clip takes to blend into the next
-const KEEP_OFF := 0.3  ## metres it keeps from an obstacle's edge
-const HEED := 0.4  ## metres beyond that within which it steers round one
 const BODY := Vector2(0.2, 0.9)  ## its body's radius and height
 
 ## Whether it stands idle on its way, still bound where go() sent it.
@@ -26,6 +24,8 @@ var waits := false
 var _model: PackedScene
 var _kind: StringName
 var _works: Works
+var _obstacles: Obstacles
+var _course := Obstacles.Course.new()
 var _anim: AnimationPlayer
 var _skeleton: Skeleton3D
 var _cadence := Cadence.new()
@@ -47,6 +47,7 @@ func _init(model: PackedScene, kind: StringName) -> void:
 
 func _ready() -> void:
 	_works = get_parent() as Works
+	_obstacles = Obstacles.of(self)
 	var model := _model.instantiate()
 	add_child(model)
 	_anim = model.find_child("AnimationPlayer")
@@ -95,6 +96,7 @@ func _stance_for(at: Vector3, reach: Vector2, side: Vector3) -> Transform3D:
 ## Walks to `to`, then turns to face `face` if it is given, and says it has arrived.
 func go(to: Vector3, face := Vector3.ZERO) -> void:
 	_to = to
+	_course = Obstacles.Course.new()
 	_face = face
 	_turning = false
 	_work = &""
@@ -165,34 +167,13 @@ func _walk(dt: float) -> void:
 		else:
 			_turning = true
 		return
-	var aim := _works.toward(here, _to)
-	var head := Vector3(aim.x - here.x, 0.0, aim.z - here.z)
-	var way := _steer(here, head.normalized() if head.length() > 1e-3 else off / far)
+	var aim := _obstacles.follow(_course, here, _to, BODY.x, dt, _works.obstacles())
+	var way := Vector3(aim.x - here.x, 0.0, aim.z - here.z)
+	way = way.normalized() if way.length() > 1e-3 else off / far
 	_turn_to(way, dt)
 	here += way * minf(_speed * dt, far)
 	here.y = _works.ground(here)
 	global_position = here
-
-
-## The way to go to head along `want`, turned aside round whatever of its Works' obstacles lies ahead, less so as it
-## nears its goal.
-func _steer(here: Vector3, want: Vector3) -> Vector3:
-	var push := Vector3.ZERO
-	for o: Vector3 in _works.obstacles():
-		var away := Vector3(here.x - o.x, 0.0, here.z - o.y)
-		var gap := away.length() - o.z
-		if gap > KEEP_OFF + HEED:
-			continue
-		var from := away.normalized()
-		if -from.dot(want) < -0.3:
-			continue
-		var round_it := Vector3(-from.z, 0.0, from.x)
-		if round_it.dot(want) < 0.0:
-			round_it = -round_it
-		push += round_it * clampf(1.0 - gap / (KEEP_OFF + HEED), 0.0, 1.0) * 1.6 + from * maxf(KEEP_OFF - gap, 0.0) * 5.0
-	var way := want + push * clampf(Vector2(_to.x - here.x, _to.z - here.z).length() / 0.6, 0.0, 1.0)
-	way.y = 0.0
-	return way.normalized() if way.length() > 1e-3 else want
 
 
 ## Turns toward `way` as fast as it may, and gives how far it still has to turn.

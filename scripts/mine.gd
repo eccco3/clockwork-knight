@@ -7,16 +7,16 @@ extends Works
 ##
 ## A miner picks at an ore no other miner is at: the one it broke at last while any of it is left, else one the mine
 ## has begun, else a whole one, the nearest the kibble first. It stands on the ore's side toward the kibble, or as
-## near it as keeps it APART from the kibble and the other miners. Every blow takes a share of the ore
-## (MetalNode.take), and every BLOWS blows a lump of its kind breaks loose at the miner's feet, LUMPS to an ore, after
-## which the ore is worked out and refills. The miner takes the lump up, turns to the crane's kibble and lobs it in,
-## first walking, if it stands farther off than THROW_REACH, to the nearest place within it clear of the ores and the
-## other miners; while the kibble is up, it waits with its lump. Each lump the crane tips into the bin adds a metal to
-## the scene's Stock. Those with no ore to break stand before the plinth. The bin's heap shows the stock, a tier for
-## every PER_TIER.
+## near it as keeps it APART from the kibble and the other miners and clear of what else stands in its way, the
+## other ores among them. Every blow takes a share of the ore (MetalNode.take), and every BLOWS blows a lump of its
+## kind breaks loose at the miner's feet, LUMPS to an ore, after which the ore is worked out and refills. The miner
+## takes the lump up, turns to the crane's kibble and lobs it in, first walking, if it stands farther off than
+## THROW_REACH, to the nearest place within it clear of the ores and the other miners; while the kibble is up, it
+## waits with its lump. Each lump the crane tips into the bin adds a metal to the scene's Stock. Those with no ore to
+## break stand before the plinth. The bin's heap shows the stock, a tier for every PER_TIER.
 ##
-## Its miners steer round each other too. Of two on the move close together, the later one waits for the earlier to
-## go by.
+## The plinth and the bin stand in figures' way. Its miners go round them, the ores, the kibble while it is down, the
+## knight and each other. Of two on the move close together, the later one waits for the earlier to go by.
 
 const MODEL := preload("res://assets/models/folio_vein.glb")
 const MINERS := 3
@@ -74,6 +74,8 @@ func _ready() -> void:
 	var model := MODEL.instantiate()
 	_put_up_pithead(model)
 	_put_up_bin(model)
+	_stand_in_way([Footprint.box_of(_pithead, Vector2.ONE * _plinth.x),
+			Footprint.box_of(_bin, Vector2.ONE * _bin_size.x)])
 	for kind: StringName in [&"tan", &"grey"]:
 		_lumps[kind] = (model.find_child("lump_" + kind) as MeshInstance3D).mesh
 	_lump = float(extras(model, "lump_tan").get("radius", _lump))
@@ -142,34 +144,18 @@ func _put_up_bin(model: Node) -> void:
 		k += 1
 
 
-## The nearer of the plinth's and the bin's.
-func approach(from: Vector3, clear: float) -> Vector3:
-	var plinth := beside(_pithead, Vector2.ONE * _plinth.x, from, clear)
-	var bin := beside(_bin, Vector2.ONE * _bin_size.x, from, clear)
-	return plinth if from.distance_to(plinth) < from.distance_to(bin) else bin
-
-
-## Its scenery, and each miner.
-func _rounds() -> Array[Vector3]:
+## The knight, the kibble while it is down, and each miner.
+func _rounds() -> Array[Footprint]:
 	var rounds := _scenery()
 	for miner in _miners:
-		rounds.append(Vector3(miner.global_position.x, miner.global_position.z, ROUND))
+		rounds.append(Footprint.round_at(miner.global_position, ROUND))
 	return rounds
 
 
-## The obstacles but the miners: the ores, the plinth, the bin, the kibble while it is down, and the knight.
-func _scenery() -> Array[Vector3]:
-	var rounds: Array[Vector3] = []
-	for k in _node.ores().size():
-		var reach := _node.reach(k)
-		if reach > 0.0:
-			var at := _node.foot(k)
-			rounds.append(Vector3(at.x, at.z, reach))
-	for block: Array in [[_pithead, _plinth.x], [_bin, _bin_size.x]]:
-		var at: Vector3 = (block[0] as Node3D).global_position
-		rounds.append(Vector3(at.x, at.z, block[1] * 1.3))
+## What moves in the miners' way but the miners: the knight, and the kibble while it is down.
+func _scenery() -> Array[Footprint]:
+	var rounds := _hero_round()
 	rounds.append_array(_crane.in_the_way())
-	rounds.append_array(_hero_round())
 	return rounds
 
 
@@ -292,16 +278,16 @@ func _send(miner: Miner, to: Vector3, face: Vector3) -> void:
 
 
 ## Where `miner` stands to break ore `k`, and facing how: on the ore's side toward the kibble, or turned from it as
-## little as lets it stand where it is not _crowded(); null if no side will do.
+## little as lets it stand where it is _clear() of all but that ore; null if no side will do.
 func _stance(miner: Miner, k: int) -> Variant:
 	var foot := _node.foot(k)
 	var toward_kibble := _crane.rests - foot
 	toward_kibble.y = 0.0
 	toward_kibble = toward_kibble.normalized() if toward_kibble.length() > 0.01 else _node.lane()
-	for turn: float in [0.0, 30.0, -30.0, 60.0, -60.0, 90.0, -90.0]:
+	for turn: float in [0.0, 30.0, -30.0, 60.0, -60.0, 90.0, -90.0, 120.0, -120.0, 150.0, -150.0, 180.0]:
 		var side := toward_kibble.rotated(Vector3.UP, deg_to_rad(turn))
 		var stance := miner.stance(foot + side * _node.reach(k) * 0.45, side)
-		if not _crowded(stance.origin, miner):
+		if _clear(stance.origin, miner, [_node.footprint(k)]):
 			return stance
 	return null
 
@@ -343,24 +329,21 @@ func _throw_from(miner: Miner) -> Vector3:
 	var off := Vector2(here.x - rests.x, here.z - rests.z)
 	if off.length() <= THROW_REACH:
 		return here
-	var scenery := _scenery()
 	var best := here
 	for share: float in [0.95, 0.8]:
 		for turn in range(-4, 5):
 			var a := off.angle() + deg_to_rad(20.0 * turn)
 			var at := rests + Vector3(cos(a), 0.0, sin(a)) * THROW_REACH * share
 			at.y = ground(at)
-			if (best == here or at.distance_to(here) < best.distance_to(here)) and _clear(at, miner, scenery):
+			if (best == here or at.distance_to(here) < best.distance_to(here)) and _clear(at, miner):
 				best = at
 	return best
 
 
-## Whether `miner` may stand at `at`: Worker.KEEP_OFF clear of every round in `scenery`, and not _crowded().
-func _clear(at: Vector3, miner: Miner, scenery: Array[Vector3]) -> bool:
-	for o in scenery:
-		if Vector2(at.x - o.x, at.z - o.y).length() < o.z + Worker.KEEP_OFF:
-			return false
-	return not _crowded(at, miner)
+## Whether `miner` may stand at `at`: clear of what stands in its way but `except`, and of what moves in it but the
+## miners (_scenery), and not _crowded().
+func _clear(at: Vector3, miner: Miner, except: Array[Footprint] = []) -> bool:
+	return Obstacles.of(self).clear(at, Worker.BODY.x, _scenery(), except) and not _crowded(at, miner)
 
 
 ## Whether `at` lies within APART of where the kibble rests, of a miner other than `miner`, or of where one is bound.

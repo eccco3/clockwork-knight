@@ -8,7 +8,7 @@ extends ResourceNode
 ##
 ## Lumber comes from it only through the building it offers, a lumberyard (scripts/lumberyard.gd), which stands all
 ## within its round, its woodshed in the gap on the rim that shed_at() says. The knight can't fell its trees, and
-## walks round their trunks.
+## walks round their trunks, whose bodies, stumps' too, stand in figures' way (Obstacles).
 ##
 ## It joins GROUP. Each tree is a Node3D of trees(), holding its two detail levels and a shadow caster, its stump,
 ## its felled top and its trunk's body. A tree stands until fell() brings it down along a way fall_way() found
@@ -93,6 +93,7 @@ func _init() -> void:
 func _ready() -> void:
 	add_to_group(GROUP)
 	var model := MODEL.instantiate()
+	var trunks: Array[Footprint] = []
 	for k in STANDS.size():
 		var tree := Node3D.new()
 		tree.name = "Tree%d" % (k + 1)
@@ -141,6 +142,8 @@ func _ready() -> void:
 		tree.add_child(body)
 		_trees.append(tree)
 		_stands.append(s)
+		trunks.append(Footprint.round_at(tree.global_position, column.radius))
+	Obstacles.stand(self, trunks)
 	model.free()
 	Style.now().dress(self, &"lumber_node")
 	set_process(false)

@@ -103,7 +103,8 @@ func _missiles() -> void:
 		for k in LINES.size():
 			sight.from = froms[k]
 			sight.to = tos[k]
-			var met := _world.get_world_3d().direct_space_state.intersect_ray(sight)
+			sight.exclude = []
+			var met := Layers.stopping(_world.get_world_3d().direct_space_state, sight)
 			print("missiles: %-5s storey, %.2f m aside: arrow %s, bomb %s, sight %s" % [storey, LINES[k], _stopped(shot[k].at),
 					_stopped(thrown[k].at), _stopped(met.position) if met else "flew through"])
 

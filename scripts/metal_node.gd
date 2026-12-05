@@ -15,7 +15,8 @@ extends ResourceNode
 ## clear of.
 ##
 ## It joins GROUP. Each ore is a Node3D of ores(), its metadata `kind` tan or grey, with a body the knight walks
-## round. take() mines a share of one away, shrinking it into the ground, reach() saying how far it still reaches;
+## round, SOLID of the ore's reach, that stands in figures' way as its footprint() (Obstacles). take() mines a share
+## of one away, shrinking it, its body and its footprint into the ground, reach() saying how far it still reaches;
 ## once all is taken it is `worked_out`, and after REFILLS seconds it rises again, `restored` once it is whole.
 
 signal worked_out(ore: int)
@@ -50,6 +51,7 @@ const LANE := 0.45  ## half the lane's width
 const REFILLS := 40.0
 const RISES := 10.0
 const LEAST := 0.3
+const SOLID := 0.85
 
 ## What the build menu calls it.
 var title := "Metal node"
@@ -61,6 +63,7 @@ var _reach: Array[float] = []
 var _tall: Array[float] = []
 var _gone: Array[float] = []
 var _bodies: Array[CollisionShape3D] = []
+var _footprints: Array[Footprint] = []
 
 
 func _init() -> void:
@@ -150,7 +153,7 @@ func _ready() -> void:
 		body.collision_layer = Layers.SCENERY | Layers.CHARACTERS
 		body.collision_mask = 0
 		var column := CylinderShape3D.new()
-		column.radius = float(extras.get("reach", 0.4)) * 0.85
+		column.radius = float(extras.get("reach", 0.4)) * SOLID
 		column.height = 1.2
 		var held := CollisionShape3D.new()
 		held.name = "Column"
@@ -164,6 +167,8 @@ func _ready() -> void:
 		_tall.append(float(extras.get("tall", 0.4)))
 		_gone.append(0.0)
 		_bodies.append(held)
+		_footprints.append(Footprint.round_at(ore.global_position, column.radius))
+	Obstacles.stand(self, _footprints)
 	_strew(model)
 	model.free()
 	Style.now().dress(self, &"metal_node")
@@ -248,7 +253,12 @@ func reach(k: int) -> float:
 	return _reach[k] * lerpf(LEAST, 1.0, _left[k]) if _ores[k].visible else 0.0
 
 
-## Mines `share` of ore k away, shrinking it into the ground; once all of it is taken it is worked out.
+## Where ore k stands in figures' way, nowhere while it is gone.
+func footprint(k: int) -> Footprint:
+	return _footprints[k]
+
+
+## Mines `share` of ore k away, shrinking it into the ground; once all of it is taken it is worked out and gone.
 func take(k: int, share: float) -> void:
 	if _left[k] <= 0.0:
 		return
@@ -258,16 +268,19 @@ func take(k: int, share: float) -> void:
 	if _left[k] <= 0.0:
 		_ores[k].visible = false
 		_bodies[k].disabled = true
+		_footprints[k].radius = 0.0
 		worked_out.emit(k)
 		set_process(true)
 
 
-## Shows ore k at `share` of its size, sunk as much into the ground.
+## Shows ore k at `share` of its size, sunk as much into the ground, its body and footprint as wide.
 func _size(k: int, share: float) -> void:
 	var shown := _ores[k].get_node(^"Ore") as Node3D
 	var s := lerpf(LEAST, 1.0, share)
 	shown.scale = Vector3.ONE * s
 	shown.position.y = -_tall[k] * (1.0 - s) * 0.5
+	(_bodies[k].shape as CylinderShape3D).radius = _reach[k] * s * SOLID
+	_footprints[k].radius = _reach[k] * s * SOLID
 
 
 func _process(dt: float) -> void:

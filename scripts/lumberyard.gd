@@ -11,7 +11,8 @@ extends Works
 ## straight on to the next, resting by the shed only while no tree stands with a clear way down. The woodpile in the
 ## shed shows the stock, a tier for every PER_TIER. census() prints what its trees and lumberjacks are doing.
 ##
-## Its lumberjacks go round the woodshed by toward(), and steer round the trunks and stumps.
+## The woodshed stands in figures' way, and its lumberjacks go round it, the trunks and stumps, the knight and each
+## other.
 
 const MODEL := preload("res://assets/models/folio_grove.glb")
 const LUMBERJACKS := 3
@@ -23,12 +24,9 @@ const TIERS := 5
 const CHOP_AT: Array[float] = [0.0, 70.0, -70.0]
 ## Seconds the choppers watch a tree fall.
 const WATCH := 2.5
-## The woodshed: half its width and depth between its posts' middles, the half size of its body, the half
-## thickness of its posts and how far the lumberjacks keep from them as they go round it.
+## The woodshed: half its width and depth between its posts' middles, and the half size of its body.
 const SHED := Vector2(0.52, 0.28)
 const SHED_BODY := Vector3(0.6, 0.7, 0.36)
-const POST := 0.04
-const ROUND := 0.2
 ## Metres the shed keeps clear of falling trees about its middle.
 const SHED_CLEAR := 0.75
 ## Seconds the shed takes to rise from SINKS metres below.
@@ -69,6 +67,7 @@ func _ready() -> void:
 		_pile.append(tier)
 		_shed.add_child(tier)
 	solid(_shed, SHED_BODY, SHED_BODY.y)
+	_stand_in_way([Footprint.box_of(_shed, Vector2(SHED_BODY.x, SHED_BODY.z))])
 	model.free()
 	Player.make_way(_shed, Vector2(SHED_BODY.x, SHED_BODY.z))
 	_show_stock(_pile, Stock.LUMBER, PER_TIER)
@@ -78,75 +77,12 @@ func _ready() -> void:
 	_shed.position.y -= SINKS
 
 
-## The trunks and stumps, and the knight. They go round the shed by toward().
-func _rounds() -> Array[Vector3]:
-	var rounds: Array[Vector3] = []
-	for k in _node.trees().size():
-		var at := _node.foot(k)
-		rounds.append(Vector3(at.x, at.z, _node.trunk(k) + 0.08))
-	rounds.append_array(_hero_round())
+## The knight and the lumberjacks.
+func _rounds() -> Array[Footprint]:
+	var rounds := _hero_round()
+	for jack in _jacks:
+		rounds.append(Footprint.round_at(jack.global_position, Worker.BODY.x))
 	return rounds
-
-
-func approach(from: Vector3, clear: float) -> Vector3:
-	return beside(_shed, Vector2(SHED_BODY.x, SHED_BODY.z), from, clear)
-
-
-## Where a lumberjack at `here` bound for `to` heads: straight there, or, while the woodshed stands in the way, for
-## the next corner of the shorter way round it, ROUND clear of its posts.
-func toward(here: Vector3, to: Vector3) -> Vector3:
-	var into := _shed.global_transform.affine_inverse()
-	var p := _level(into * here)
-	var q := _level(into * to)
-	var half := SHED + Vector2.ONE * (POST + ROUND)
-	if not _crosses(p, q, half):
-		return to
-	var corners: Array[Vector2] = []
-	for c in CORNERS:
-		corners.append(c * (half + Vector2.ONE * 0.02))
-	var inside := absf(p.x) < half.x and absf(p.y) < half.y
-	var best := INF
-	var next := q
-	for i in 4:
-		if not inside and _crosses(p, corners[i], half):
-			continue
-		for turn: int in [1, 3]:
-			var path: Array[Vector2] = [corners[i]]
-			while _crosses(path[-1], q, half) and path.size() < 4:
-				path.append(corners[(i + turn * path.size()) % 4])
-			if _crosses(path[-1], q, half):
-				continue
-			path.append(q)
-			var long := p.distance_to(path[0])
-			for j in path.size() - 1:
-				long += path[j].distance_to(path[j + 1])
-			if long < best:
-				best = long
-				next = q
-				for point in path:
-					if point.distance_to(p) > 0.15:
-						next = point
-						break
-	return _shed.global_transform * Vector3(next.x, 0.0, next.y)
-
-
-static func _level(at: Vector3) -> Vector2:
-	return Vector2(at.x, at.z)
-
-
-## Whether the way from `a` to `b` passes through the box reaching `half` either way from the middle.
-static func _crosses(a: Vector2, b: Vector2, half: Vector2) -> bool:
-	var t := Vector2(0.0, 1.0)
-	var d := b - a
-	for axis in 2:
-		if absf(d[axis]) < 1e-6:
-			if absf(a[axis]) >= half[axis]:
-				return false
-			continue
-		var enter := (-half[axis] - a[axis]) / d[axis]
-		var leave := (half[axis] - a[axis]) / d[axis]
-		t = Vector2(maxf(t.x, minf(enter, leave)), minf(t.y, maxf(enter, leave)))
-	return t.y - t.x > 1e-4
 
 
 ## Prints, by the seconds since it was built: the tree being felled and the blows it has taken, each tree's life,

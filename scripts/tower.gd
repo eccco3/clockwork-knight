@@ -1,15 +1,15 @@
 class_name Tower
 extends Node3D
 ## A tower that shoots for its `side`: the model of its kind, which it aims and whose clips it plays. It stands
-## where it is put, facing along its +Z, and blocks whoever walks into it. It is one of her buildings
-## (Layers.BUILDING_GROUP).
+## where it is put, facing along its +Z, blocks whoever walks into it and stands in figures' way (Obstacles). It is
+## one of her buildings (Layers.BUILDING_GROUP).
 ##
-## It keeps a target, the nearest foe within `reach` that it _wants() and that its missile's arc reaches over the
-## ground, turns its turret and tips its cradle to the arc that will carry a missile thrown at `speed` to where
-## the foe will be, and once it bears plays Loose, shot after shot while it bears. As a Loose passes its marker
-## `loose`, _loose() throws the missile, strayed off its aim by about `scatter`. A kind of tower extends this with
-## its model, its missile's `speed` and arc, and those two functions, and dresses the model in the towers' livery
-## and in what _own_looks() gives.
+## It keeps a target, the nearest foe within `reach` that it _wants() and that its missile's arc reaches past the
+## ground and whatever else stops missiles (Layers.stopping), turns its turret and tips its cradle to the arc that
+## will carry a missile thrown at `speed` to where the foe will be, and once it bears plays Loose, shot after shot
+## while it bears. As a Loose passes its marker `loose`, _loose() throws the missile, strayed off its aim by about
+## `scatter`. A kind of tower extends this with its model, its missile's `speed` and arc, and those two functions,
+## and dresses the model in the towers' livery and in what _own_looks() gives.
 ##
 ## The model (tools/tower/import_tower.gd) has the bones `turret`, turned about the upright, `cradle`, tipped
 ## about its left from the elevation it is made at, and `muzzle`, where missiles leave along its y; the clips
@@ -82,9 +82,8 @@ var _drift := Vector3.ZERO
 var _bearing := false
 var _tip_marks := PackedFloat32Array()  ## the seconds of Loose's TIP_MARKS, if it has them
 var _body := StaticBody3D.new()
+var _footprint: Footprint
 var _sight := PhysicsRayQueryParameters3D.new()
-## Every tower's body: missiles fly between their timbers.
-static var _bodies: Array[RID] = []
 ## What every tower wears, by the names their builds give materials: the hall's crimson and brass on oiled oak.
 static var _livery: Dictionary[String, Material] = {}
 ## What each kind wears of its own, by kind, as its _own_looks() gives it.
@@ -124,7 +123,8 @@ func _ready() -> void:
 	shape.position.y = tall * 0.5
 	_body.add_child(shape)
 	add_child(_body)
-	_bodies.append(_body.get_rid())
+	_footprint = Footprint.box_of(self, Vector2.ONE * span)
+	Obstacles.stand(self, [_footprint])
 	_sight.collision_mask = Layers.SCENERY
 	_dress()
 
@@ -133,13 +133,9 @@ func _enter_tree() -> void:
 	add_to_group(Layers.BUILDING_GROUP)
 
 
-func _exit_tree() -> void:
-	_bodies.erase(_body.get_rid())
-
-
-## The nearest place to `from` `clear` metres out from its body, as Layers.BUILDING_GROUP has it.
+## The place `clear` metres out from its body, as Layers.BUILDING_GROUP has it.
 func approach(from: Vector3, clear: float) -> Vector3:
-	return Works.beside(self, Vector2.ONE * span, from, clear)
+	return _footprint.toward(from, clear, global_position.y)
 
 
 ## The mesh of the missile its model brings.
@@ -234,7 +230,8 @@ func _mark(foe: Health) -> Vector3:
 	return Hurtbox.mark_on(foe)
 
 
-## Whether its cradle tips far enough for the arc to `foe`, and that arc clears the ground.
+## Whether its cradle tips far enough for the arc to `foe`, and that arc meets nothing on the way that stops
+## missiles.
 func _reaches(foe: Health) -> bool:
 	var from := _pivot()
 	var to := _mark(foe)
@@ -244,12 +241,12 @@ func _reaches(foe: Health) -> bool:
 		return false
 	var takes := Ballistics.flight(from, to, velocity)
 	var space := get_world_3d().direct_space_state
-	_sight.exclude = _bodies
+	_sight.exclude = []
 	_sight.from = from
 	for k in range(1, ARC + 1):
 		var t := takes * SHORT * k / ARC
 		_sight.to = from + velocity * t + Vector3.DOWN * 0.5 * Ballistics.GRAVITY * t * t
-		if space.intersect_ray(_sight):
+		if Layers.stopping(space, _sight):
 			return false
 		_sight.from = _sight.to
 	return true
