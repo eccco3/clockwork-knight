@@ -25,6 +25,7 @@ Don't micromanage: give the agent the dev's verbatim description and the relevan
 - merge `origin/main`, then read CLAUDE.md, DEV.md and its item;
 - copy needed gitignored files from the main checkout, writing only inside its worktree;
 - leave the code in the shape it should have, reporting collisions with parallel work as follow-ups;
+- run `tools/review.ps1` on its branch before reporting, once it exists;
 - leave BACKLOG.md alone; commit and push its branch without merging;
 - report its branch, commit, results, screenshots and anything unverified.
 
