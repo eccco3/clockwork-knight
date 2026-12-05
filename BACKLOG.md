@@ -211,7 +211,7 @@ What the first pass left for other items. Split `player.gd`'s 130-line `_physics
 
 ### Status
 
-Waits on The sprint's form, The mine's design and Obstacles: steering and sight.
+Waits on The sprint's form and Obstacles: steering and sight.
 
 ## Tech debt: enemies
 
