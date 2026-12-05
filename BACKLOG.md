@@ -185,6 +185,20 @@ Enemies steer round the clockwork core (`ClockworkCore.way_round()`) but slide a
 
 Started on Opus, xhigh.
 
+## The knight's two swings
+
+### Task description
+
+Remove the knight's third swing, `Sword_Regular_C`, so her ground combo is two swings, A then B, and B ends it. Drop it from `scripts/player.gd`'s `SWINGS`, `FREE_AT` and `COSTS`, `scripts/knight.gd`'s `BLOWS`, and the clips `tools/knight/build_knight.py` keeps, unless something else plays it. Check B's recovery reads as a finish and that nothing else leans on a three-swing combo.
+
+### Open questions
+
+- None.
+
+### Status
+
+Waits on The sprint's form, which edits `player.gd`.
+
 ## Tech debt: game scripts, second pass
 
 ### Task description
