@@ -50,11 +50,9 @@ def _untwisted(q):
 
 
 def _keep(action, keys, found):
-    """Sets the keys `found`, rotations by bone and key, each the way round nearest the key before it."""
+    """Sets the keys `found`, rotations by bone and key, in order of key."""
     for (n, k), q in sorted(found.items(), key=lambda item: item[0][1]):
-        if k > 0 and q.dot(Quaternion(keys[n].get(k - 1))) < 0.0:
-            q.negate()
-        keys[n].set(k, q)
+        keys[n].set_turn(k, q)
     for curve in action.fcurves:
         curve.update()
 

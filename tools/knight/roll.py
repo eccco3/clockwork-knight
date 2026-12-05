@@ -47,10 +47,7 @@ def _fold(action):
             ch = Channel(action, name, "rotation_quaternion")
             tuck = Quaternion(ch.get(TUCK_KEY))
             for k in range(1, g["gone"]):
-                q = Quaternion(ch.get(k)).slerp(tuck, g["weight"] * _window(k, **g))
-                if q.dot(Quaternion(ch.get(k - 1))) < 0.0:
-                    q.negate()
-                ch.set(k, q)
+                ch.set_turn(k, Quaternion(ch.get(k)).slerp(tuck, g["weight"] * _window(k, **g)))
 
 
 def _clearance(arm, contacts):
@@ -129,10 +126,7 @@ def _legs(arm, action, planted):
                 solved[side, k] = [Quaternion(ch.get(k)).slerp(q, w) for ch, q in zip(keys, found)]
         for (side, k), found in solved.items():
             for n, q in zip(("thigh", "calf", "foot"), found):
-                ch = Channel(action, n + "_" + side, "rotation_quaternion")
-                if k > 0 and q.dot(Quaternion(ch.get(k - 1))) < 0.0:
-                    q.negate()
-                ch.set(k, q)
+                Channel(action, n + "_" + side, "rotation_quaternion").set_turn(k, q)
 
 
 def _planted(arm, action, keys):

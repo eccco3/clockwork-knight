@@ -2,6 +2,7 @@
 came with, `add` keys a channel the clip left alone, and `Posed` plays a clip while its keys are measured."""
 import bpy
 import numpy as np
+from mathutils import Quaternion
 
 
 class Channel:
@@ -20,6 +21,12 @@ class Channel:
             p.handle_left.y += v - p.co.y
             p.handle_right.y += v - p.co.y
             p.co.y = v
+
+    def set_turn(self, k, q):
+        """Sets rotation key `k` to the quaternion `q`, the way round nearest the key before it."""
+        if k > 0 and q.dot(Quaternion(self.get(k - 1))) < 0.0:
+            q.negate()
+        self.set(k, q)
 
     def frame(self, k):
         return self.curves[0].keyframe_points[k].co.x

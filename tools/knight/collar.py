@@ -126,9 +126,6 @@ def settle(arm, action, points, bodies):
                 found[s.side, k] = s.settled(Quaternion(keys["clavicle", s.side].get(k)), swings[i][k])[0]
     for (side, k), turns in sorted(found.items(), key=lambda item: item[0][1]):
         for n, turn in zip(ARM, turns):
-            channel = keys[n, side]
-            if k > 0 and turn.dot(Quaternion(channel.get(k - 1))) < 0.0:
-                turn.negate()
-            channel.set(k, turn)
+            keys[n, side].set_turn(k, turn)
     for curve in action.fcurves:
         curve.update()
