@@ -197,7 +197,7 @@ Remove the knight's third swing, `Sword_Regular_C`, so her ground combo is two s
 
 ### Status
 
-Waits on The sprint's form, which edits `player.gd`.
+Ready.
 
 ## Tech debt: game scripts, second pass
 
@@ -211,7 +211,7 @@ What the first pass left for other items. Split `player.gd`'s 130-line `_physics
 
 ### Status
 
-Waits on The sprint's form and Obstacles: steering and sight.
+Waits on Obstacles: steering and sight.
 
 ## Tech debt: enemies
 
@@ -255,16 +255,16 @@ Grinner pits (`scripts/grinner_pit.gd`) send raiders to the core. A raider that 
 
 Waits on the dev's playtest.
 
-## The sprint's form
+## The sprint's stop
 
 ### Task description
 
-Refine the knight's sprint (`scripts/knight.gd`, `scripts/player.gd`). Her arms swing more forward and back and a little less side to side. She leans forward a little more. She can slow down much faster when she stops or turns around: today `SPRINT_DECEL` makes her shed speed gently from a full sprint.
+The knight's sprint now pumps her arms forward and back and leans her further (`tools/knight/sprint.py`'s `TWIST`, `SWING`, `FORWARD`, `SPREAD`, `LEAN`), and she brakes hard stopping or turning round (`player.gd`'s `SPRINT_BRAKE`). Her hard stop passes through the ordinary locomotion blend; a braking, planted-foot pose would sell it. Her sword arm pumps about half as much as her free arm, as she carries the sword. Turns just under `CORNER_MAX` still swing round at speed.
 
 ### Open questions
 
-- None.
+- Does the new sprint suit the dev, and which of these does he want?
 
 ### Status
 
-Started on Opus, xhigh.
+Waits on the dev's playtest.
