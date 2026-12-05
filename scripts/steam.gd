@@ -7,7 +7,7 @@ extends MultiMeshInstance3D
 
 const SHADER := preload("res://shaders/steam.gdshader")
 
-## How many stretches are kept: a needle in flight lays one a frame.
+## How many stretches are kept: a needle in flight lays one a frame, which lingers a while.
 @export var most := 512
 ## Seconds each bit of it lingers.
 @export var lingers := 0.03

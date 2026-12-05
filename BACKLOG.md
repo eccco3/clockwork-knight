@@ -128,19 +128,19 @@ The snake (`scripts/snake.gd`) is in: 40 health, spitting volleys of three 6-dam
 
 Waits on the dev's answer.
 
-## The needles' steam
+## The needles' steam: its look
 
 ### Task description
 
-The snake's steam (`scripts/steam.gd`, `styles/folio/steam.gdshader`) lasts 0.03 s, half the gap between a volley's needles, so in play it barely shows. Let it last about 0.5 s, so the dev can see how it looks; a volley's trails may overlap. Change nothing else about its look yet.
+Each needle's steam (`scripts/steam.gd`, `styles/folio/steam.gdshader`) now lingers 0.5 s (`Needles.LINGERS`) so the dev can see it. Tune its look to what the dev asks once he has. It outlives the needle on a strike; perhaps it should stop there. Steam's own defaults for `lingers` and `most` are dead, as `Needles` sets both.
 
 ### Open questions
 
-- None.
+- How should the steam look, now that it can be seen?
 
 ### Status
 
-Started on Sonnet, high.
+Waits on the dev's playtest.
 
 ## Prices and starting stock
 

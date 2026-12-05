@@ -15,6 +15,8 @@ const THICK := 0.016
 const BLACK := Color(0.012, 0.012, 0.02)
 ## Metres wide its steam is where it is laid, and as it thins away.
 const PLUME := Vector2(THICK * 0.5, THICK * 6.0)
+## Seconds its steam lingers, which may overlap the next needle's.
+const LINGERS := 0.5
 
 ## The steam every needle trails.
 var steam := Steam.new()
@@ -28,6 +30,8 @@ static func spat(near: Node3D) -> Needles:
 		needles.most = KEPT
 		needles._build(shaped(BLACK), NEEDLES)
 		needles.steam.wide = PLUME
+		needles.steam.lingers = LINGERS
+		needles.steam.most = KEPT * ceili(LINGERS * ProjectSettings.get_setting("application/run/max_fps"))
 		needles.add_child(needles.steam)
 		return needles)
 

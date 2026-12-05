@@ -5,8 +5,8 @@ extends Enemy
 ##
 ## spit() rears her up and spits VOLLEY needles (scripts/needles.gd) from her lips, evenly from the hit window's
 ## opening to its close, each straight at where her target is to be struck (Hurtbox.mark) when it flies, or
-## straight ahead if the target stands more than AHEAD off it; the steam each trails is gone well before the next
-## flies. She spits only while her lips see that mark past the ground, as the hill's brow hides it from her below:
+## straight ahead if the target stands more than AHEAD off it; the steam each trails lingers on past the next.
+## She spits only while her lips see that mark past the ground, as the hill's brow hides it from her below:
 ## else she comes on. As she rears she shrugs blows off. She lies along the ground, leant to its slope, and turns
 ## only her whole coil, as quickly lying still as slithering, so that she keeps up with the knight running round her.
 
@@ -22,8 +22,6 @@ const TURN := 2.2
 ## as a grinner pounces.
 const ATTACKS := {&"Spit": {"reach": Vector2(0.0, 15.0), "rest": 3.0, "damage": 6.0, "track": TURN, "lands": 0.0}}
 const VOLLEY := 3
-## The share of the time between one needle of a volley and the next that a needle's steam lingers.
-const STEAMS := 0.5
 ## Metres a second a needle flies, and radians it may stray from its aim.
 const SPEED := 26.0
 const STRAY := 0.012
@@ -55,7 +53,6 @@ func _ready() -> void:
 	super()
 	_mouth = _skel.find_bone(MOUTH)
 	_needles = Needles.spat(self)
-	_needles.steam.lingers = _gap() * STEAMS
 	_sight.collision_mask = Layers.SCENERY
 
 
