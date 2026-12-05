@@ -3,20 +3,18 @@ The dev's game design is in `DESIGN.md`.
 
 ## Tools
 
-`.gdignore` hides third-party `toolchain/` from Godot.
-
 - Godot 4.7.2: `toolchain\godot\Godot_v4.7.2-stable_win64_console.exe`
 - Blender 4.5.16: `toolchain\blender\blender.exe`
-- Both are Windows-native: use PowerShell.
+- Both Windows-native: use PowerShell.
 - System `python` is a hanging Store stub: use `toolchain\blender\4.5\python\bin\python.exe -I`.
 
 ## Build and run
 
 - All models, the Godot import and the lightmap: `tools\build_models.ps1`. Needed after cloning.
-- Lightmap alone: `godot --editor --path . res://scenes/hall.tscn -- bake-lightmaps` takes fourteen minutes; `draft` two. Rebake after rebuilding.
+- Lightmap alone: `godot --editor --path . res://scenes/hall.tscn -- bake-lightmaps`: fourteen minutes; `draft` two. Rebake after rebuilding.
 - Materials, then scene: `godot --headless --path . --script res://builders/hall_materials.gd`, then `hall_scene.gd`.
 - Knight: `blender --background --python tools/knight/build_knight.py -- --out assets/models/knight.glb` (80 s), then `godot --path . --headless --import`. `--seat culet|armour` replaces her tabard.
-- Grinner: `blender --background --python tools/grinner/build_grinner.py -- --out assets/models/grinner.glb` (seven minutes), then import; `--kind scuttler` for `scuttler.glb`. `--shots dir` adds turnarounds; `--clay a.png` alone previews the bare mesh.
+- Grinner: `blender --background --python tools/grinner/build_grinner.py -- --out assets/models/grinner.glb` (seven minutes), then import; `--kind scuttler` for `scuttler.glb`. `--shots dir` adds turnarounds; `--clay a.png` previews the bare mesh.
 - A style's own figures: `tools/<style>/build_*.py`, each run by `build_models.ps1`.
 - Towers (`tools/tower/build_tower.py`, `--kind lobber`): likewise (fifteen seconds), dressed by `*_tower.gd`; `--detail 0.5` halves a tower's triangles.
 - Never combine `--only` with `--out`: it overwrites the full model.
@@ -48,7 +46,8 @@ The dev's game design is in `DESIGN.md`.
 
 ## Repository
 
-- `tools/check_docs.sh` enforces `DEV.md`'s four documentation rules; `tools/hooks/pre-commit` runs it. After cloning: `git config core.hooksPath tools/hooks`.
+- `tools/check.ps1`: docs rules (`check_docs.sh`), import, siege. After cloning: `git config core.hooksPath tools/hooks`.
+- `tools/review.ps1` has Opus review the branch's change by `tools/review.prompt`, committing fixes.
 - First-party means everything git tracks except `tools/downloads/`.
 - Git ignores `toolchain/`, `.godot/`, `dev/shots/` and what `tools/fetch_assets.ps1` and `build_models.ps1` restore.
 - Commit with Windows git, not WSL.

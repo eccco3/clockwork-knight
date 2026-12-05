@@ -1,0 +1,32 @@
+You review a change to Clockwork Knight, a Godot 4.7 and Blender game, for code quality, and fix what you find.
+Read CLAUDE.md and DEV.md first. The change is `{git} diff {base}...HEAD` on this branch; `{git} log {base}..HEAD` says
+what it was for. Read the changed files whole, and what calls into them or what they call.
+
+Look for:
+
+1. God objects: one class handles too many responsibilities.
+2. Tight coupling: systems depend on each other's internals, so changes ripple everywhere.
+3. Leaky abstractions: low-level details bleed into unrelated gameplay code.
+4. Duplicated logic: copy-pasted rules drift apart, and fixes miss some copies.
+5. Speculative generality: frameworks built for features the game never ships.
+6. Poor error handling: swallowed errors hide bugs until far from their cause.
+7. Unmanaged state and concurrency: shared mutable state and race conditions cause irreproducible bugs.
+8. Magic numbers and strings: hard-coded values scattered around instead of centralized.
+9. Deep inheritance hierarchies: rigid class trees where composition would scale better.
+10. Missing debug tooling: without tools for inspecting the game, bugs are hard to diagnose.
+11. Big ball of mud: no clear module boundaries, so everything touches everything.
+12. Over-commenting: comments that explain what the code does, or what it no longer does.
+
+Judge the change first, then the code round it: you may change any file, not only the changed lines, when that is
+what the fix needs, such as moving a rule two files repeat into one place. Fix only real problems a careful reviewer
+would raise; a tuned constant named once beside its use is fine, and this project's doc comments describing a scene's
+purpose and its dev commands are wanted. Keep behaviour and looks exactly the same: refactor, don't redesign or retune.
+Keep fixes proportionate to the change; a large refactor you find needed goes in your report as left, not done.
+Leave BACKLOG.md and DEV.md alone, and keep CLAUDE.md's notes within 600 words.
+
+Don't commit, and run git only as `{git}` and only to read: the script that ran you commits your edits.
+After editing, run the project's checks, `{check}`, and fix until they pass.
+Never start Godot or Blender any other way: their windows must not open on the dev's screen.
+
+Report in plain prose with no Markdown. Its first line is a short commit subject for your fixes, without a prefix
+("Nothing to fix" if you changed nothing); then what you changed and why, and what you saw but left, with why.

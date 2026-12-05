@@ -199,11 +199,11 @@ Remove the knight's third swing, `Sword_Regular_C`, so her ground combo is two s
 
 Ready.
 
-## Code review
+## Code review: first run
 
 ### Task description
 
-A script, `tools/review.ps1`, that has an Opus agent at medium effort review a branch's change against `main` for code quality and fix what it finds, in the change or the code round it: god objects, tight coupling, leaky abstractions, duplicated logic, speculative generality, swallowed errors, unmanaged shared state and races, magic numbers and strings, deep inheritance, missing debug tooling, a big ball of mud, and comments saying what code does or no longer does. Each backlog agent runs it on its branch before finishing. Behaviour and looks stay the same.
+`tools/review.ps1` has an Opus agent review a branch by `tools/review.prompt` and commits its fixes once `tools/check.ps1` passes. It has not run end to end: neither claude CLI here is logged in (the desktop app's bundled one, nor WSL's, whose sign-in expired). Once the dev logs one in, run it on a real branch and check its commit step, cost line and that the WSL CLI takes its flags. `check.ps1` waits on other worktrees' `--timing` lock.
 
 ### Open questions
 
@@ -211,7 +211,7 @@ A script, `tools/review.ps1`, that has an Opus agent at medium effort review a b
 
 ### Status
 
-Started on Opus, medium.
+Waits on the dev logging in a claude CLI.
 
 ## Tech debt: game scripts, second pass
 
