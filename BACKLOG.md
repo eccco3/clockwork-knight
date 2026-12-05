@@ -125,7 +125,7 @@ The lumberjacks and miners (`scripts/worker.gd`) steer by summing pushes away fr
 
 ### Status
 
-Waits for a free slot.
+Started on Opus, xhigh.
 
 ## The snake's tuning
 
@@ -183,7 +183,7 @@ Add a few stronger camps (say three), each four walking grinners, two scuttlers 
 
 ### Status
 
-Ready: the chest (`scripts/chest.gd`) and `CAMPERS` carry over.
+Started on Opus, xhigh.
 
 ## Obstacles: steering and sight
 
@@ -197,7 +197,7 @@ Enemies steer round the clockwork core (`ClockworkCore.way_round()`) but still s
 
 ### Status
 
-Ready.
+Started on Opus, xhigh.
 
 ## Tech debt: game scripts, second pass
 
