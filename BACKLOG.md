@@ -161,11 +161,11 @@ Waits on the dev's answer.
 
 ### Task description
 
-Grinners walk 30% faster everywhere, woken or not. Her buildings (towers, lumberyards, mines) get Health and can be destroyed. Camp and pit enemies share one rule in `scripts/enemy.gd`: they fight her when she is near, else fall on whichever of her buildings is in sight, as pit raiders (`raiding`) already do. A woken camp she flees far enough from turns raider. The siege starts over once every camp falls. She is mortal in the siege by default (`dev/siege.gd`'s `mortal`). Towers may shoot sleeping camps within reach, waking them.
+Grinners walk 30% faster everywhere, woken or not. Her buildings (towers, lumberyards, mines) and the clockwork core get Health and can be destroyed; the core's fall ends the run. Camp and pit enemies share one rule in `scripts/enemy.gd`: they fight her when she is near, else fall on whichever of her buildings is in sight, as pit raiders (`raiding`) already do. A woken camp she flees far enough from turns raider. The siege starts over once every camp falls. She is mortal in the siege by default (`dev/siege.gd`'s `mortal`). Towers may shoot sleeping camps within reach, waking them.
 
 ### Open questions
 
-- Raiders reaching the core swipe at it harmlessly. Should it take damage, its fall ending the run?
+- None.
 
 ### Status
 
