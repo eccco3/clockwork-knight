@@ -132,15 +132,15 @@ Waits on the dev's answer.
 
 ### Task description
 
-The snake's steam (`scripts/steam.gd`, `styles/folio/steam.gdshader`) reads as a couple of extra needles following each needle. Make it a cloudy, wispy trail of steam: where it leaves the needle, a couple of times the needle's radius, swelling quickly to about ten times it while it thins to nothing.
+The snake's steam (`scripts/steam.gd`, `styles/folio/steam.gdshader`) lasts 0.03 s, half the gap between a volley's needles, so in play it barely shows. Let it last about 0.5 s, so the dev can see how it looks; a volley's trails may overlap. Change nothing else about its look yet.
 
 ### Open questions
 
-- It lasts 0.03 s today, gone before the next needle flies 0.06 s later; swelling that fast may barely show. How long should it linger?
+- None.
 
 ### Status
 
-Waits on the dev's answer.
+Ready.
 
 ## The pits farther out
 
