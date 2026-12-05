@@ -21,7 +21,7 @@ from sculpt.bl import opt
 from sculpt.sdf import V
 from sculpt.gen import Frame
 from sculpt.num import smoothstep
-from knight import clear, collar, follow, gaps, hang, head, roll, shadow
+from knight import clear, collar, follow, gaps, hang, head, roll, shadow, sprint
 
 DL = os.path.join(os.path.dirname(HERE), "downloads")
 REF_RIG = os.path.join(DL, "ual2", "Universal Animation Library 2[Standard]", "Female Mannequin", "Unreal-Godot", "Mannequin_F.glb")
@@ -1177,6 +1177,7 @@ def main():
     t0 = time.time()
     arm, J, T = load_rig()
     roll.tuck_opening(arm, bpy.data.actions["Roll"])
+    sprint.pump(arm, bpy.data.actions["Sprint_Loop"])
     add_bones(arm, J, T)
     only = opt("--only")
     only = only.split(",") if only else None

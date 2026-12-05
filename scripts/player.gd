@@ -24,7 +24,8 @@ const WALK_SPEED := 1.3
 const RUN_SPEED := 4.6
 const SPRINT_SPEED := RUN_SPEED * 2.0
 const SPRINT_ACCEL := Vector2(4.6, 1.6)       ## m/s² leaving her run speed, and nearing her sprint's top
-const SPRINT_DECEL := 9.0
+const SPRINT_DECEL := 9.0                     ## m/s² easing back to her run
+const SPRINT_BRAKE := 28.0                    ## m/s² stopping or turning round from past her run
 const SPRINT_COST := 20.0
 const ACCEL := 32.0
 const DECEL := 40.0
@@ -316,15 +317,20 @@ func _physics_process(dt: float) -> void:
 
 ## Ground velocity toward `goal`. Into a corner she swings her heading round at speed; past
 ## CORNER_MAX she brakes through a standstill, planting and pushing off the other way. Past her run
-## speed she gathers speed and sheds it slowly, as a sprinter does.
+## speed she gathers speed slowly, as a sprinter does, and eases back to her run as slowly; stopping or
+## turning round, she brakes hard.
 func _run(hvel: Vector3, goal: Vector3, dt: float) -> Vector3:
 	var now := hvel.length()
+	var braking := goal == Vector3.ZERO or (now >= 0.5 and hvel.angle_to(goal) > CORNER_MAX)
 	var rate := ACCEL if goal.length() > now else DECEL
-	if now > RUN_SPEED - 0.05 and goal.length() > now:
+	if braking:
+		if now > RUN_SPEED + 0.05:
+			rate = SPRINT_BRAKE
+	elif now > RUN_SPEED - 0.05 and goal.length() > now:
 		rate = lerpf(SPRINT_ACCEL.x, SPRINT_ACCEL.y, (now - RUN_SPEED) / (SPRINT_SPEED - RUN_SPEED))
 	elif now > RUN_SPEED + 0.05:
 		rate = SPRINT_DECEL
-	if hvel.length() < 0.5 or goal == Vector3.ZERO or hvel.angle_to(goal) > CORNER_MAX:
+	if now < 0.5 or braking:
 		return hvel.move_toward(goal, rate * dt)
 	var heading := hvel.normalized().slerp(goal.normalized(), 1.0 - exp(-CORNER_RATE * dt))
 	return heading * move_toward(hvel.length(), goal.length(), rate * dt)

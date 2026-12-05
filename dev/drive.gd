@@ -17,7 +17,7 @@ extends Harness
 ##                                   player, or a name or class with an optional #index, raised lookh
 ##                                   metres, +h or +dx,dy,dz. <eye> may be +dx,dy,dz from <at>.
 ##   cam:orbit                       back to the orbit camera
-##   track:<frames>                  prints the knight's body, ankles, balls and pelvis each frame
+##   track:<frames>                  prints the knight's body, ankles, balls, pelvis, wrists, shoulders and head each frame
 ##   round:<node>:<metres>           while move_left or move_right is held she runs round the node (named as
 ##                                   cam: names them) that many metres from it, the orbit camera turned to it
 ##   round:off                       steers her no more
@@ -314,7 +314,7 @@ class Tracker extends Node:
 		var sk: Skeleton3D = pl.knight.skel
 		var p := pl.global_position
 		var out := "track %.3f  body %.3f %.3f %.3f" % [host._t, p.x, p.y, p.z]
-		for n in ["foot_l", "foot_r", "ball_l", "ball_r", "pelvis"]:
+		for n in ["foot_l", "foot_r", "ball_l", "ball_r", "pelvis", "hand_l", "hand_r", "upperarm_l", "upperarm_r", "Head"]:
 			var g: Vector3 = (sk.global_transform * sk.get_bone_global_pose(sk.find_bone(n))).origin
 			out += "  %s %.3f %.3f %.3f" % [n, g.x, g.y, g.z]
 		print(out)
